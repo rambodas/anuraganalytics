@@ -1,37 +1,19 @@
 ---
 title: "About"
-description: "A bit about me and this blog."
+description: "About Anurag Das and AnuragAnalytics — applied B2C product & business analytics case studies, metric trees, and SQL drills."
 ---
 
-AstroPaper is a minimal, accessible and SEO-friendly blog theme built with [Astro](https://astro.build/) and [Tailwind CSS](https://tailwindcss.com/).
+**AnuragAnalytics** is a practical field manual for applied product, business, and decision analytics—built for data practitioners who want to move beyond textbook definitions and solve real-world B2C business problems.
 
-![Astro Paper](@/assets/images/astropaper-og.jpg)
+## Why I Built This
+In real analytics roles, the hardest part is rarely writing a `GROUP BY`—it is translating an ambiguous business symptom (a sudden drop in conversion, rising payment failures, or cohort retention decay) into a structured metric tree, isolating root causes in messy production data, and recommending a clear product or operational tradeoff.
 
-AstroPaper provides a solid foundation for blogs, or even portfolios\_ with full markdown support, built-in dark mode, and a clean layout that works out-of-the-box.
+## What You Will Find Here
+* **Case Teardowns:** End-to-end diagnostic problems modeled on real scenarios across quick-commerce, fintech, mobility, and e-commerce.
+* **SQL & Metric Drills:** Edge-case window functions, funnel attribution queries, and guardrail metric definitions.
+* **Experimentation & Systems:** Practical notes on A/B testing pitfalls, novelty effects, and data modeling.
 
-The blog posts in this theme also serve as guides, docs or example articles\_ making AstroPaper a flexible starting point for your next content-driven site.
+## About Me
+I’m **Anurag Das**, a Business Intelligence & Data Analytics leader with experience spanning Amazon, PhonePe, eBay, and Ola. Over the past 8+ years, I’ve built experimentation frameworks, risk and payments analytics, and self-serve decision systems at scale.
 
-## Features
-
-AstroPaper comes with a set of useful features that make content publishing easy and effective:
-
-- SEO-friendly
-- Fast performance
-- Light & dark mode
-- Highly customizable
-- Organizable blog posts
-- Responsive & accessible
-- Static search with [PageFind](https://pagefind.app/)
-- Automatic social image generation
-
-and so much more.
-
-## Show your support
-
-If you like [AstroPaper](https://github.com/satnaing/astro-paper), consider giving it a star ⭐️.
-
-Found a bug 🐛 or have an improvement ✨ in mind? Feel free to open an [issue](https://github.com/satnaing/astro-paper/issues), submit a [pull request](https://github.com/satnaing/astro-paper/pulls) or start a [discussion](https://github.com/satnaing/astro-paper/discussions).
-
-If you find this theme helpful, you can also [sponsor me on GitHub](https://github.com/sponsors/satnaing) or [buy me a coffee](https://buymeacoffee.com/satnaing) to show your support — every penny counts.
-
-Kyay zuu! 🙏🏼
+Connect with me on [LinkedIn](https://www.linkedin.com/in/anurag-das-893175b6/) or explore the code behind this site on [GitHub](https://github.com/rambodas).
