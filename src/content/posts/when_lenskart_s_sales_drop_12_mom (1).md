@@ -2,6 +2,7 @@
 author: Anurag Das
 pubDatetime: 2026-11-29T14:28:00+05:30
 title: "When Lenskart's Sales Drop 12% MoM: A Senior Analyst's Playbook"
+thumbnail: ../../assets/images/Gemini_Generated_Image_3gie1k3gie1k3gie (1).png
 slug: lenskart-12-pct-mom-sales-drop-case-study
 featured: true
 draft: false
