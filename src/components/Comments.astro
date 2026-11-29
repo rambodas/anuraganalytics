@@ -1,0 +1,75 @@
+---
+export interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+---
+
+<section
+  aria-label="Comments"
+  class:list={["border-border/70 mt-10 border-t pt-8", className]}
+>
+  <div id="giscus-container" class="giscus-wrapper"></div>
+</section>
+
+<script is:inline>
+  function getGiscusTheme() {
+    const isDark =
+      document.documentElement.dataset.theme === "dark" ||
+      document.documentElement.classList.contains("dark");
+    return isDark ? "dark" : "light";
+  }
+
+  function mountGiscus() {
+    const container = document.getElementById("giscus-container");
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+
+    script.setAttribute("data-repo", "rambodas/anuraganalytics");
+    script.setAttribute("data-repo-id", "R_kgDOV_c4kg");
+    script.setAttribute("data-category", "Comments");
+    script.setAttribute("data-category-id", "DIC_kwDOV_c4ks4DMPle");
+    script.setAttribute("data-mapping", "pathname");
+    script.setAttribute("data-strict", "0");
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", "bottom");
+    script.setAttribute("data-theme", getGiscusTheme());
+    script.setAttribute("data-lang", "en");
+    script.setAttribute("data-loading", "lazy");
+
+    container.appendChild(script);
+  }
+
+  function syncGiscusTheme() {
+    const iframe = document.querySelector("iframe.giscus-frame");
+    if (!iframe || !iframe.contentWindow) return;
+
+    iframe.contentWindow.postMessage(
+      {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(),
+          },
+        },
+      },
+      "https://giscus.app"
+    );
+  }
+
+  mountGiscus();
+  document.addEventListener("astro:page-load", mountGiscus);
+
+  const themeObserver = new MutationObserver(syncGiscusTheme);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme", "class"],
+  });
+</script>
