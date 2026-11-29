@@ -1,6 +1,6 @@
 ---
 author: Anurag Das
-pubDatetime: 2026-11-17T13:00:00Z
+pubDatetime: 2026-11-29T14:16:00+05:30
 title: "The Query Ran. The Answer Was Wrong: 9 Silent Traps in Analytics"
 slug: 9-silent-traps-in-analytics
 featured: true
