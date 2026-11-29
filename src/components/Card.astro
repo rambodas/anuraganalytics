@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { getPostUrl } from "@/utils/getPostPaths";
+import { getReadingTime } from "@/utils/getReadingTime";
 import { toTransitionName } from "@/utils/toTransitionName";
 import Datetime from "./Datetime.astro";
 
@@ -9,10 +10,11 @@ type Props = {
   variant?: "h2" | "h3";
 } & CollectionEntry<"posts">;
 
-const { variant: Heading = "h2", id, data, filePath } = Astro.props;
+const { variant: Heading = "h2", id, data, filePath, body } = Astro.props;
 
 const { title, description, thumbnail, ...props } = data;
 const postHref = getPostUrl(id, filePath, Astro.currentLocale);
+const readingTime = getReadingTime(body);
 ---
 
 <li class="my-6">
@@ -58,8 +60,14 @@ const postHref = getPostUrl(id, filePath, Astro.currentLocale);
           {title}
         </Heading>
       </a>
-      <Datetime {...props} />
-      <p>{description}</p>
+
+      <div class="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
+        <Datetime {...props} />
+        <span aria-hidden="true" class="opacity-60">•</span>
+        <span class="italic opacity-80">{readingTime}</span>
+      </div>
+
+      <p class="mt-1.5">{description}</p>
     </div>
   </div>
 </li>
