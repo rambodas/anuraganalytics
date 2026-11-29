@@ -1,6 +1,6 @@
 ---
 author: Anurag Das
-pubDatetime: 2026-11-29T13:00:00Z
+pubDatetime: 2026-11-29T13:21:00+05:30
 title: "Inside the 35-Minute Promise: How Food Tech Giants Predict Delivery ETAs in Real Time"
 slug: foodtech-eta-prediction-engine-swiggy-zomato
 featured: true
