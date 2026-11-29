@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" style="background-color:#faf7f2; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b2545" />
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d7377" />
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#0b2545" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <rect width="960" height="540" fill="#faf7f2" />
+
+  <!-- Header -->
+  <text x="480" y="48" text-anchor="middle" fill="#0b2545" font-size="21" font-weight="800" letter-spacing="0.3">4-STAGE PIPELINE: 50M SEARCHES TO CRORES IN DEMAND (₹40 AI COST)</text>
+  <text x="480" y="74" text-anchor="middle" fill="#5c6b7a" font-size="14" font-weight="500">Compress messy logs with pure SQL and local clustering before a cloud LLM ever touches a token</text>
+
+  <!-- Stage 1 Card -->
+  <g filter="url(#shadow)">
+    <rect x="34" y="110" width="202" height="236" rx="14" fill="#ffffff" stroke="#0b2545" stroke-width="2" />
+  </g>
+  <rect x="34" y="110" width="202" height="44" rx="14" fill="#0b2545" />
+  <rect x="34" y="138" width="202" height="16" fill="#0b2545" />
+  <text x="135" y="138" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1. CUT THE NOISE</text>
+
+  <text x="135" y="188" text-anchor="middle" fill="#d9534f" font-size="14" font-weight="700">50M Raw Rows</text>
+  <text x="135" y="214" text-anchor="middle" fill="#0b2545" font-size="24" font-weight="800">→ 10M</text>
+  <rect x="52" y="232" width="166" height="32" rx="6" fill="#eef2f6" />
+  <text x="135" y="253" text-anchor="middle" fill="#0b2545" font-size="12" font-weight="700">INNER JOIN 60d Buyers</text>
+  <text x="135" y="290" text-anchor="middle" fill="#5c6b7a" font-size="12">Drops ~80% bots &amp;</text>
+  <text x="135" y="308" text-anchor="middle" fill="#5c6b7a" font-size="12">non-buying browsers.</text>
+  <text x="135" y="330" text-anchor="middle" fill="#0d7377" font-size="11.5" font-weight="700">Pure SQL • $0 Cost</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="238" y1="228" x2="264" y2="228" stroke="#0b2545" stroke-width="2.5" marker-end="url(#arrowNavy)" />
+
+  <!-- Stage 2 Card -->
+  <g filter="url(#shadow)">
+    <rect x="268" y="110" width="202" height="236" rx="14" fill="#ffffff" stroke="#0b2545" stroke-width="2" />
+  </g>
+  <rect x="268" y="110" width="202" height="44" rx="14" fill="#0b2545" />
+  <rect x="268" y="138" width="202" height="16" fill="#0b2545" />
+  <text x="369" y="138" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2. SAMPLE SMART</text>
+
+  <text x="369" y="188" text-anchor="middle" fill="#5c6b7a" font-size="14" font-weight="700">10M Buyer Searches</text>
+  <text x="369" y="214" text-anchor="middle" fill="#0b2545" font-size="24" font-weight="800">→ 200K Rows</text>
+  <rect x="284" y="232" width="170" height="32" rx="6" fill="#eef2f6" />
+  <text x="369" y="253" text-anchor="middle" fill="#0b2545" font-size="11.5" font-weight="700">Regex + TABLESAMPLE (5)</text>
+  <text x="369" y="290" text-anchor="middle" fill="#5c6b7a" font-size="12">Groups into top 5,000</text>
+  <text x="369" y="308" text-anchor="middle" fill="#5c6b7a" font-size="12">clean terms in &lt; 5 sec.</text>
+  <text x="369" y="330" text-anchor="middle" fill="#0d7377" font-size="11.5" font-weight="700">Pure SQL • $0 Cost</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="472" y1="228" x2="498" y2="228" stroke="#0d7377" stroke-width="2.5" marker-end="url(#arrowTeal)" />
+
+  <!-- Stage 3 Card -->
+  <g filter="url(#shadow)">
+    <rect x="502" y="110" width="202" height="236" rx="14" fill="#ffffff" stroke="#0d7377" stroke-width="2" />
+  </g>
+  <rect x="502" y="110" width="202" height="44" rx="14" fill="#0d7377" />
+  <rect x="502" y="138" width="202" height="16" fill="#0d7377" />
+  <text x="603" y="138" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">3. CLUSTER LOCALLY</text>
+
+  <text x="603" y="188" text-anchor="middle" fill="#5c6b7a" font-size="14" font-weight="700">5,000 Unique Terms</text>
+  <text x="603" y="214" text-anchor="middle" fill="#0d7377" font-size="24" font-weight="800">→ 300 Clusters</text>
+  <rect x="518" y="232" width="170" height="32" rx="6" fill="#e6f4f4" />
+  <text x="603" y="253" text-anchor="middle" fill="#0d7377" font-size="11.5" font-weight="700">MiniLM + HDBSCAN</text>
+  <text x="603" y="290" text-anchor="middle" fill="#5c6b7a" font-size="12">Merges synonyms like</text>
+  <text x="603" y="308" text-anchor="middle" fill="#5c6b7a" font-size="12">"cat allergic" &amp; "hypo".</text>
+  <text x="603" y="330" text-anchor="middle" fill="#0d7377" font-size="11.5" font-weight="700">Local CPU • $0 API Cost</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="706" y1="228" x2="732" y2="228" stroke="#0d7377" stroke-width="2.5" marker-end="url(#arrowTeal)" />
+
+  <!-- Stage 4 Card -->
+  <g filter="url(#shadow)">
+    <rect x="736" y="110" width="190" height="236" rx="14" fill="#0d7377" />
+  </g>
+  <rect x="736" y="110" width="190" height="44" rx="14" fill="#095659" />
+  <rect x="736" y="138" width="190" height="16" fill="#095659" />
+  <text x="831" y="138" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">4. PROMPT LEAN</text>
+
+  <text x="831" y="188" text-anchor="middle" fill="#ccfbf1" font-size="14" font-weight="600">Top 5 Strings / Cluster</text>
+  <text x="831" y="218" text-anchor="middle" fill="#ffffff" font-size="26" font-weight="800">₹40 Total</text>
+  <rect x="752" y="236" width="158" height="32" rx="6" fill="#ffffff" />
+  <text x="831" y="257" text-anchor="middle" fill="#0b2545" font-size="11.5" font-weight="700">300 Micro-Prompts</text>
+  <text x="831" y="294" text-anchor="middle" fill="#e6fffa" font-size="12">Asks LLM only for a</text>
+  <text x="831" y="312" text-anchor="middle" fill="#e6fffa" font-size="12">3-word category name.</text>
+  <text x="831" y="334" text-anchor="middle" fill="#5eead4" font-size="11.5" font-weight="700">Ready for SQL Join-Back</text>
+
+  <!-- Bottom Contrast Panel -->
+  <g filter="url(#shadow)">
+    <rect x="34" y="378" width="892" height="124" rx="14" fill="#ffffff" stroke="#e2d9cc" stroke-width="1.5" />
+  </g>
+  <text x="58" y="408" fill="#0b2545" font-size="13" font-weight="800" letter-spacing="0.5">COST &amp; SCALE COMPARISON</text>
+
+  <!-- Rookie bar -->
+  <rect x="58" y="424" width="210" height="28" rx="6" fill="#fdecea" stroke="#d9534f" stroke-width="1.5" />
+  <text x="163" y="443" text-anchor="middle" fill="#b52b27" font-size="12.5" font-weight="700">Rookie: Raw GROUP BY / LLM</text>
+  <rect x="280" y="424" width="620" height="28" rx="6" fill="#d9534f" />
+  <text x="590" y="443" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">50,000,000 messy rows → Cluster OOM Crash or Department-Breaking API Bill</text>
+
+  <!-- Pro bar -->
+  <rect x="58" y="462" width="210" height="28" rx="6" fill="#e6f4f4" stroke="#0d7377" stroke-width="1.5" />
+  <text x="163" y="481" text-anchor="middle" fill="#0d7377" font-size="12.5" font-weight="700">Pro: SQL + HDBSCAN + LLM</text>
+  <rect x="280" y="462" width="136" height="28" rx="6" fill="#0d7377" />
+  <text x="348" y="481" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">₹40 / month</text>
+  <text x="432" y="481" fill="#0b2545" font-size="13" font-weight="600">300 clean prompts • 166,000× less data sent to AI</text>
+</svg>
