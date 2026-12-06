@@ -1,17 +1,23 @@
 ---
-title: "The Micro-Friction Moat: How High-Retention Companies Turn Silent Customer Annoyances into Product Habits"
-description: "Why flagship features acquire users, but solving tiny, high-frequency workflow frictions—from ICICI iMobile's instant cancelled cheque to Swiggy's single-tap reorder—locks in power-user retention, and the analytics framework to uncover them."
+author: Anurag Das
 pubDatetime: 2026-12-06T20:24:00+05:30
+title: "The Micro-Friction Moat: How High-Retention Companies Turn Silent Customer Annoyances into Product Habits"
+thumbnail: ../../assets/images/Gemini_Generated_Image_ekxfxbekxfxbekxf (1).png
+slug: micro-friction-moat-retention-analytics
+featured: false
+draft: false
 tags:
   - product-analytics
   - customer-retention
   - voc-analytics
   - fintech
   - growth-strategy
-draft: false
+description: "Why flagship features acquire users, but solving tiny, high-frequency workflow frictions—from ICICI iMobile's instant cancelled cheque and Smart Wire pre-approval to Swiggy's single-tap reorder—locks in power-user retention."
 ---
 
 Most product roadmaps are obsessed with macro features: a new AI assistant, a redesigned home feed, or a headline cashback tier. Yet when you examine cohort retention curves across mature consumer and fintech platforms, power-user churn rarely happens because a competitor launched a flashier homepage. It happens through **death by a thousand micro-frictions**.
+
+![Micro-Friction Funnel to Retention Moat](<@/assets/images/Gemini_Generated_Image_ekxfxbekxfxbekxf.png>)
 
 A micro pain point is a small, recurring, high-intent administrative or operational annoyance embedded inside an otherwise working user journey. Individually, none of these steps is dramatic enough to make a user close their account today. Collectively, they create **switching readiness**—the moment a competitor removes one irritating hoop, your highest-LTV user migrates their primary habit without looking back.
 
