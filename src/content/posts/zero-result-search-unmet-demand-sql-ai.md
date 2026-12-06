@@ -12,7 +12,7 @@ tags:
   - sql
   - data-science
   - case-study
-description: "Episode 13: Why a naive GROUP BY or raw LLM pipeline fails on 50M zero-result searches—and how to unlock crores in unmet buyer demand using SQL, local HDBSCAN clustering, and just ₹40 in AI API costs."
+description: "Why a naive GROUP BY or raw LLM pipeline fails on 50M zero-result searches—and how to unlock crores in unmet buyer demand using SQL, local HDBSCAN clustering, and just ₹40 in AI API costs."
 ---
 
 Your buyers are telling you exactly what to stock next. You are just not listening to the right signal.
@@ -21,7 +21,7 @@ Most e-commerce and quick-commerce teams look at their **best-sellers** and ask 
 
 The **Zero-Result Search** log isn't a dead end. It is your most honest unmet-demand signal.
 
-Over 8 years of scaling analytics across Amazon, PhonePe, and Ola, one pattern separates junior candidates from senior problem-solvers in analytics interviews: **how you bridge messy, massive behavioral data with business action without blowing up compute or budget**. Welcome to **Episode 13** of the hardest interview questions at top-tier firms.
+Over 8 years of scaling analytics across Amazon, PhonePe, and Ola, one pattern separates junior candidates from senior problem-solvers in analytics interviews: **how you bridge messy, massive behavioral data with business action without blowing up compute or budget**. Welcome to the hardest interview questions at top-tier firms.
 
 ---
 
