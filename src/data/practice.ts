@@ -92,6 +92,17 @@ const exercises = [
     answer:
       "Yes. One group loses 30 and the other gains 30, so both scenarios total 1,560. To measure the impact on the city, switch the whole fleet between systems in randomly assigned, comparable time slots.",
   },
+  {
+    id: "cashback",
+    post: "cashback-incrementality-holdout-sql",
+    skill: "Incrementality",
+    question: "Would you repeat a ₹50 cashback offer?",
+    prompt:
+      "You offer ₹50 back to 10,000 randomly selected shoppers. Only 2,000 earn it. Average spending across everyone offered the deal is ₹630, compared with ₹600 in a random holdout. The margin before rewards is 20%. Did the offer pay for itself?",
+    hint: "Calculate the extra margin per person offered cashback. Compare it with the average reward across the same people.",
+    answer:
+      "The extra ₹30 of spending adds ₹6 of contribution per shopper. Cashback costs ₹10 per shopper on average. That leaves a loss of ₹4 each, or ₹40,000 across 10,000 shoppers. Check later purchases before deciding whether to repeat the offer.",
+  },
 ];
 
 export async function getExercises(locale: string) {
