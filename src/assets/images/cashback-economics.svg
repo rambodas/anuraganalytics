@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 553" width="900" height="553" font-family="Arial, sans-serif" role="img">
+<title>Did the cashback pay for itself?</title>
+<rect x="0" y="0" width="900" height="553" fill="#fff7e6" rx="24"/>
+<rect x="38" y="34" width="10" height="38" fill="#ffbf32" rx="4"/>
+<text x="65" y="65" font-size="37" font-weight="700" fill="#102e47" text-anchor="start">Did the cashback pay for itself?</text>
+<text x="42" y="118" font-size="28" font-weight="500" fill="#38536a" text-anchor="start">Estimated impact over four weeks</text>
+<rect x="34" y="141" width="832" height="71" fill="#d5eee5" rx="8"/>
+<text x="58" y="187" font-size="30" font-weight="500" fill="#102e47" text-anchor="start">Extra sales</text>
+<text x="834" y="188" font-size="35" font-weight="700" fill="#006958" text-anchor="end">+₹10 cr</text>
+<rect x="34" y="218" width="832" height="71" fill="#ffdfcd" rx="8"/>
+<text x="58" y="264" font-size="30" font-weight="500" fill="#102e47" text-anchor="start">Cost of goods and fulfilment</text>
+<text x="834" y="265" font-size="35" font-weight="700" fill="#b13820" text-anchor="end">−₹8 cr</text>
+<rect x="34" y="295" width="832" height="71" fill="white" rx="8"/>
+<text x="58" y="341" font-size="30" font-weight="500" fill="#102e47" text-anchor="start">Left before cashback</text>
+<text x="834" y="342" font-size="35" font-weight="700" fill="#102e47" text-anchor="end">₹2 cr</text>
+<rect x="34" y="372" width="832" height="71" fill="#ffdfcd" rx="8"/>
+<text x="58" y="418" font-size="30" font-weight="500" fill="#102e47" text-anchor="start">Cashback paid</text>
+<text x="834" y="419" font-size="35" font-weight="700" fill="#b13820" text-anchor="end">−₹10 cr</text>
+<rect x="34" y="449" width="832" height="71" fill="#102e47" rx="8"/>
+<text x="58" y="495" font-size="30" font-weight="700" fill="white" text-anchor="start">Change in contribution</text>
+<text x="834" y="496" font-size="35" font-weight="700" fill="#fff" text-anchor="end">−₹8 cr</text>
+</svg>
