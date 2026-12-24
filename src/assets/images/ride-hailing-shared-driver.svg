@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="432" viewBox="0 0 900 432" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Two requests, one available driver</title>
+  <desc id="desc">B reserves the cab. A can no longer offer that driver a trip.</desc>
+  <rect width="900" height="432" rx="24" fill="#fff8e9"/>
+  <text x="42" y="62" font-size="36" fill="#102c49" font-weight="700" text-anchor="start">Two requests, one available driver</text>
+  
+  <rect x="33" y="94" width="834" height="190" rx="16" fill="#f4e6c9"/>
+  <path d="M36 196H866 M265 96V284 M638 96V284 M340 95L515 284" fill="none" stroke="#fffdf5" stroke-width="36"/>
+  <path d="M140 194H324" stroke="#006d69" stroke-width="7" stroke-dasharray="13 9"/>
+  <path d="M749 194H557" stroke="#b93b25" stroke-width="8"/>
+  <path d="M573 175L548 194L573 213" stroke="#b93b25" stroke-width="8" fill="none"/>
+  <circle cx="324" cy="194" r="21" fill="#102c49"/>
+  <path d="M312 194 L336 194" fill="none" stroke="white" stroke-width="6"/>
+  
+  <g transform="translate(145 188)">
+    <path d="M0 73 Q-56 16 -56 -5 A56 56 0 1 1 56 -5 Q56 16 0 73Z" fill="#006d69"/>
+    <text x="0" y="10" font-size="46" fill="white" font-weight="700" text-anchor="middle">A</text>
+  </g>
+  <g transform="translate(755 188)">
+    <path d="M0 73 Q-56 16 -56 -5 A56 56 0 1 1 56 -5 Q56 16 0 73Z" fill="#b93b25"/>
+    <text x="0" y="10" font-size="46" fill="white" font-weight="700" text-anchor="middle">B</text>
+  </g>
+  
+  <g transform="translate(450 194) rotate(-10)">
+    <rect x="-75" y="-37" width="156" height="88" rx="24" fill="#102c49"/>
+  <rect x="-79" y="-44" width="158" height="84" rx="22" fill="#ffbe32"/>
+  
+    <path d="M-40 -31H30L48 -22V23L30 30H-40L-51 21V-22Z" fill="#102c49"/>
+    <rect x="-28" y="-25" width="52" height="50" rx="8" fill="#ffbe32"/>
+  <rect x="-18" y="-9" width="32" height="18" rx="3" fill="white"/>
+  
+    <path d="M-18 -5H14 M-18 4H14" stroke="#102c49" stroke-width="8" stroke-dasharray="8 8"/>
+    <rect x="62" y="-32" width="9" height="18" rx="4" fill="white"/>
+  <rect x="62" y="11" width="9" height="18" rx="4" fill="white"/>
+  
+  </g>
+  <text x="150" y="326" font-size="29" fill="#006d69" font-weight="700" text-anchor="middle">Arjun waits</text>
+  <text x="750" y="326" font-size="29" fill="#b93b25" font-weight="700" text-anchor="middle">Meera rides</text>
+  <text x="450" y="326" font-size="29" fill="#102c49" font-weight="700" text-anchor="middle">Cab reserved</text>
+  <text x="450" y="392" font-size="29" fill="#42566c" font-weight="400" text-anchor="middle">A runs the same code with one fewer driver to offer.</text>
+  
+</svg>
