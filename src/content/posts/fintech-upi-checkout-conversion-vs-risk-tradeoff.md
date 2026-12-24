@@ -26,17 +26,17 @@ This case study breaks down how to evaluate frictionless checkout launches using
 
 Consider a consumer payment gateway or checkout product processing **2.5 million daily checkout attempts** with an Average Order Value (AOV) of **$42 (₹3,500)**.
 
-* **Baseline Flow:** Users select their saved payment instrument (UPI handle / tokenized card) and complete a 2-step authentication challenge. Baseline checkout success rate is **74.0%**.
-* **Proposed Treatment (1-Click Express Checkout):** For users with at least 3 prior successful transactions and a clean device fingerprint, bypass the secondary confirmation screen and execute the payment immediately upon tap.
+- **Baseline Flow:** Users select their saved payment instrument (UPI handle / tokenized card) and complete a 2-step authentication challenge. Baseline checkout success rate is **74.0%**.
+- **Proposed Treatment (1-Click Express Checkout):** For users with at least 3 prior successful transactions and a clean device fingerprint, bypass the secondary confirmation screen and execute the payment immediately upon tap.
 
 After a 14-day randomized controlled trial (50/50 user-level split), the product dashboard reports:
 
-| Metric | Control (2-Step) | Treatment (1-Click) | Relative Lift |
-| :--- | :---: | :---: | :---: |
-| **Checkout Attempt → Success Rate** | 74.0% | 77.1% | **+4.19%** |
-| **Median Time-to-Pay** | 11.4s | 3.8s | **-66.7%** |
-| **Technical Failure Rate** | 4.8% | 5.9% | **+22.9%** |
-| **30-Day Dispute / Friendly Fraud Rate** | 0.18% | 0.41% | **+127.8%** |
+| Metric                                   | Control (2-Step) | Treatment (1-Click) | Relative Lift |
+| :--------------------------------------- | :--------------: | :-----------------: | :-----------: |
+| **Checkout Attempt → Success Rate**      |      74.0%       |        77.1%        |  **+4.19%**   |
+| **Median Time-to-Pay**                   |      11.4s       |        3.8s         |  **-66.7%**   |
+| **Technical Failure Rate**               |       4.8%       |        5.9%         |  **+22.9%**   |
+| **30-Day Dispute / Friendly Fraud Rate** |      0.18%       |        0.41%        |  **+127.8%**  |
 
 If the team ships based solely on **Checkout Success Rate (+4.19%)**, they miss two compounding drags:
 
@@ -55,9 +55,9 @@ To align Product, Risk, and Finance around a single decision criterion, decompos
 
 Assume a **1.8% net take rate** on a **$42 AOV** (`$0.756` gross revenue per successful transaction) and a **100% loss-given-default plus a $15 network penalty** (`$57` total loss) on every settled chargeback:
 
-* **Incremental Gross Revenue per 10,000 Attempts:**
+- **Incremental Gross Revenue per 10,000 Attempts:**
   `310 incremental successful orders × $0.756 = +$234.36`
-* **Incremental Chargeback Cost per 10,000 Attempts:**
+- **Incremental Chargeback Cost per 10,000 Attempts:**
   Control had `7,400 × 0.18% = 13.3` disputes. Treatment had `7,710 × 0.41% = 31.6` disputes.
   `18.3 incremental disputes × $57.00 = -$1,043.10`
 
@@ -68,12 +68,15 @@ Even though checkout conversion rose by over 4%, the **net contribution per 10,0
 ## 3. Three Experimentation Traps in Checkout Analytics
 
 ### Trap 1: Peeking Before the Dispute Maturity Window
-Checkout conversion is instantaneous; chargebacks and friendly fraud take **15 to 45 days** to surface via bank settlement files. Evaluating a checkout experiment at Day 7 compares *realized conversion* against *censored risk*. Always pair a 14-day conversion readout with a **right-censored survival curve** of early dispute signals (e.g., 24-hour customer support "I didn't mean to pay" tickets and immediate post-order cancellations).
+
+Checkout conversion is instantaneous; chargebacks and friendly fraud take **15 to 45 days** to surface via bank settlement files. Evaluating a checkout experiment at Day 7 compares _realized conversion_ against _censored risk_. Always pair a 14-day conversion readout with a **right-censored survival curve** of early dispute signals (e.g., 24-hour customer support "I didn't mean to pay" tickets and immediate post-order cancellations).
 
 ### Trap 2: Triggered vs. Intent-to-Treat (ITT) Dilution
-If only 35% of checkout sessions qualify for 1-Click eligibility, analyzing the entire checkout population dilutes both the conversion lift and the fraud spike by nearly 3x. Always log a **shadow eligibility flag** in the Control group so you can run a clean **Triggered Analysis** comparing *eligible Control users* directly against *eligible Treatment users*.
+
+If only 35% of checkout sessions qualify for 1-Click eligibility, analyzing the entire checkout population dilutes both the conversion lift and the fraud spike by nearly 3x. Always log a **shadow eligibility flag** in the Control group so you can run a clean **Triggered Analysis** comparing _eligible Control users_ directly against _eligible Treatment users_.
 
 ### Trap 3: Ignoring Downstream Retry Cannibalization
+
 A user who abandons a 2-step flow often retries 2 minutes later and succeeds. Measure **Session-Level Ultimate Conversion** (within a 30-minute window) rather than **Attempt-Level Conversion**, otherwise a flow that triggers duplicate attempts will artificially inflate failure denominators or mask true recovery.
 
 ---

@@ -36,8 +36,8 @@ On a single rate, nobody notices. On the difference between two rates, it is let
 
 This one cost me a full day, and it had overstated an impact estimate by about 40% before I caught it. The same bug later put locations into the wrong risk deciles, because rates that differed only in the fifth decimal place became ties.
 
-* **Fix:** `CAST(x AS FLOAT8) / NULLIF(y, 0)`
-* **Habit:** Compute one rate by hand and check that the query returns it to the last digit.
+- **Fix:** `CAST(x AS FLOAT8) / NULLIF(y, 0)`
+- **Habit:** Compute one rate by hand and check that the query returns it to the last digit.
 
 ---
 
@@ -68,7 +68,7 @@ A "new customer" flag built on first purchase date has two opposite meanings. If
 
 The same care applies to any cohort flag in an experiment: define it on behaviour from before the treatment could act. If the treatment changes who completes an order, a flag built on completed orders is already contaminated. Build it on checkout attempts instead.
 
-* **Habit:** On the line where a flag is defined, write down what `NULL` represents.
+- **Habit:** On the line where a flag is defined, write down what `NULL` represents.
 
 ---
 
@@ -84,7 +84,7 @@ In the chart above, both customer segments improve from period 1 to period 2: th
 
 This is Simpson's paradox, and in real data it hides in plain sight: a fast-growing low-risk channel that pulls clean volume out of the pool, or a city-tier "gradient" that disappears once you compare like-for-like customer cohorts within each tier.
 
-* **Fix:** Split every change into a **mix effect** (shares moved, rates held at period 1) and a **rate effect** (rates moved, at period 2 shares). The two add up exactly to the total. Here the `+128 bps` headline is `+160 bps` of mix and `-32 bps` of behaviour. Only the second number is about customers.
+- **Fix:** Split every change into a **mix effect** (shares moved, rates held at period 1) and a **rate effect** (rates moved, at period 2 shares). The two add up exactly to the total. Here the `+128 bps` headline is `+160 bps` of mix and `-32 bps` of behaviour. Only the second number is about customers.
 
 ---
 
@@ -96,7 +96,7 @@ When two experiments overlap—say a product change and a reminder message reach
 
 The tempting shortcut is one pooled holdout rate across all boxes. The boxes have very different baselines (`2%`, `9%` and `16%` in the example), so a pooled holdout blends them, and any small difference in box mix between the arms turns into an "effect". In the example, a half-point mix difference inflates the answer by `25%`. In my real work, the pooled version overstated the impact by `6.8%` from arithmetic alone.
 
-* **Rule:** Units add up across boxes, and so does impact expressed in units or in bps of the whole. Rates and rate differences never do.
+- **Rule:** Units add up across boxes, and so does impact expressed in units or in bps of the whole. Rates and rate differences never do.
 
 ---
 
@@ -108,7 +108,7 @@ Experiments often dial up: the holdout shrinks from half of traffic to a sliver 
 
 The tell is which line moved. If the holdout lurches while the treatment line stays flat, the spike came from the holdout: a much smaller group, and a differently composed one, since customers randomised after the change are not like the ones already in the test. A real change in effect shows up in the treatment line.
 
-* **Habit:** Plot both arms, never just the gap. Mark every dial change on the chart, and flag any period where holdout volume fell by more than half versus the period before.
+- **Habit:** Plot both arms, never just the gap. Mark every dial change on the chart, and flag any period where holdout volume fell by more than half versus the period before.
 
 ---
 
@@ -127,7 +127,7 @@ Trigger read (leftovers only) ──▶ looks worse than Holdout over time
 Carried-forward population       ──▶ true product effect across everyone
 ```
 
-* **Fix:** Measure the population, not the trigger stream. Carry every customer who accepted forward in the treatment group from the day they joined (the holdout, by design, never contains anyone who joined) and read outcomes across everyone. The honest caveat: this is a point-in-time read, and other launches land during it. Random assignment is what saves you. Anything concurrent hits both arms equally, so it cancels when you take the difference.
+- **Fix:** Measure the population, not the trigger stream. Carry every customer who accepted forward in the treatment group from the day they joined (the holdout, by design, never contains anyone who joined) and read outcomes across everyone. The honest caveat: this is a point-in-time read, and other launches land during it. Random assignment is what saves you. Anything concurrent hits both arms equally, so it cancels when you take the difference.
 
 ---
 
@@ -137,15 +137,15 @@ Carried-forward population       ──▶ true product effect across everyone
 
 To find risky customers, the obvious cut is their overall refusal rate. It dilutes. Take a customer with 10 cash-on-delivery orders, 5 refused at the door, and 40 prepaid orders with 1 refused. Their cash-on-delivery refusal rate is `50%`. Their overall rate is `12%`, and a `40%` overall threshold never sees them.
 
-| Metric Scope | Orders | Refusals | Rate | Flagged at >= 40% Cut? |
-| --- | --- | --- | --- | --- |
-| Cash on delivery | 10 | 5 | `50.0%` | Yes (`50% >= 40%`) |
-| Prepaid | 40 | 1 | `2.5%` | No |
-| **Overall blended** | **50** | **6** | **`12.0%`** | **No (hidden by 40 prepaid orders)** |
+| Metric Scope        | Orders | Refusals | Rate        | Flagged at >= 40% Cut?               |
+| ------------------- | ------ | -------- | ----------- | ------------------------------------ |
+| Cash on delivery    | 10     | 5        | `50.0%`     | Yes (`50% >= 40%`)                   |
+| Prepaid             | 40     | 1        | `2.5%`      | No                                   |
+| **Overall blended** | **50** | **6**    | **`12.0%`** | **No (hidden by 40 prepaid orders)** |
 
 When I checked, a large share of the customers who were genuinely high-risk on one payment method looked ordinary on their overall rate, and they were exactly the group a policy change affected most.
 
-* **Habit:** Label on the rate of the behaviour you are acting on. Add a volume floor (for example, 5+ orders on that method) so one bad week does not brand a customer. And when you report it, name the rate in full every time: which rate, which window, which floor.
+- **Habit:** Label on the rate of the behaviour you are acting on. Add a volume floor (for example, 5+ orders on that method) so one bad week does not brand a customer. And when you report it, name the rate in full every time: which rate, which window, which floor.
 
 ---
 
@@ -153,10 +153,10 @@ When I checked, a large share of the customers who were genuinely high-risk on o
 
 My first version of a deep-dive report had 72 tables. Every number was right and nobody could read it. The second version had 5 tables and was too condensed to trust. The version that landed used one rhythm per section: a one-sentence headline, one table, three to five bullets, and numbered actions at the end.
 
-| Readout Version | Structure | Failure Mode |
-| --- | --- | --- |
-| Version 1 | 72 tables | Every number right; nobody reads it |
-| Version 2 | 5 tables | Too condensed to trust |
+| Readout Version | Structure                                                       | Failure Mode                             |
+| --------------- | --------------------------------------------------------------- | ---------------------------------------- |
+| Version 1       | 72 tables                                                       | Every number right; nobody reads it      |
+| Version 2       | 5 tables                                                        | Too condensed to trust                   |
 | **What landed** | **1-sentence headline + 1 table + 3–5 bullets + numbered asks** | **Scannable, auditable, decision-ready** |
 
 What I now do for every leader-facing readout:
@@ -198,4 +198,4 @@ AI made me much faster at writing queries. Left unchecked, it also made me faste
 
 ---
 
-*Which silent trap has cost you the most? I'd like to add it to the list. Charts and worked examples use made-up numbers. Views are my own.*
+_Which silent trap has cost you the most? I'd like to add it to the list. Charts and worked examples use made-up numbers. Views are my own._
