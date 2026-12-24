@@ -1,11 +1,26 @@
 ---
-// Rendered on each post page, after the share links and before the
-// previous/next links. Add comments, a newsletter form or an author bio
-// here; use `post` to skip some posts. This file is yours: AstroPaper
-// never changes it after release.
 import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { getExercises } from "@/data/practice";
+import config from "@/config";
 
-type Props = {
-  post: CollectionEntry<"posts">;
-};
+type Props = { post: CollectionEntry<"posts"> };
+const locale = Astro.currentLocale ?? config.site.lang;
+const exercises = await getExercises(locale);
+const current = exercises.findIndex(item => item.post === Astro.props.post.id);
+const next = exercises[current + 1] ?? exercises[0];
 ---
+
+{
+  next && next.post !== Astro.props.post.id && (
+    <aside class="border-accent/30 bg-accent/5 mt-6 rounded-lg border p-5">
+      <p class="mb-1 text-sm font-semibold">Practise next · {next.skill}</p>
+      <a
+        class="text-accent text-lg font-semibold hover:underline"
+        href={`${getRelativeLocaleUrl(locale, "practice")}#${next.id}`}
+      >
+        {next.question} →
+      </a>
+    </aside>
+  )
+}
