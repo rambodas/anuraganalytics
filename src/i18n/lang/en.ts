@@ -3,6 +3,7 @@ import type { UIStrings } from "../types";
 export default {
   nav: {
     home: "Home",
+    practice: "Practice",
     posts: "Posts",
     tags: "Tags",
     about: "About",

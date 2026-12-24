@@ -1,0 +1,83 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { getExercises } from "@/data/practice";
+import config from "@/config";
+
+const exercises = await getExercises(Astro.currentLocale ?? config.site.lang);
+const description =
+  "Practise SQL, metrics and experiment design with short business problems. Try each one, reveal a hint and compare your reasoning with a worked answer.";
+---
+
+<Layout
+  title={`Analytics practice | ${config.site.title}`}
+  description={description}
+>
+  <Header />
+  <Breadcrumb />
+  <Main
+    pageTitle="Analytics practice"
+    pageDesc="Pick a problem and decide what you’d tell the team. The examples use fictional data."
+  >
+    <nav
+      aria-label="Jump to a practice problem"
+      class="flex flex-wrap gap-2 pb-6"
+    >
+      {
+        exercises.map(item => (
+          <a
+            class="border-accent/50 text-accent rounded-full border px-3 py-2 text-sm font-medium hover:underline"
+            href={`#${item.id}`}
+          >
+            {item.skill}
+          </a>
+        ))
+      }
+    </nav>
+    {
+      exercises.map((item, i) => (
+        <section
+          id={item.id}
+          class="border-t py-7"
+          aria-labelledby={`question-${item.id}`}
+        >
+          <p class="text-accent mb-2 text-sm font-semibold">
+            {String(i + 1).padStart(2, "0")} · {item.skill}
+          </p>
+          <h2 id={`question-${item.id}`} class="text-xl font-bold sm:text-2xl">
+            {item.question}
+          </h2>
+          <p class="my-4 leading-7">{item.prompt}</p>
+          <details class="bg-muted/40 mb-2 rounded-lg">
+            <summary class="cursor-pointer px-4 py-3 font-semibold focus-visible:outline-2">
+              Hint
+            </summary>
+            <p class="px-4 pb-4 leading-7">{item.hint}</p>
+          </details>
+          <details class="bg-accent/10 rounded-lg">
+            <summary class="text-accent cursor-pointer px-4 py-3 font-semibold focus-visible:outline-2">
+              Worked answer
+            </summary>
+            <p class="px-4 pb-4 leading-7">{item.answer}</p>
+          </details>
+          <div class="mt-4 flex flex-wrap justify-between gap-3 text-sm">
+            <a
+              class="text-accent font-semibold underline underline-offset-4"
+              href={item.href}
+              aria-label={`Read the full case on ${item.skill}`}
+            >
+              Read the full case →
+            </a>
+            <a href="#main-content" class="hover:underline">
+              All problems ↑
+            </a>
+          </div>
+        </section>
+      ))
+    }
+  </Main>
+  <Footer />
+</Layout>
