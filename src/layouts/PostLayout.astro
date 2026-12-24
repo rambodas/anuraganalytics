@@ -21,6 +21,9 @@ const structuredData = {
   "@type": "BlogPosting",
   headline: title ?? site.title,
   image: ogImage,
+  description,
+  mainEntityOfPage:
+    canonicalURL ?? new URL(Astro.url.pathname, Astro.site).href,
   ...(pubDatetime && { datePublished: pubDatetime.toISOString() }),
   ...(modDatetime && { dateModified: modDatetime.toISOString() }),
   author: [
@@ -40,11 +43,8 @@ const structuredDataJson = JSON.stringify(structuredData).replace(
 );
 ---
 
-<Layout {title} {description} {ogImage} {canonicalURL}>
+<Layout ogType="article" {title} {description} {ogImage} {canonicalURL}>
   <Fragment slot="head">
-    <!-- Override og:type for article pages -->
-    <meta property="og:type" content="article" />
-
     {
       pubDatetime && (
         <meta
