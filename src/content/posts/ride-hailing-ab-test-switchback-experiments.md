@@ -1,7 +1,7 @@
 ---
 author: Anurag Das
 pubDatetime: 2026-12-24T22:20:00+05:30
-title: "The A/B Test Won by 8%. Where Did the Extra Rides Go?"
+title: "Does an 8% Lift in Ride Completion Mean 8% More Rides?"
 thumbnail: ../../assets/images/ride-hailing-ab-test-thumbnail.webp
 slug: ride-hailing-ab-test-switchback-experiments
 featured: true
@@ -12,24 +12,22 @@ tags:
   - mobility
   - marketplaces
   - sql
-description: "A ride-hailing algorithm wins an A/B test by 8%. Did it create any rides? Trace the missing trips, design a switchback experiment and audit the result in SQL."
+description: "A cab app tries asking several drivers at once. More riders in the test group finish their trips. How would you check whether the change helped the city as a whole?"
 ---
 
-It's 7:12 pm in Bengaluru. Two colleagues walk out of the same office park, open the same cab app and request a ride home. There's one free driver near the gate.
+You're trying to book a cab home from work. The app says “Looking for a driver.” A few minutes later, it's still looking. How long do you wait before you give up and try another app?
 
-Meera gets a cab in 40 seconds. Arjun watches the little car on his screen disappear.
+Now imagine you're the analyst for that cab app in Bengaluru. You've been asked to figure out why so many people abandon their bookings during the evening rush.
 
-When Meera gets home, her trip goes into the success column for the new dispatch algorithm. Arjun gives up and takes the metro. His request goes into the failure column for the old one.
+You learn that the app offers each trip to one driver at a time. If a driver ignores the request, the app waits for the offer to expire before asking someone else. That wait adds up, especially if the first two or three drivers don't respond.
 
-**How many extra rides did the new algorithm create?**
+The product team suggests sending each request to several nearby drivers at once. Whoever accepts first gets the trip.
 
-_This is a simulated ride-hailing case study. The numbers are illustrative and don't represent any company's internal results._
+You run an A/B test to see if that helps more people complete a ride. Half the riders are randomly assigned to the old system (A) and half to the new one (B). **Both groups share the same drivers.**
 
-## 1. The slide that would get this shipped
+## 1. Would you roll this out to everyone?
 
-The dispatch team has a promising idea. The current algorithm offers a trip to one driver at a time. The new version sends it to several nearby drivers at once and takes the first acceptance. A driver with an outstanding offer is briefly reserved.
-
-We randomize riders 50:50. Here's a slice of the evening peak, with one request per rider for simplicity.
+Let's use a fictional example with 2,000 riders on a weekday evening. Each person requests a cab just once.
 
 | Metric          | A · Current | B · New |
 | --------------- | ----------: | ------: |
@@ -37,45 +35,53 @@ We randomize riders 50:50. Here's a slice of the evening peak, with one request 
 | Completed rides |         750 |     810 |
 | Completion rate |         75% |     81% |
 
-That's **6 percentage points**, or an **8% relative lift**. The rollout slide practically writes itself. Apply 81% to all 2,000 requests and we get 1,620 rides, up 60 from the 1,560 we just observed.
+For every 100 people who tried to book a cab, 75 completed a ride in A and 81 in B. That's a gap of **6 percentage points**. Relative to A, the completion rate was **8% higher** in B, since 6 divided by 75 is 0.08.
 
-I'd stop the review here and ask the dispatch engineer one question.
+Between them, the two groups completed 1,560 rides. Your product manager does a quick calculation. If everyone had used B and 81% of all 2,000 requests had turned into trips, the total would have been 1,620.
 
-> While Meera's request had a driver reserved, could Arjun's request still reach that driver?
+> “So if we switch everyone over, can we expect 60 more rides on an evening like this?”
 
-If the answer is no, the new algorithm has changed how the old one performs.
+### What happens when two people want the same cab?
 
-![The only available cab is reserved for Meera in B. Arjun in A must wait even though his dispatch code has not changed.](@/assets/images/ride-hailing-shared-driver.svg)
+Arjun and Meera are leaving the same office park. Arjun books first. He's in group A, so the app offers his trip to one driver and waits for a response.
 
-This is **interference**. One rider's outcome depends on another rider's assignment. It breaks the no-interference part of the Stable Unit Treatment Value Assumption (SUTVA). The rider IDs can be perfectly randomized and the driver pool can still be shared.
+While he's waiting, a cab drops someone off right outside the gate. Meera books a few seconds later. She's in group B, so her request goes out to several drivers at once, including the one at the gate. He accepts her trip.
 
-## 2. Follow the 60 rides
+The first driver never responds to Arjun. By the time the app tries the next driver, the cab at the gate has gone. Arjun gives up and takes the metro.
 
-Suppose that with everyone on the old algorithm, each group would have completed 780 trips. Now replay the same hour with B enabled for half the riders. What happens if B simply gets 30 of A's rides?
+![Meera gets the cab at the gate while Arjun waits for a reply from another driver.](@/assets/images/ride-hailing-shared-driver.svg)
 
-![Moving 30 rides from A to B opens a 60-ride gap. All three policies still complete 1,560 rides.](@/assets/images/ride-hailing-ride-transfer.svg)
+Now suppose the driver at the gate would have picked up Arjun if Meera's request hadn't reached him first. Either way, one person gets a cab. What changes is **which group gets credit for the ride**.
 
-B gained 30 rides. A lost 30. Subtract one group from the other and **the same 30 rides show up twice**.
+This is called **interference**. Changing how the app handles Meera's booking also changes Arjun's chances of getting a cab. In statistics, the assumption that this won't happen is one part of the Stable Unit Treatment Value Assumption (SUTVA).
 
-Now give everyone the ability to reserve several drivers. Meera loses her priority advantage. In this example, the city completes exactly as many trips as before, and the platform sends more offers to get them.
+## 2. How 30 rides can turn into a gap of 60
 
-In production we only observe the middle row during the rider test. The other two rows are counterfactuals. You can't recover them by dividing the observed lift by two. Faster matching might genuinely free up drivers, or holding several drivers per request might leave more people stranded.
+Let's say that under the old system, 780 people in each group would have completed a ride. That's 1,560 rides in total.
 
-The rider test asks who gets a cab when both policies compete. The launch decision depends on what happens when **the entire driver pool runs B compared with the entire pool running A**.
+Now switch on the new system for group B. Suppose 30 riders like Meera get cabs that would otherwise have gone to 30 riders like Arjun.
+
+![A falls from 780 rides to 750 while B rises from 780 to 810. The total stays at 1,560.](@/assets/images/ride-hailing-ride-transfer.svg)
+
+Group A loses 30 rides, taking it from 780 to **750**. Group B gains those same 30 rides, taking it from 780 to **810**. That's exactly the 60-ride gap we saw in the test, and the city still completed **1,560 rides**.
+
+Does that mean the new system did nothing? We don't know yet. We only observed the middle row of the chart. The other two rows show one way the evening could have played out.
+
+Asking several drivers at once could genuinely help more people find a cab before they give up. It could also tie up drivers who would otherwise be free to take another booking. We need a way to tell those effects apart.
 
 ### What I'd check in the dispatch logs
 
-Before asking engineering for a second experiment, I'd reconstruct the minute around each failed match.
+I'd start by looking at the requests the app sent to drivers in the minute before each rider gave up.
 
-- **Shared supply.** Join driver candidate lists across simultaneous requests. How often does the same driver appear in both arms?
-- **Reservation time.** Sum the seconds a driver was unavailable to other riders because of an offer that never became a trip. Divide by online driver-hours.
-- **Supply pressure.** Split by the area's historical requests per available driver. Does B's lead widen during the evening rush while A's completion rate falls?
+- **Who was available?** Compare the lists of nearby drivers for requests made at the same time. How often does the same driver appear on both groups' lists?
+- **How much time did drivers spend on offers that went nowhere?** In this example, a driver can't receive another offer while deciding on the first one. I'd add up those seconds for offers that didn't turn into trips and divide by total driver-hours online.
+- **When does the gap widen?** Compare areas that usually have plenty of drivers with areas where requests often outnumber available cabs. Does A fall further behind when cabs are scarce?
 
-Those patterns would give us a mechanism to investigate. A rainy Friday can also move citywide completions, so a before-and-after chart alone won't settle the rollout question.
+Even if we find plenty of examples like Arjun's, we still need to answer the rollout question. How many rides would the city complete if everyone used A, and how many if everyone used B?
 
 ## 3. Run a switchback experiment
 
-In the [food delivery ETA teardown](/posts/foodtech-eta-prediction-engine-swiggy-zomato/), I touched on grouping orders by geography and time. Here's how I'd actually draw those boundaries for cabs.
+For a couple of hours, give everyone who shares a pool of drivers the same booking system. Then switch between A and B across comparable time slots. This is called a **switchback experiment**. I touched on the same idea in the [food delivery ETA teardown](/posts/foodtech-eta-prediction-engine-swiggy-zomato/).
 
 **Start with the drivers.** Take a few weeks of dispatch logs and see how often drivers in one zone receive offers from the next. If two neighbourhoods routinely draw from the same queue, group them together. If drivers move freely across the whole city, use the city as the market.
 
