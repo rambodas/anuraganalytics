@@ -9,10 +9,7 @@ export function getReadingTime(body?: string): string {
     .replace(/<[^>]*>/g, " ")
     .replace(/[#>*_~\-\[\]()!|]/g, " ");
 
-  const words = cleanText
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
+  const words = cleanText.trim().split(/\s+/).filter(Boolean).length;
 
   const minutes = Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
   return `${minutes} min read`;

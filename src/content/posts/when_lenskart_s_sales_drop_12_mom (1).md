@@ -45,13 +45,13 @@ When sales fall -12.0% MoM, a single headline number hides **where** the value w
 
 Suppose total net sales drop -12.0% MoM. Before blaming marketing or store teams, inspect how each lever contributes:
 
-| Bridge Component | Mechanism to Check | MoM Impact | What It Signals |
-| --- | --- | --- | --- |
-| Calendar & Selling Days | Fewer weekends, festive base in prior month, holiday closures | -2.2% | Partial timing/calendar drag; check daily run-rate first |
-| Eye Tests / Demand Volume | Store walk-ins, home eye-test slots, app high-intent sessions | -4.8% | Top-of-funnel traffic or booking/test capacity bottleneck |
-| Test-to-Order Conversion | Share of tested or tried shoppers placing an order | -3.5% | Assortment/stockout friction, lens pricing, or floor execution |
-| Mix & Realized ASP | Shift from high-AOV Rx/progressive to lower-ticket items or promos | -1.5% | Basket mix dilution or discounting/membership timing |
-| Total Sales Change | Exact sum of bridge components | -12.0% | Actionable split across demand, conversion, and mix |
+| Bridge Component          | Mechanism to Check                                                 | MoM Impact | What It Signals                                                |
+| ------------------------- | ------------------------------------------------------------------ | ---------- | -------------------------------------------------------------- |
+| Calendar & Selling Days   | Fewer weekends, festive base in prior month, holiday closures      | -2.2%      | Partial timing/calendar drag; check daily run-rate first       |
+| Eye Tests / Demand Volume | Store walk-ins, home eye-test slots, app high-intent sessions      | -4.8%      | Top-of-funnel traffic or booking/test capacity bottleneck      |
+| Test-to-Order Conversion  | Share of tested or tried shoppers placing an order                 | -3.5%      | Assortment/stockout friction, lens pricing, or floor execution |
+| Mix & Realized ASP        | Shift from high-AOV Rx/progressive to lower-ticket items or promos | -1.5%      | Basket mix dilution or discounting/membership timing           |
+| Total Sales Change        | Exact sum of bridge components                                     | -12.0%     | Actionable split across demand, conversion, and mix            |
 
 > **Analyst Rule:** Always separate **mix effects** from **within-segment rate/price effects** (Simpson's paradox applies to channels, city tiers, and store cohorts just as much as A/B tests). If low-AOV accessories or Tier-3 volume grows as a share of orders, blended ASP can fall even when per-category pricing is flat.
 
@@ -110,14 +110,14 @@ In omnichannel retail, a customer can browse on the app, book a home or store ey
 
 ## 3. Separate Structural Decline from Noise
 
-Once you know *which* equation lever and *which* funnel stage dropped, run three cuts to separate a broken machine from a temporary fluctuation.
+Once you know _which_ equation lever and _which_ funnel stage dropped, run three cuts to separate a broken machine from a temporary fluctuation.
 
 ### Cut A: New vs. Repeat Customer Cohorts
 
-| Cohort | Primary Drivers | Typical Root Causes When It Drops |
-| --- | --- | --- |
-| New Customers | Top-of-funnel acquisition, first eye test, first-pair conversion | Weaker acquisition efficiency, lower store/app discovery, first-order offer/pricing friction, test bottlenecks |
-| Repeat Customers | Gold value, contact lens/eyewear replacement cadence, CRM/app nudges | Slower replenishment cycles, Gold renewal/benefit fatigue, recent delivery/fit dissatisfaction |
+| Cohort           | Primary Drivers                                                      | Typical Root Causes When It Drops                                                                              |
+| ---------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| New Customers    | Top-of-funnel acquisition, first eye test, first-pair conversion     | Weaker acquisition efficiency, lower store/app discovery, first-order offer/pricing friction, test bottlenecks |
+| Repeat Customers | Gold value, contact lens/eyewear replacement cadence, CRM/app nudges | Slower replenishment cycles, Gold renewal/benefit fatigue, recent delivery/fit dissatisfaction                 |
 
 ### Cut B: Mature vs. Newly Opened Stores & City Tiers
 

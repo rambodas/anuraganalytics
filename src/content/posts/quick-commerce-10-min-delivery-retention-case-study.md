@@ -27,8 +27,8 @@ You are a Senior Business Intelligence Engineer at a hyperlocal quick-commerce a
 
 Six weeks ago, the operations team rolled out an aggressive **10-Minute Delivery SLA** across 40% of dark stores (replacing the previous 20-minute SLA).
 
-* **What went right:** Average delivery time dropped from **18.4 minutes to 9.6 minutes**, and first-order conversion rose by **4.2%**.
-* **What went wrong:** Among users who placed their first order in those 10-minute zones, **30-day repeat order rate dropped by 9.1%** compared to control zones still running on the 20-minute SLA.
+- **What went right:** Average delivery time dropped from **18.4 minutes to 9.6 minutes**, and first-order conversion rose by **4.2%**.
+- **What went wrong:** Among users who placed their first order in those 10-minute zones, **30-day repeat order rate dropped by 9.1%** compared to control zones still running on the 20-minute SLA.
 
 **Your task:** Diagnose why faster delivery hurt retention, write the SQL query to validate your primary hypothesis, and recommend a product and operations fix.
 
@@ -59,7 +59,7 @@ Let’s test **Hypotheses 1 & 2** (Catalog Throttling + Partial Fulfillment) acr
 
 ```sql
 WITH store_cohorts AS (
-    SELECT 
+    SELECT
         store_id,
         sla_tier,
         launch_date
@@ -69,7 +69,7 @@ WITH store_cohorts AS (
 ),
 
 user_first_orders AS (
-    SELECT 
+    SELECT
         o.user_id,
         o.order_id AS first_order_id,
         o.store_id,
@@ -78,12 +78,12 @@ user_first_orders AS (
         o.items_requested,
         o.items_delivered,
         o.gmv_net,
-        CASE 
-            WHEN o.items_delivered < o.items_requested THEN 1 
-            ELSE 0 
+        CASE
+            WHEN o.items_delivered < o.items_requested THEN 1
+            ELSE 0
         END AS is_partial_fulfillment
     FROM fact_orders o
-    JOIN store_cohorts s 
+    JOIN store_cohorts s
       ON o.store_id = s.store_id
     WHERE o.order_rank_for_user = 1
       AND o.order_timestamp >= s.launch_date
@@ -91,7 +91,7 @@ user_first_orders AS (
 ),
 
 repeat_activity AS (
-    SELECT 
+    SELECT
         f.user_id,
         f.sla_tier,
         f.is_partial_fulfillment,
@@ -105,7 +105,7 @@ repeat_activity AS (
     GROUP BY 1, 2, 3, 4
 )
 
-SELECT 
+SELECT
     sla_tier,
     COUNT(DISTINCT user_id) AS acquired_users,
     ROUND(AVG(items_requested), 2) AS avg_first_basket_size,
@@ -123,14 +123,14 @@ ORDER BY 1;
 
 When you run this diagnostic, two patterns immediately stand out:
 
-| Metric | 20-Min SLA (Control) | 10-Min SLA (Treatment) | Diagnosis |
-| :--- | :--- | :--- | :--- |
-| **Avg First Basket Size** | 5.4 items | 3.1 items | Catalog throttling stripped multi-item staples. |
-| **Partial Fulfillment %** | 4.8% | 14.2% | Pickers hit "item unavailable" to beat the 90-sec pack timer. |
-| **Overall 30d Repeat Rate** | 41.5% | 37.7% (-9.1%) | Headline retention drop. |
-| **Clean Order Repeat Rate** | 43.1% | 42.9% (-0.4%) | **Smoking gun:** Users without stockouts retained normally. |
+| Metric                      | 20-Min SLA (Control) | 10-Min SLA (Treatment) | Diagnosis                                                     |
+| :-------------------------- | :------------------- | :--------------------- | :------------------------------------------------------------ |
+| **Avg First Basket Size**   | 5.4 items            | 3.1 items              | Catalog throttling stripped multi-item staples.               |
+| **Partial Fulfillment %**   | 4.8%                 | 14.2%                  | Pickers hit "item unavailable" to beat the 90-sec pack timer. |
+| **Overall 30d Repeat Rate** | 41.5%                | 37.7% (-9.1%)          | Headline retention drop.                                      |
+| **Clean Order Repeat Rate** | 43.1%                | 42.9% (-0.4%)          | **Smoking gun:** Users without stockouts retained normally.   |
 
-**The Root Cause:** Speed did not hurt retention—**picker-induced stockouts and catalog suppression** did. To hit a 10-minute promise, dark-store pickers skipped hard-to-find SKUs instead of searching, tripling partial-fulfillment rates. A fast delivery of *half* your groceries is a broken promise.
+**The Root Cause:** Speed did not hurt retention—**picker-induced stockouts and catalog suppression** did. To hit a 10-minute promise, dark-store pickers skipped hard-to-find SKUs instead of searching, tripling partial-fulfillment rates. A fast delivery of _half_ your groceries is a broken promise.
 
 ---
 
@@ -139,7 +139,7 @@ When you run this diagnostic, two patterns immediately stand out:
 Instead of rolling back the 10-minute SLA entirely (which boosted first-order conversion by 4.2%), decouple **impulse speed** from **planned basket completeness**:
 
 1. **Dynamic Dual-Tier SLA at Checkout:** Offer **10-Minute Express** strictly for baskets with ≤ 4 high-velocity SKUs located in the front "fast-pick" zone of the dark store. Automatically route baskets with > 4 items or fresh/bulky SKUs to a **20-Minute Complete Basket** slot.
-2. **Re-weight Picker Incentives:** Shift dark-store picker KPIs from *pure dispatch time* to a composite score of **Fill Rate (98%+) + Dispatch Time**, removing the perverse incentive to falsely mark items out of stock.
+2. **Re-weight Picker Incentives:** Shift dark-store picker KPIs from _pure dispatch time_ to a composite score of **Fill Rate (98%+) + Dispatch Time**, removing the perverse incentive to falsely mark items out of stock.
 3. **Measure Net Contribution Margin, Not Just GMV:** Track 30-day **Contribution Margin per Acquired User** as the primary experiment guardrail rather than raw order count.
 
 ---
