@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
 import Header from "@/components/Header.astro";
@@ -69,6 +70,7 @@ const locale = Astro.currentLocale ?? config.site.lang;
 const {
   title,
   description,
+  thumbnail,
   ogImage: initOgImage,
   canonicalURL,
   pubDatetime,
@@ -88,6 +90,24 @@ if (typeof initOgImage === "string") {
   ogImageUrl = initOgImage;
 } else if (initOgImage?.src) {
   ogImageUrl = initOgImage.src;
+}
+
+if (!ogImageUrl && config.features.dynamicOgImage) {
+  // Keep explicit sharing artwork first. SVG and remote thumbnails
+  // retain the generated title card to avoid depending on external fonts or hosts.
+  if (
+    thumbnail &&
+    typeof thumbnail !== "string" &&
+    ["png", "jpg", "jpeg", "webp"].includes(thumbnail.format)
+  ) {
+    const preview = await getImage({
+      src: thumbnail,
+      width: Math.min(1200, thumbnail.width),
+      format: "jpg",
+      quality: 85,
+    });
+    ogImageUrl = preview.src;
+  }
 }
 
 if (!ogImageUrl && config.features.dynamicOgImage) {

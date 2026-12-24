@@ -18,12 +18,12 @@ const readingTime = getReadingTime(body);
 ---
 
 <li class="my-6">
-  <div class="flex items-start gap-4">
+  <div class="flex items-start gap-4 max-sm:flow-root">
     {
       thumbnail && (
         <a
           href={postHref}
-          class="border-border/60 bg-muted h-20 w-36 shrink-0 overflow-hidden rounded-md border sm:h-24 sm:w-44"
+          class="border-border/60 bg-muted float-left me-3 mb-2 block h-14 w-24 shrink-0 overflow-hidden rounded-md border sm:float-none sm:me-0 sm:mb-0 sm:h-24 sm:w-44"
           tabindex="-1"
           aria-hidden="true"
         >
@@ -51,7 +51,7 @@ const readingTime = getReadingTime(body);
       <a
         href={postHref}
         class:list={[
-          "text-accent inline-block text-lg font-medium",
+          "text-accent inline text-lg font-semibold",
           "decoration-dashed underline-offset-4 hover:underline",
           "focus-visible:no-underline focus-visible:underline-offset-0",
         ]}
@@ -61,13 +61,15 @@ const readingTime = getReadingTime(body);
         </Heading>
       </a>
 
-      <div class="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
+      <div
+        class="mt-1 flex flex-wrap items-center gap-x-2 text-sm max-sm:clear-both"
+      >
         <Datetime {...props} />
         <span aria-hidden="true" class="opacity-60">•</span>
         <span class="italic opacity-80">{readingTime}</span>
       </div>
 
-      <p class="mt-1.5">{description}</p>
+      <p class="mt-1.5 leading-relaxed">{description}</p>
     </div>
   </div>
 </li>

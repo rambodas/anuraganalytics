@@ -1,0 +1,105 @@
+import { getCollection } from "astro:content";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPostUrl } from "@/utils/getPostPaths";
+
+// Each exercise points to a published post. Keep problem IDs stable for bookmarks.
+const exercises = [
+  {
+    id: "sales",
+    post: "lenskart-12-pct-mom-sales-drop-case-study",
+    skill: "Revenue analysis",
+    question: "Sales fell 12%. Should we spend more on ads?",
+    prompt:
+      "An eyewear retailer sold ₹10 lakh last month and ₹8.8 lakh this month. The number of orders fell 12%, but the same number of people visited its stores. What would you check first?",
+    hint: "Revenue equals visitors × orders per visitor × average order value.",
+    answer:
+      "Average order value stayed flat because orders and revenue fell by the same percentage. With traffic unchanged, orders per visitor fell 12%. Check where visitors dropped out between the eye test, frame selection and payment before buying more traffic.",
+  },
+  {
+    id: "joins",
+    post: "9-silent-traps-in-analytics",
+    skill: "SQL joins",
+    question: "Can you spot the double counting?",
+    prompt:
+      "One ₹900 order contains two items. Another ₹600 order contains one. You join orders to items on order_id and sum the order totals. What number does the query return?",
+    hint: "Write down one row per item. How often does the first order appear?",
+    answer:
+      "The result is ₹2,400. The join counts ₹900 twice and ₹600 once. The correct total is ₹1,500. Sum from orders or aggregate the items to one row per order before joining. SUM(DISTINCT amount) would lose legitimate orders with equal prices.",
+  },
+  {
+    id: "retention",
+    post: "quick-commerce-10-min-delivery-retention-case-study",
+    skill: "Retention",
+    question: "Did faster delivery hurt repeat orders?",
+    prompt:
+      "Before a faster delivery service launched, 40 of 100 new shoppers returned within 30 days. Since launch, 30 of 100 have returned, but half the new shoppers joined last week. Can you call this a decline?",
+    hint: "How much time did each customer have to place a second order?",
+    answer:
+      "The newer customers have had less time to return. Wait until everyone has had 30 days or compare both cohorts at the same shorter age. If a gap remains, check missing items and substitutions by delivery zone.",
+  },
+  {
+    id: "search",
+    post: "zero-result-search-unmet-demand-sql-ai",
+    skill: "Demand estimation",
+    question: "Do 600 failed searches mean 600 lost sales?",
+    prompt:
+      "A grocery app records 600 searches for oat milk with no results. They came from 90 shoppers. What number would you give the buying team?",
+    hint: "One shopper can try several spellings, find a substitute or leave without buying.",
+    answer:
+      "Report 90 distinct shoppers showing interest. Group spelling variants and check later purchases and substitutes. To estimate incremental sales, stock the product in a small test and compare category sales with similar control stores.",
+  },
+  {
+    id: "eta",
+    post: "foodtech-eta-prediction-engine-swiggy-zomato",
+    skill: "Forecasting",
+    question: "Can the average error be zero when every delivery is off?",
+    prompt:
+      "Two deliveries take 25 and 45 minutes. The app promises 35 minutes for each. What does the average signed error hide?",
+    hint: "Subtract the promised time from each actual time before averaging.",
+    answer:
+      "The errors are −10 and +10 minutes. They average to zero, yet both estimates missed by 10 minutes. Track absolute error and late deliveries separately. Before lengthening the promise, test how a longer estimate affects checkout.",
+  },
+  {
+    id: "checkout",
+    post: "fintech-upi-checkout-conversion-vs-risk-tradeoff",
+    skill: "Unit economics",
+    question: "How many disputes wipe out a checkout win?",
+    prompt:
+      "A faster checkout earns an extra $234.36 per 10,000 attempts. Each additional chargeback costs $57. How many additional chargebacks would put you in the red?",
+    hint: "Compare the cost of four additional disputes with the cost of five.",
+    answer:
+      "Four cost $228, leaving $6.36. Five cost $285, a loss of $50.64. Wait until both groups have had the same time to file disputes before trusting the early conversion lift.",
+  },
+  {
+    id: "reorder",
+    post: "micro-friction-moat-retention-analytics",
+    skill: "Product adoption",
+    question: "Did the reorder button make people come back?",
+    prompt:
+      "People who use one-tap reorder return twice as often as people who ignore it. How would you find out whether the button deserves the credit?",
+    hint: "Who would have a reason to use a reorder button in the first place?",
+    answer:
+      "Frequent buyers already have more reasons to reorder. Randomly offer the button to half of eligible customers and compare 30-day repeat purchases by assignment, including people who never tap it.",
+  },
+  {
+    id: "dispatch",
+    post: "ride-hailing-ab-test-switchback-experiments",
+    skill: "A/B testing",
+    question: "Did the new booking system create any extra rides?",
+    prompt:
+      "Two groups of 1,000 riders share a fleet. The old booking system completes 750 rides and the new one completes 810. Can the 60-ride gap arise with no change in total trips?",
+    hint: "Start with 780 rides in each group and move 30 available cabs from one group to the other.",
+    answer:
+      "Yes. One group loses 30 and the other gains 30, so both scenarios total 1,560. To measure the impact on the city, switch the whole fleet between systems in randomly assigned, comparable time slots.",
+  },
+];
+
+export async function getExercises(locale: string) {
+  const posts = getSortedPosts(await getCollection("posts"));
+  return exercises.flatMap(exercise => {
+    const post = posts.find(entry => entry.id === exercise.post);
+    return post
+      ? [{ ...exercise, href: getPostUrl(post.id, post.filePath, locale) }]
+      : [];
+  });
+}
