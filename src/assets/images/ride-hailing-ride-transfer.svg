@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="477" viewBox="0 0 900 477" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">A 60-ride gap with zero extra rides</title>
+  <desc id="desc">Each row has two groups of 1,000 riders. In the mixed row 30 rides shift from A to B.</desc>
+  <rect width="900" height="477" rx="24" fill="#fff8e9"/>
+  <text x="42" y="62" font-size="36" fill="#102c49" font-weight="700" text-anchor="start">A 60-ride gap with zero extra rides</text>
+  
+  <text x="42" y="110" font-size="24" fill="#42566c" font-weight="400" text-anchor="start">Policy</text>
+  <text x="304" y="110" font-size="24" fill="#42566c" font-weight="400" text-anchor="middle">First 1,000</text>
+  <text x="580" y="110" font-size="24" fill="#42566c" font-weight="400" text-anchor="middle">Next 1,000</text>
+  <text x="797" y="110" font-size="24" fill="#42566c" font-weight="400" text-anchor="middle">Total</text>
+  <text x="42" y="179" font-size="28" fill="#102c49" font-weight="700" text-anchor="start">All A</text>
+  <rect x="166" y="139" width="276" height="60" rx="0" fill="#006d69"/>
+  <rect x="442" y="139" width="276" height="60" rx="0" fill="#006d69"/>
+  <path d="M442 139 L442 199" fill="none" stroke="#fff8e9" stroke-width="4"/>
+  <text x="304" y="180" font-size="32" fill="white" font-weight="700" text-anchor="middle">780</text>
+  <text x="580" y="180" font-size="32" fill="white" font-weight="700" text-anchor="middle">780</text>
+  <text x="797" y="180" font-size="31" fill="#102c49" font-weight="700" text-anchor="middle">1,560</text>
+  <text x="42" y="261" font-size="28" fill="#102c49" font-weight="700" text-anchor="start">Mixed</text>
+  <rect x="166" y="221" width="265.38461538461536" height="60" rx="0" fill="#006d69"/>
+  <rect x="431.38461538461536" y="221" width="286.61538461538464" height="60" rx="0" fill="#b93b25"/>
+  <path d="M431.38461538461536 221 L431.38461538461536 281" fill="none" stroke="#fff8e9" stroke-width="4"/>
+  <text x="298.6923076923077" y="262" font-size="32" fill="white" font-weight="700" text-anchor="middle">750</text>
+  <text x="574.6923076923076" y="262" font-size="32" fill="white" font-weight="700" text-anchor="middle">810</text>
+  <text x="797" y="262" font-size="31" fill="#102c49" font-weight="700" text-anchor="middle">1,560</text>
+  <text x="42" y="343" font-size="28" fill="#102c49" font-weight="700" text-anchor="start">All B</text>
+  <rect x="166" y="303" width="276" height="60" rx="0" fill="#b93b25"/>
+  <rect x="442" y="303" width="276" height="60" rx="0" fill="#b93b25"/>
+  <path d="M442 303 L442 363" fill="none" stroke="#fff8e9" stroke-width="4"/>
+  <text x="304" y="344" font-size="32" fill="white" font-weight="700" text-anchor="middle">780</text>
+  <text x="580" y="344" font-size="32" fill="white" font-weight="700" text-anchor="middle">780</text>
+  <text x="797" y="344" font-size="31" fill="#102c49" font-weight="700" text-anchor="middle">1,560</text>
+  <rect x="36" y="392" width="828" height="61" rx="12" fill="#ffe4a1"/>
+  <text x="450" y="432" font-size="29" fill="#102c49" font-weight="700" text-anchor="middle">Mixed policy: 750 in A (−30) and 810 in B (+30)</text>
+  
+</svg>
