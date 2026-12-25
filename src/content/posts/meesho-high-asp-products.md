@@ -164,7 +164,7 @@ Try answering the original question out loud before reading my version.
 If you're practising for an interview, have a friend change just one fact. **The partner now wants ₹20 per booking. Does your recommendation change?**
 
 <details class="callout" data-callout="tip">
-<summary>Check your answer</summary>
+<summary class="text-foreground cursor-pointer font-semibold">Check your answer</summary>
 
 At ₹20, the partner charges ₹4,000 for 200 bookings. The extra watches earn ₹6,000. That puts C ₹2,000 ahead of B if everything else stays the same. I'd keep inspection in the next test and check whether that gain holds up with more customers.
 
@@ -173,7 +173,7 @@ At ₹20, the partner charges ₹4,000 for 200 bookings. The extra watches earn 
 <span id="7-how-id-calculate-this-in-sql"></span>
 
 <details class="callout" data-callout="note">
-<summary>Optional follow-up · How would you calculate this in SQL?</summary>
+<summary class="text-foreground cursor-pointer font-semibold">Optional follow-up · How would you calculate this in SQL?</summary>
 
 Start with the shoppers assigned to the experiment. If you start with orders, everyone who bought nothing disappears and your rate per 1,000 shoppers will be wrong.
 
