@@ -103,6 +103,17 @@ const exercises = [
     answer:
       "The extra ₹30 of spending adds ₹6 of contribution per shopper. Cashback costs ₹10 per shopper on average. That leaves a loss of ₹4 each, or ₹40,000 across 10,000 shoppers. Check later purchases before deciding whether to repeat the offer.",
   },
+  {
+    id: "smartwatch",
+    post: "meesho-high-asp-products",
+    skill: "Product strategy",
+    question: "What would you pay for open-box delivery?",
+    prompt:
+      "In two equally sized groups, shoppers keep 140 watches with standard delivery and 160 with open-box delivery. Each kept watch earns ₹300 before the inspection fee. Failed orders cost the same in total. The partner bills for all 200 open-box bookings. What fee per booking would wipe out the gain?",
+    hint: "How many extra watches did you sell? How many bookings did you pay for?",
+    answer:
+      "The 20 additional watches earn ₹6,000. Spread that over 200 bookings and you get ₹30 per booking. At ₹50 per booking you would be ₹4,000 worse off, even though more people kept their watches.",
+  },
 ];
 
 export async function getExercises(locale: string) {
