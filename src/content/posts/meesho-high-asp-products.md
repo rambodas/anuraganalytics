@@ -1,6 +1,7 @@
 ---
 author: Anurag Das
 pubDatetime: 2026-12-25T11:00:00+05:30
+modDatetime: 2026-12-25T13:49:00+05:30
 title: "You’d Buy a ₹299 Strap on Meesho. What About the ₹5,000 Watch?"
 thumbnail: ../../assets/images/high-asp-thumbnail.webp
 ogImage: ../../assets/images/high-asp-social.jpg
@@ -14,174 +15,167 @@ tags:
   - experimentation
   - sql
   - case-study
-description: "A Meesho interview question about high-ASP products. Would you give smartwatches a better spot in the app, offer open-box delivery or spend the money elsewhere?"
+description: "How would you get a ₹300 shopper to buy a ₹5,000 watch? Work through a Meesho growth interview question and practise giving your answer out loud."
 ---
 
-You buy a smartwatch on Flipkart for ₹5,000. A week later you want a second strap. You open Meesho, find one for ₹299 and place the order.
+During an interview at Meesho, I was asked a question along these lines.
 
-Here's the bit I'm curious about. **Did you even check the price of the watch on Meesho?**
+> A customer happily spends ₹300 on our app. When they want to spend ₹5,000 on electronics, they open Amazon or Flipkart. How would you get them to buy from us?
 
-During an interview at Meesho, I was asked a question along these lines. How would we get customers to buy higher-priced products on the platform when they tend to think of Amazon or Flipkart for those purchases?
+Take a minute. What would you say first?
 
-I wrote a short LinkedIn post about this a while ago. I suggested picking a group of loyal customers, giving electronics a better spot in the app and letting people inspect the package at the doorstep.
+I'd be tempted to suggest open-box delivery. Let customers inspect the product before accepting it. That should make them a little more comfortable spending ₹5,000, right?
 
-Looking back, there's a question I'd ask myself before recommending any of that.
+Now imagine the interviewer asks, **“How do you know they even looked for the product on our app?”**
 
-If you never opened Meesho while shopping for the watch, how would you know we offered open-box delivery?
+That's the part of this question I like. You can have a perfectly good idea and still be solving the wrong problem.
 
-_The interview question is real. The marketplace, numbers, policies and experiment below are hypothetical. I don't have Meesho's internal data._
+Here's how I'd buy myself a little thinking time in the interview.
+
+> “Can I take smartwatches as an example? I'll clarify the goal, find out where we're losing buyers, pick a group to start with and design a small test. Then I'll explain how I'd decide whether to expand it.”
+
+That gives both of us a plan for the next few minutes.
+
+_The interview question is real. The follow-up questions, customer examples and numbers below are illustrative. They aren't Meesho's internal data._
 
 ## 1. What exactly are we trying to sell?
 
-Say you handle analytics for a marketplace where the average order is ₹300. Your category team wants to sell electronics priced between ₹3,000 and ₹10,000. You have enough budget to try this in a few PIN codes with existing sellers and delivery partners.
+I'd start with one clarification.
 
-Would you start with a sale, a new electronics section or better delivery?
+> “Are we trying to get existing customers to buy their first expensive item, or are we trying to attract a new set of customers who already buy electronics elsewhere?”
 
-Before picking one, I'd sort out a small but important detail about the target.
+Let's say the interviewer picks existing customers and adds that the business needs to make money on these orders.
 
-Suppose I buy ten ₹300 T-shirts in a single order. You've got a ₹3,000 order, but the **average selling price (ASP)** is still ₹300 per item. If you're tracking **average order value (AOV)**, my basket looks like a success. You still have no idea whether I'd buy a single ₹3,000 item from you.
+That gives me a much smaller problem. **Can we get more of our regular customers to buy and keep their first ₹5,000 watch, profitably?**
 
-Even ASP can go up if we simply sell fewer cheap items.
+Why be so specific? Say I buy ten ₹300 T-shirts in one order. My order value is ₹3,000. The average selling price (ASP) is still ₹300 per item. If I tell the interviewer I'll track average order value (AOV), I could hit my target without selling a single expensive product.
 
-So I'd start with one category, smartwatches, and ask two questions.
-
-- Out of every 1,000 eligible shoppers, how many buy a ₹3,000–₹10,000 watch and keep it past the return window?
-- After paying for delivery, returns and support, how much more money does the **whole marketplace** make per eligible shopper?
+I'd track how many customers out of every 1,000 in our test buy a watch within 28 days and keep it past the return window. Then I'd check how much the business earns after costs.
 
 ## 2. Where did we lose the customer?
 
-Imagine pulling up the search history of three shoppers. All three bought something on the app last month. None bought a watch.
+You buy the watch on Flipkart. A week later you open Meesho and order a spare strap for ₹299.
 
-![Three shopping journeys. A watch strap search tells us little about demand for a watch. An unavailable model suggests a supply problem. An abandoned checkout needs follow-up.](@/assets/images/high-asp-search.svg)
+If I only had our order history, I'd see someone who's happy spending ₹299. I'd have no idea you spent ₹5,000 last week.
 
-The first shopper is the one I'd be most careful with. A search for “smartwatch strap” could mean someone has just bought a watch somewhere else. Our recommendation engine might be about to show them the one thing they no longer need.
+So I'd ask the interviewer for two pieces of information.
 
-I'd start with searches that mention an exact model. For each shopper's first such search in a month, I'd check what we could actually sell them **at the time of the search**.
+<span id="what-about-people-who-never-searched"></span>
+<span id="8-how-do-we-get-onto-the-shoppers-shortlist"></span>
 
-Suppose 10,000 people searched for a particular watch.
+**Did customers consider us?** I'd speak to a sample of regular shoppers about their last electronics purchase. Which apps did they check? If we didn't make the list, why? Our search logs can't tell me about a purchase that started and ended somewhere else.
 
-| What we could offer                                    | Shoppers |
-| ------------------------------------------------------ | -------: |
-| We didn't list that exact model                        |    3,000 |
-| We listed it but couldn't deliver it to their PIN code |    2,000 |
-| They could order it                                    |    5,000 |
+**What happened to the people who did look?** I'd take shoppers who searched for a specific watch model and check whether we had it in stock, could deliver to their PIN code and offered a competitive price after discounts.
 
-If 200 people bought that model within seven days, is conversion 2% or 4%?
+![Three shoppers who bought no watch. One wanted a strap, one found an unavailable model and one left at checkout.](@/assets/images/high-asp-search.svg)
 
-Both figures are useful. The category head sees 200 buyers among the 10,000 people who searched. The team working on the product page sees 200 out of 5,000 shoppers who could actually order. **Half the people in this example couldn't buy the watch even if they trusted us completely.**
+Suppose the interviewer says we have the right models at similar prices. Some regular customers didn't know we sold branded watches. Others found the watch but worried about receiving the wrong model.
 
-I'd give the buying team a list of the most frequently requested missing models by PIN code. I'd also check whether shoppers bought a different watch before treating every missing model as a lost sale. I've covered that exercise in more detail in [how to investigate searches that return no results](/posts/zero-result-search-unmet-demand-sql-ai/).
+Now I have two ideas worth testing. **Can we help customers discover the watches? Once they do, can we make that first purchase feel less risky?**
 
-### What about people who never searched?
-
-They won't turn up in that table. And an abandoned cart can't tell me if someone bought on Amazon, walked into a shop or decided to wait for payday.
-
-I'd invite a random sample of active shoppers, including people who never searched for electronics, to talk about the last electronic item they bought. I'd ask where they first looked, which apps they compared and where they finally paid. Then I'd ask what made them rule each option out.
-
-Someone who says “I didn't know you sold it” needs a different response from someone who says “Your price was ₹400 higher after the bank offer.” I'd compare the same model, variant, delivered price, warranty and arrival date before spending money on a new delivery service.
-
-There's also a useful follow-up for anyone worried about getting a faulty watch.
-
-> Are you worried about opening the box and finding the wrong watch, or about the watch refusing to charge three weeks later?
-
-An inspection at the door can help with the first problem. For the second, I'd want to know who honours the warranty and how I can reach them.
+If we'd found that the watch was out of stock in half our PIN codes, I'd have taken that to the category team first.
 
 ## 3. Which customers would you pick first?
 
-In my earlier post, I suggested starting with shoppers who had more than 15 successful deliveries and a return rate below 2%.
+I'd start with people who've had a good experience with us and have shown some interest in the category.
 
-Try applying that rule to someone with 16 deliveries. They returned one shirt because it didn't fit. That's a 6.25% return rate. Would you really rule them out as a potential watch buyer?
+Imagine you can show the watch to just one of these customers today.
 
-I'd keep the idea of starting with repeat shoppers. I'd drop that cutoff.
+- **Asha** has received 20 orders from us. Yesterday she searched for a replacement strap.
+- **Neha** has received six orders from us. Yesterday she compared two smartwatch models on the app.
 
-For this pilot, I'd pick shoppers with at least two completed purchases in the last six months, no previous watch purchase on our app and a delivery PIN code where we can honour both the normal and open-box options. We'd check all of this before assigning anyone to a group.
+I'd pick Neha. Asha may already own the watch.
 
-I'd include shoppers with and without recent watch searches and randomise separately within those two groups. That way we can check if we're introducing people to a category or helping someone who was already comparing models. We'd still only learn about repeat shoppers in the areas we serve.
+That's why I'd use past deliveries to identify repeat customers and recent browsing to understand what they might need. I'd also check that our delivery partner can offer inspections in their PIN codes.
 
-### Should we sell them something cheaper first?
+For the pilot, I'd take shoppers with at least two successful deliveries in six months and no watch purchase on our app. I'd keep two lists. One for people like Neha who viewed a watch in the past month, and one for those who didn't. If we only test on Neha's list, we'll never learn whether we can get someone to consider us in the first place.
 
-I still like the idea of finding an intermediate purchase. Say people who buy ₹400 worth of makeup often go on to buy a ₹1,200 branded skincare kit. Does buying the kit make them more willing to spend ₹3,000 on a hair dryer?
+<span id="should-we-sell-them-something-cheaper-first"></span>
 
-I'd take customers who first bought makeup at least 90 days ago and split them into two groups. Who bought the kit in the first 30 days? Who didn't? For each group, I'd calculate the percentage who bought a hair dryer between day 31 and day 90. That gives everyone the same amount of time.
+**What if ₹300 to ₹5,000 is too big a jump?**
 
-Even if the kit buyers are twice as likely to buy the dryer, they may simply spend more on beauty products to begin with. I'd test a kit recommendation against a direct dryer recommendation and the usual feed. Compare everyone assigned, including people who ignore the kit.
+In my original post, I suggested giving customers a stepping stone. For instance, do people who buy ₹300 running accessories go on to buy ₹1,200 branded sports earphones before their first smartwatch?
 
-For the watch, we already have people typing in the model number. I'd be reluctant to make them buy a strap first.
+I'd check the order history for that sequence. If it's common, I'd try recommending the earphones first to some shoppers who haven't looked at watches yet. Others would see the watch directly. After 90 days, I'd compare first watch purchases across everyone assigned to each group. Selling more earphones alone wouldn't answer the interview question.
+
+For someone like Neha, I'd go straight to the watch.
 
 ## 4. What could we test without building a new store?
 
-I'd borrow one row on the home page. The team normally uses it to recommend products based on what you've browsed. We can use the same space to show three watches side by side, so you can compare them without scrolling past a ₹99 T-shirt.
+I'd borrow one row on the existing home page and work with a few sellers and delivery partners. We can learn quite a bit before asking for a separate electronics store or a new delivery fleet.
 
-Here's how I'd divide 30,000 eligible shoppers at random. Each person stays in the same group across visits.
+I'd randomly divide each list into thirds. With 30,000 eligible shoppers in total, we'd have 10,000 in each group.
 
-| Group | What 10,000 shoppers see                                                |
-| ----- | ----------------------------------------------------------------------- |
-| A     | Their usual home page. Watches are still available through search.      |
-| B     | A row of watches replaces the usual recommendations. Standard delivery. |
-| C     | The same row, plus an offer to inspect the watch at delivery.           |
+| Group | What changes for the shopper?                                                      |
+| ----- | ---------------------------------------------------------------------------------- |
+| A     | Nothing. They see their usual recommendations and can find watches through search. |
+| B     | One row now shows three comparable branded watches side by side.                   |
+| C     | Same row as B. Shoppers can also inspect the watch at delivery.                    |
 
-B versus A tells us what happens when we give watches that space. C versus B tells us what we gain by adding the inspection offer to that row. Keep the models, sellers, prices and warranty terms identical across groups.
+I'd keep the models, prices, sellers and warranties the same. In C, we'd explain the inspection **before checkout**. At the door, the customer could check the model and look for damage before sharing the delivery code. If something was wrong, a trained support agent would handle the issue.
 
-In C, we'd explain before checkout that the customer can check the model and look for visible damage before confirming acceptance with a one-time code. We'd train the partner on what to do if the customer refuses the box, and make sure support can resolve a dispute. I'd run a handful of trial deliveries first. Imagine being told you can open the box and then having the delivery agent insist on the code first.
+**Why three groups?** Imagine we only ran A and C. Sales went up. The delivery partner now wants ₹50 per booking. How would you know whether to pay it?
 
-I'd track orders placed over 28 days from assignment, then wait for delivery, returns and refunds to settle. We'd count people who never open the app again. Dropping them would change the question to how well the idea worked among people who came back.
+B gives you the answer. Compare B with A to see what the watch row added. Compare C with B to see what inspection added on top.
 
 ## 5. Which group would you back?
 
-Here's what came back from the pilot. To keep the arithmetic simple, each watch costs ₹5,000 and nobody orders more than one.
+After 28 days, we wait for all orders to be delivered, cancelled or returned and for the return windows to close. Assume each shopper ordered at most one watch.
 
-| Watch orders                   | A · Usual | B · Row | C · Row + inspection |
-| ------------------------------ | --------: | ------: | -------------------: |
-| Placed                         |       120 |     180 |                  200 |
-| Cancelled, refused or returned |        20 |      40 |                   40 |
-| Kept                           |       100 |     140 |                  160 |
-| Kept per 1,000 shoppers        |        10 |      14 |                   16 |
+| Watch orders            |   A |   B |   C |
+| ----------------------- | --: | --: | --: |
+| Placed                  | 120 | 180 | 200 |
+| Failed or returned      |  20 |  40 |  40 |
+| Kept                    | 100 | 140 | 160 |
+| Kept per 1,000 shoppers |  10 |  14 |  16 |
 
-If you picked C, I can see why. Customers kept 20 more watches than in B. That's an extra ₹1 lakh worth of watches.
+C looks promising. Shoppers kept 20 more watches than in B.
 
-How much of that ₹1 lakh belongs to the marketplace?
+Now the interviewer tells you we earn ₹300 on each watch the customer keeps, after the usual costs. Failed orders cost the same in total in B and C. The partner charges ₹50 for **every booking** in C, even if the order fails.
 
-Suppose the marketplace keeps ₹300 per successful sale after paying the usual variable costs. Each unsuccessful order costs us ₹100 on average. The partner charges an extra ₹50 for **every order booked under the inspection service**, including failed orders.
+Would you take the deal?
 
-Take a minute and work out how much we could afford to pay the partner per booking.
+![The 20 extra watches earn ₹6,000. Inspection on 200 bookings costs ₹10,000. Group C earns ₹4,000 less than B.](@/assets/images/high-asp-inspection.svg)
 
-![Comparing C with B. Twenty more kept watches add ₹6,000. Inspection on all 200 bookings costs ₹10,000. The marketplace ends up ₹4,000 behind.](@/assets/images/high-asp-inspection.svg)
+We earned extra money on **20 watches** and paid for inspection on **200 bookings**. The most we could afford at this sales lift was ₹6,000 divided by 200, or **₹30 per booking**.
 
-The two groups had the same number of failed orders. So the extra 20 sales give us ₹6,000 to spend across 200 bookings. **₹30 per booking is the break-even price** at the observed lift.
+<span id="6-what-did-we-give-up-on-the-home-page"></span>
 
-Now suppose the partner won't budge on the ₹50 fee. We still have the same 200 bookings. Each failed order we turn into a kept watch earns ₹300 and saves us ₹100.
+There's one last check before I recommend B. What used to sell in the space we gave to watches?
 
-So here's a slightly trickier question. **How many of C's 40 failed orders would we have to rescue to catch up with B?**
+Suppose each failed order costs ₹100. B had 40 more kept watches than A, worth ₹12,000 to us. It also had 20 more failed orders, costing ₹2,000. That leaves ₹10,000 extra from watches.
 
-Ten. That's ₹4,000 divided by ₹400. If those failures are mostly cancellations before dispatch, I'd investigate cancellations before negotiating faster doorstep inspections.
+Now suppose we earned ₹5,000 less from everything else. We've gained ₹5,000 across 10,000 shoppers, or **50 paise per shopper**.
 
-## 6. What did we give up on the home page?
+I'd run a larger test of B against the usual feed before rolling it out. A few unusually large orders could easily affect a difference that small. I'd check how much earnings vary across shoppers and whether complaints or refund delays increased.
 
-Remember the row we borrowed? It used to sell other products.
+## What I'd tell the interviewer
 
-In A, the watches earned us ₹28,000 after costs. That's 100 kept watches at ₹300 each, less ₹100 each for the 20 failed orders. Other products contributed ₹2,00,000.
+Try answering the original question out loud before reading my version.
 
-Divide each amount by the 10,000 people in the group and do the same for B and C. Here's the 28-day contribution per assigned shopper.
+> “I'd start with repeat customers and one category, say smartwatches. First I'd check whether customers consider us when they buy a watch. For those who do, I'd check whether we can deliver the same model at a competitive price.
+>
+> If people don't know we sell it, I'd give watches a better spot on the home page. If they're worried about getting the wrong model, I'd offer inspection at delivery.
+>
+> I'd test the usual feed, the watch row alone and the row with inspection. I'd compare how many people buy and keep their first watch, and what we earn per customer across the app.
+>
+> With these results, I'd test the watch row more widely. I'd go back to the delivery partner with a number. At the lift we saw, we can afford ₹30 per booking. They're asking for ₹50.”
 
-| Source      |          A |          B |          C |
-| ----------- | ---------: | ---------: | ---------: |
-| Watches     |      ₹2.80 |      ₹3.80 |      ₹3.40 |
-| Other items |     ₹20.00 |     ₹19.50 |     ₹19.50 |
-| **Total**   | **₹22.80** | **₹23.30** | **₹22.90** |
+If you're practising for an interview, have a friend change just one fact. **The partner now wants ₹20 per booking. Does your recommendation change?**
 
-B earned an extra ₹1 per shopper from watches, or ₹10,000 across the group. Half of that gain disappeared elsewhere in the business. I'd check which products lost sales, especially the ones that normally occupied that row. The totals alone can't tell us why they fell.
+<details class="callout" data-callout="tip">
+<summary>Check your answer</summary>
 
-B now looks like our best bet. Would I ask for a nationwide rollout on the strength of an extra 50 paise per shopper?
+At ₹20, the partner charges ₹4,000 for 200 bookings. The extra watches earn ₹6,000. That puts C ₹2,000 ahead of B if everything else stays the same. I'd keep inspection in the next test and check whether that gain holds up with more customers.
 
-Suppose the standard deviation of total contribution across shoppers is ₹60 in each group. That's a measure of how much individual results vary. With 10,000 independent shoppers per group, the standard error of the B minus A difference is about ₹0.85. You can get it by multiplying ₹60 by the square root of (1/10,000 + 1/10,000).
+</details>
 
-An approximate 95% interval for that comparison runs from **a loss of ₹1.16 to a gain of ₹2.16 per shopper**. Even before accounting for the fact that we picked the best of three groups, there's plenty of room for a loss.
+<span id="7-how-id-calculate-this-in-sql"></span>
 
-I'd treat the ₹30 break-even estimate as a negotiating target based on this pilot. I wouldn't sign a contract on the assumption that the next 10,000 shoppers will behave exactly the same way.
+<details class="callout" data-callout="note">
+<summary>Optional follow-up · How would you calculate this in SQL?</summary>
 
-## 7. How I'd calculate this in SQL
-
-The easiest way to get the wrong answer is to start with watch orders. You'd lose the shoppers who bought only the products we displaced, along with everyone who bought nothing.
+Start with the shoppers assigned to the experiment. If you start with orders, everyone who bought nothing disappears and your rate per 1,000 shoppers will be wrong.
 
 Here's a PostgreSQL query that starts with the assignment list. It uses two tables.
 
@@ -225,32 +219,6 @@ ORDER BY arm;
 
 The 672 hours are 28 full days. The time conditions sit inside the join so a shopper with no orders still contributes a zero. Someone who kept two watches would count once as a buyer, with both orders included in contribution.
 
-If you want to practise the same calculation with a different decision, try [working out how much revenue a ₹10 crore cashback campaign created](/posts/cashback-incrementality-holdout-sql/).
+For this example, the query should return 10, 14 and 16 buyers per 1,000 shoppers in A, B and C respectively. Compare `inr_per_shopper` across groups to see what happened to earnings across the entire app.
 
-## 8. How do we get onto the shopper's shortlist?
-
-There's a limit to what a home page can do. If I open the app every Sunday to browse clothes, I might see the watches and remember them later. If I only open it when I need a strap, you're already a week late.
-
-I'd try one more experiment with repeat customers who've opted in to promotional messages. Take a message we already plan to send and randomly split the audience three ways.
-
-- Send the usual recommendations.
-- Replace them with a specific watch, its delivered price and who covers the warranty.
-- Send nothing that day.
-
-Why keep the usual message? Because it might have sold a perfectly good kurta. Why keep a silent group? Because some customers would have shopped anyway.
-
-I'd look at how many people in each group search for a watch **on a later visit without tapping the message**, then follow kept purchases and total contribution per assigned shopper. I'd check opt-outs too. A later search gives me a clue that the idea stuck. It still doesn't tell me which app they opened first.
-
-For that, I'd go back to the interviews. If people now mention us as one of the places they checked, but consistently buy elsewhere for a better price, I'd take those exact models and offers to the category team. Sending more reminders about the same uncompetitive deal won't help.
-
-## What I'd tell the interviewer
-
-I'd start with one watch model people already search for and find out how often we can actually deliver it at a competitive price. In PIN codes where we can, I'd give a small selection of watches a better spot on the home page.
-
-In this pilot, **I'd fund a larger test of the watch row with standard delivery**. I'd keep the usual feed as the control and size the test around the smallest gain per shopper that would cover the ongoing cost of running the category. I'd also watch complaints, refund delays and on-time delivery for ordinary orders. If stock runs out or inspections hold up other deliveries, shoppers in the control group could feel it too.
-
-I'd revisit open-box delivery if the partner can bring the fee below ₹30 or we find a credible way to prevent enough failed orders. I'd want fresh evidence before extending the same offer to phones or appliances.
-
-And I'd go back to the person who bought the ₹299 strap. There's one question I'd love to ask them.
-
-**When you bought the watch last week, which app did you open first?**
+</details>
