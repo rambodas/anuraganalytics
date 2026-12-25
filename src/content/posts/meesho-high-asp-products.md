@@ -159,14 +159,17 @@ Ten. That's ₹4,000 divided by ₹400. If those failures are mostly cancellatio
 
 Remember the row we borrowed? It used to sell other products.
 
-| Contribution over 28 days     |         A |         B |         C |
-| ----------------------------- | --------: | --------: | --------: |
-| Watches after all costs above |   ₹28,000 |   ₹38,000 |   ₹34,000 |
-| Everything else               | ₹2,00,000 | ₹1,95,000 | ₹1,95,000 |
-| Total                         | ₹2,28,000 | ₹2,33,000 | ₹2,29,000 |
-| Per assigned shopper          |    ₹22.80 |    ₹23.30 |    ₹22.90 |
+In A, the watches earned us ₹28,000 after costs. That's 100 kept watches at ₹300 each, less ₹100 each for the 20 failed orders. Other products contributed ₹2,00,000.
 
-B added ₹10,000 from watches compared with A. Half of that gain disappeared elsewhere in the business. I'd check which products lost sales, especially the ones that normally occupied that row. The totals alone can't tell us why they fell.
+Divide each amount by the 10,000 people in the group and do the same for B and C. Here's the 28-day contribution per assigned shopper.
+
+| Source      |          A |          B |          C |
+| ----------- | ---------: | ---------: | ---------: |
+| Watches     |      ₹2.80 |      ₹3.80 |      ₹3.40 |
+| Other items |     ₹20.00 |     ₹19.50 |     ₹19.50 |
+| **Total**   | **₹22.80** | **₹23.30** | **₹22.90** |
+
+B earned an extra ₹1 per shopper from watches, or ₹10,000 across the group. Half of that gain disappeared elsewhere in the business. I'd check which products lost sales, especially the ones that normally occupied that row. The totals alone can't tell us why they fell.
 
 B now looks like our best bet. Would I ask for a nationwide rollout on the strength of an extra 50 paise per shopper?
 
