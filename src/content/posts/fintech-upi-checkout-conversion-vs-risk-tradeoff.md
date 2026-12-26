@@ -2,7 +2,8 @@
 author: Anurag Das
 pubDatetime: 2026-11-29T07:30:00Z
 title: "The Checkout Paradox: Balancing 1-Click Payment Conversion Against Fraud & Failure Rates"
-thumbnail: ../../assets/images/Gemini_Generated_Image_3gie1k3gie1k3gie (2).png
+thumbnail: ../../assets/images/checkout-risk-cover.jpg
+ogImage: ../../assets/images/checkout-risk-cover.jpg
 slug: fintech-upi-checkout-conversion-vs-risk-tradeoff
 featured: true
 draft: false

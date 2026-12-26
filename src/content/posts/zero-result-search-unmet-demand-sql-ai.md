@@ -2,7 +2,8 @@
 author: Anurag Das
 pubDatetime: 2026-11-29T21:00:00+05:30
 title: "The Zero-Result Search Goldmine: Unlocking Crores in Lost Demand for Just ₹40 in AI Costs"
-thumbnail: ../../assets/images/zero-result-search-thumbnail.svg
+thumbnail: ../../assets/images/empty-search-cover.jpg
+ogImage: ../../assets/images/empty-search-cover.jpg
 slug: zero-result-search-unmet-demand-sql-ai
 featured: true
 draft: false
