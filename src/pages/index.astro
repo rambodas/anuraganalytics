@@ -4,6 +4,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import IconRss from "@/assets/icons/IconRss.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
+import homeImage from "@/assets/images/anuraganalytics-home.jpg";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Socials from "@/components/Socials.astro";
@@ -25,7 +26,11 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
 ---
 
-<Layout>
+<Layout
+  title="AnuragAnalytics | Product & Business Analytics Case Studies"
+  description="Practise solving business problems with SQL and experiments. Work through product analytics cases inspired by Meesho, Swiggy and Uber."
+  ogImage={homeImage.src}
+>
   <Header />
   <main
     id="main-content"
