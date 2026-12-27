@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="385" viewBox="0 0 700 385" role="img" aria-labelledby="title desc">
+  <title id="title">Where did the ₹80 lakh go?</title>
+  <desc id="desc">The rest of the store stayed at 8 crore. Electronics on mobile web dropped from 2 crore to 1.2 crore.</desc>
+  <rect width="700" height="385" rx="24" fill="#fff5e4"/>
+  <g font-family="Arial, sans-serif" fill="#112d43" font-weight="700">
+    <text x="32" y="52" font-size="33">Net GMV by week</text>
+    <g font-size="26">
+      <rect x="34" y="81" width="23" height="23" rx="4" fill="#126c65"/>
+      <text x="69" y="102">Rest of store</text>
+      <rect x="270" y="81" width="23" height="23" rx="4" fill="#a9351b"/>
+      <text x="305" y="102">Electronics on mobile web</text>
+    </g>
+    <g font-size="28">
+      <text x="34" y="157">Week 1</text><text x="664" y="157" text-anchor="end">₹10 crore</text>
+      <text x="34" y="274">Week 2</text><text x="664" y="274" text-anchor="end">₹9.2 crore</text>
+      <path fill="#126c65" d="M34 174h504v60H34zM34 291h504v60H34z"/>
+      <path fill="#a9351b" d="M538 174h126v60H538zM538 291h75.6v60H538z"/>
+      <path fill="none" stroke="#a9351b" stroke-width="2" stroke-dasharray="6 5" d="M616 292h47v58h-47"/>
+      <g text-anchor="middle" fill="#fff">
+        <text x="286" y="214">8</text><text x="601" y="214">2</text>
+        <text x="286" y="331">8</text><text x="576" y="331">1.2</text>
+      </g>
+    </g>
+  </g>
+</svg>
