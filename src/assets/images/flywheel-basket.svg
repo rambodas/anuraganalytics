@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 342" role="img" aria-labelledby="title">
+<title id="title">Each breakfast order improves the next saved basket</title>
+<rect width="660" height="342" rx="24" fill="#fff3dc"/>
+<defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#cb4c1b"/></marker></defs>
+<path d="M495 269 C645 269 645 71 503 71" stroke="#cb4c1b" stroke-width="7" fill="none" marker-end="url(#tip)"/>
+<g font-family="Arial,sans-serif" font-size="29" fill="#10283e">
+<g fill="#006b60"><circle cx="61" cy="71" r="28"/><circle cx="61" cy="170" r="28"/><circle cx="61" cy="269" r="28"/></g>
+<g fill="white" text-anchor="middle" font-weight="bold"><text x="61" y="81">1</text><text x="61" y="180">2</text><text x="61" y="279">3</text></g>
+<g font-weight="bold"><text x="110" y="65">I order breakfast staples</text><text x="110" y="164">The app remembers</text><text x="110" y="263">I reorder with fewer edits</text></g>
+<g font-size="26"><text x="110" y="99">Eggs, milk and brown bread</text><text x="110" y="198">My brands and pack sizes</text><text x="110" y="297">My choices update the list</text></g></g></svg>
