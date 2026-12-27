@@ -1,0 +1,26 @@
+---
+import type { Difficulty } from "@/data/levels";
+
+type Props = { difficulty?: Difficulty };
+
+const { difficulty } = Astro.props;
+const dots: Record<Difficulty, string> = {
+  Easy: "bg-emerald-700 dark:bg-emerald-400",
+  Medium: "bg-amber-700 dark:bg-amber-400",
+  Hard: "bg-rose-700 dark:bg-rose-400",
+  Pro: "bg-violet-700 dark:bg-violet-400",
+};
+---
+
+{
+  difficulty && (
+    <span class="inline-flex items-center gap-1.5 text-sm font-semibold">
+      <span
+        aria-hidden="true"
+        class:list={["size-2 shrink-0 rounded-full", dots[difficulty]]}
+      />
+      <span class="sr-only">Difficulty </span>
+      {difficulty}
+    </span>
+  )
+}

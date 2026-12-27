@@ -1,0 +1,106 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { concepts } from "@/data/concepts";
+import { getExercises } from "@/data/practice";
+import { getPostUrl } from "@/utils/getPostPaths";
+import config from "@/config";
+
+type Props = {
+  post: CollectionEntry<"posts">;
+  related?: CollectionEntry<"posts">;
+};
+
+const { post, related } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const exercise = (await getExercises(locale)).find(
+  item => item.post === post.id
+);
+const concept = exercise && concepts[exercise.id];
+const thumbnail = related?.data.thumbnail;
+---
+
+{
+  (exercise || related) && (
+    <aside class="reading-rail" aria-label="Study guide" data-pagefind-ignore>
+      <div class="rail-content">
+        {exercise && (
+          <section class="bg-accent/5 border-accent/20 rounded-xl border p-4">
+            <h2 class="text-accent text-xs font-bold tracking-widest uppercase">
+              Try this case
+            </h2>
+            <a
+              class="hover:text-accent mt-2 block font-bold underline-offset-4 hover:underline"
+              href={`${getRelativeLocaleUrl(locale, "practice")}#${exercise.id}`}
+            >
+              {exercise.question} <span aria-hidden="true">→</span>
+            </a>
+          </section>
+        )}
+        {concept && (
+          <section>
+            <h2 class="text-xs font-bold tracking-widest uppercase opacity-75">
+              Key concept
+            </h2>
+            <h3 class="mt-2 font-bold">{concept.title}</h3>
+            <p class="mt-1 text-sm leading-relaxed opacity-85">
+              {concept.definition}
+            </p>
+          </section>
+        )}
+        {related && (
+          <section class="border-t pt-5">
+            <h2 class="text-xs font-bold tracking-widest uppercase opacity-75">
+              Related case
+            </h2>
+            <a
+              class="hover:text-accent mt-3 block text-sm leading-normal font-semibold underline-offset-4 hover:underline"
+              href={getPostUrl(related.id, related.filePath, locale)}
+            >
+              {thumbnail && typeof thumbnail !== "string" && (
+                <Image
+                  src={thumbnail}
+                  width={480}
+                  height={262}
+                  alt=""
+                  loading="lazy"
+                  class="mb-2 w-full rounded-lg object-cover"
+                />
+              )}
+              {related.data.title}
+            </a>
+          </section>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+<style>
+  .reading-rail {
+    display: none;
+  }
+
+  @media screen and (min-width: 80rem) {
+    .reading-rail {
+      position: absolute;
+      display: block;
+      inset-block: 0;
+      inset-inline-start: calc(100% + 2.5rem);
+      width: min(16rem, calc((100vw - 100%) / 2 - 4.5rem));
+    }
+
+    .rail-content {
+      position: sticky;
+      top: 2rem;
+      max-height: calc(100dvh - 4rem);
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      scrollbar-width: thin;
+      padding: 0.25rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+  }
+</style>

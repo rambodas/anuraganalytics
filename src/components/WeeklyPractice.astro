@@ -1,0 +1,87 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { getExercises } from "@/data/practice";
+import { concepts, weekIndex } from "@/data/concepts";
+
+type Props = { locale: string };
+const { locale } = Astro.props;
+const practice = getRelativeLocaleUrl(locale, "practice");
+const items = (await getExercises(locale)).flatMap(
+  ({ id, question, prompt }) => {
+    const concept = concepts[id];
+    return concept
+      ? [{ question, prompt, href: `${practice}#${id}`, ...concept }]
+      : [];
+  }
+);
+const current = weekIndex(items.length);
+const item = items[current];
+---
+
+{
+  item && (
+    <div
+      data-weekly-practice={JSON.stringify(items)}
+      data-current={current}
+      data-pagefind-ignore
+    >
+      <section class="rounded-2xl border border-[#f0d6a8] bg-[#fff6e6] p-5 text-[#142c42] dark:border-[#694b32] dark:bg-[#342c27] dark:text-[#fff3dd]">
+        <h2 class="text-xs font-bold tracking-widest text-[#944414] uppercase dark:text-[#ffb875]">
+          Problem of the week
+        </h2>
+        <p
+          data-weekly-question
+          class="mt-3 text-xl leading-snug font-extrabold tracking-tight"
+        >
+          {item.question}
+        </p>
+        <p data-weekly-prompt class="mt-3 text-[0.9375rem] leading-relaxed">
+          {item.prompt}
+        </p>
+        <a
+          class="mt-4 inline-flex items-center gap-3 rounded-lg bg-[#142c42] px-4 py-3 text-sm font-bold text-white underline-offset-4 hover:underline dark:bg-[#ffcb8a] dark:text-[#142c42]"
+          href={item.href}
+        >
+          Work through it <span aria-hidden="true">→</span>
+        </a>
+      </section>
+      <section class="mt-7 px-1">
+        <h2 class="text-xs font-bold tracking-widest uppercase opacity-75">
+          Concept of the week
+        </h2>
+        <p data-weekly-title class="mt-2 text-lg font-bold tracking-tight">
+          {item.title}
+        </p>
+        <p
+          data-weekly-definition
+          class="mt-1.5 text-[0.9375rem] leading-relaxed"
+        >
+          {item.definition}
+        </p>
+      </section>
+    </div>
+  )
+}
+
+<script>
+  import { weekIndex } from "@/data/concepts";
+
+  // Static pages can outlive their build week. Keep the rendered fallback for
+  // readers without JavaScript and refresh it on each Astro navigation.
+  document.addEventListener("astro:page-load", () => {
+    for (const rail of document.querySelectorAll<HTMLElement>(
+      "[data-weekly-practice]"
+    )) {
+      const items = JSON.parse(rail.dataset.weeklyPractice ?? "[]");
+      const index = weekIndex(items.length);
+      if (index === Number(rail.dataset.current) || !items[index]) continue;
+      const item = items[index];
+      for (const key of ["question", "prompt", "title", "definition"]) {
+        const el = rail.querySelector(`[data-weekly-${key}]`);
+        if (el) el.textContent = item[key];
+      }
+      rail.querySelector("a")?.setAttribute("href", item.href);
+      rail.dataset.current = String(index);
+    }
+  });
+</script>

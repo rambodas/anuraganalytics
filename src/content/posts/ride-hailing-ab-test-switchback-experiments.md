@@ -5,6 +5,7 @@ title: "Does an 8% Lift in Ride Completion Mean 8% More Rides?"
 thumbnail: ../../assets/images/ride-hailing-ab-test-thumbnail.webp
 ogImage: ../../assets/images/ride-hailing-ab-test-social.jpg
 slug: ride-hailing-ab-test-switchback-experiments
+difficulty: Hard
 featured: true
 draft: false
 tags:

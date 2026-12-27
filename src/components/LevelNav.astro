@@ -1,0 +1,35 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Level from "@/components/Level.astro";
+import { levels, type Difficulty } from "@/data/levels";
+import config from "@/config";
+
+type Props = { difficulty?: Difficulty };
+const { difficulty } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const linkClass =
+  "hover:text-accent inline-flex items-center border-b-2 border-transparent py-3 aria-[current=page]:border-current";
+---
+
+<nav
+  aria-label="Browse cases by difficulty"
+  class="border-border flex flex-wrap items-center gap-x-3 gap-y-1 border-b text-sm font-semibold max-[370px]:gap-x-2 sm:gap-x-6 max-[370px]:[&_span]:gap-1 max-[370px]:[&_span]:text-xs"
+>
+  <a
+    class={linkClass}
+    href={getRelativeLocaleUrl(locale, "posts")}
+    aria-current={!difficulty ? "page" : undefined}
+    >All<span class="max-[370px]:hidden">&nbsp;articles</span></a
+  >
+  {
+    levels.map(level => (
+      <a
+        href={getRelativeLocaleUrl(locale, `levels/${level.toLowerCase()}`)}
+        class={linkClass}
+        aria-current={level === difficulty ? "page" : undefined}
+      >
+        <Level difficulty={level} />
+      </a>
+    ))
+  }
+</nav>

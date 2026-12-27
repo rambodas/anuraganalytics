@@ -5,6 +5,7 @@ title: "You Spent ₹10 Crore on Cashback. How Much Revenue Did You Actually Cre
 thumbnail: ../../assets/images/cashback-thumbnail.webp
 ogImage: ../../assets/images/cashback-social.jpg
 slug: cashback-incrementality-holdout-sql
+difficulty: Medium
 featured: true
 draft: false
 tags:

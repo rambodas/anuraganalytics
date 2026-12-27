@@ -5,6 +5,7 @@ title: "Inside the 35-Minute Promise: How Food Tech Giants Predict Delivery ETAs
 thumbnail: ../../assets/images/food-delivery-eta-cover.jpg
 ogImage: ../../assets/images/food-delivery-eta-cover.jpg
 slug: foodtech-eta-prediction-engine-swiggy-zomato
+difficulty: Pro
 featured: true
 draft: false
 tags:

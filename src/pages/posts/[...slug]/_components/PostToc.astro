@@ -139,24 +139,21 @@ const items = buildTocTree(headings);
     position: relative;
     display: inline-block;
     padding: 0.125rem 0.25rem;
-    border-radius: 0.25rem;
+    border-inline-start: 2px solid transparent;
+    padding-inline-start: 0.65rem;
     overflow-wrap: anywhere;
     transition: color 0.2s ease;
   }
-  :is(.toc-side, .toc-popover) nav a::before {
-    content: "#";
-    content: "#" / "";
-    position: absolute;
-    inset-inline-start: -0.75rem;
-    opacity: 0.6;
+  :is(.toc-side, .toc-popover) nav > ol {
+    padding-inline-start: 0.125rem;
   }
   [data-toc-nav] a:hover,
   [data-toc-nav] a[aria-current="true"] {
     color: var(--color-accent);
   }
   [data-toc-nav] a[aria-current="true"] {
-    text-decoration: underline dashed;
-    text-underline-offset: 4px;
+    border-inline-start-color: currentColor;
+    font-weight: 600;
   }
   .toc-label {
     flex-shrink: 0;
@@ -234,13 +231,13 @@ const items = buildTocTree(headings);
       display: block;
       position: absolute;
       inset-block: 0;
-      inset-inline-start: 100%;
+      inset-inline-end: 100%;
       /* 100% is the post column, so a customised max-w-app still fits. A wide
          column leaves little space, so the gaps shrink to give the list more. */
       --toc-space: calc((100vw - 100%) / 2);
       --toc-gap: clamp(0.75rem, calc(var(--toc-space) - 14.5rem), 2.5rem);
       --toc-edge: clamp(0.75rem, calc(var(--toc-space) - 15.5rem), 1.5rem);
-      margin-inline-start: var(--toc-gap);
+      margin-inline-end: var(--toc-gap);
       width: min(
         16rem,
         calc(var(--toc-space) - var(--toc-gap) - var(--toc-edge))

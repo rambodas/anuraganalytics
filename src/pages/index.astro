@@ -1,29 +1,44 @@
 ---
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import IconRss from "@/assets/icons/IconRss.svg";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import homeImage from "@/assets/images/anuraganalytics-home.jpg";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
-import LinkButton from "@/components/LinkButton.astro";
+import WeeklyPractice from "@/components/WeeklyPractice.astro";
+import LevelNav from "@/components/LevelNav.astro";
+import { getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
+import { slugifyStr } from "@/utils/slugify";
 import config from "@/config";
 
-const { socials, posts: postsConfig } = config;
-
 const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
-
-const posts = await getCollection("posts");
-const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
-const homePath = getRelativeLocaleUrl(locale, "");
+const url = (path: string) => getRelativeLocaleUrl(locale, path);
+const posts = getSortedPosts(await getCollection("posts"));
+const topics = [
+  ["product-analytics", "Product analytics"],
+  ["experimentation", "Experimentation"],
+  ["sql", "SQL"],
+  ["customer-retention", "Retention"],
+  ["risk-analytics", "Risk analytics"],
+  ["machine-learning", "Machine learning"],
+  ["marketplaces", "Marketplaces"],
+]
+  .map(([tag, name]) => ({
+    tag,
+    name,
+    count: posts.filter(p => p.data.tags.some(t => slugifyStr(t) === tag))
+      .length,
+  }))
+  .filter(t => t.count);
+const picks = [
+  "ride-hailing-ab-test-switchback-experiments",
+  "lenskart-12-pct-mom-sales-drop-case-study",
+  "9-silent-traps-in-analytics",
+];
+const postLink = (post: (typeof posts)[number]) =>
+  getPostUrl(post.id, post.filePath, locale);
 ---
 
 <Layout
@@ -35,99 +50,186 @@ const homePath = getRelativeLocaleUrl(locale, "");
   <main
     id="main-content"
     data-layout="index"
-    data-home-path={homePath}
-    class="app-layout my-1"
+    data-home-path={url("")}
+    class="app-layout grid gap-7 pt-6 pb-12 sm:pt-9 lg:max-w-[68rem] lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-10 xl:max-w-[82rem] xl:grid-cols-[12rem_minmax(0,1fr)_18.5rem] xl:gap-x-12"
   >
-    <section id="hero" class="border-border border-b pt-6 pb-6">
-      <h1
-        class="mb-4 inline-block text-3xl font-bold tracking-tight sm:mt-4 sm:text-4xl"
+    <nav
+      aria-label="Learning resources"
+      class="xl:border-foreground/10 min-w-0 lg:col-start-1 xl:sticky xl:top-7 xl:max-h-[calc(100dvh-3rem)] xl:self-start xl:overflow-y-auto xl:border-e xl:pe-6"
+    >
+      <h2
+        class="hidden text-xs font-bold tracking-widest uppercase opacity-70 xl:block"
       >
-        Applied Product & Business Analytics
-      </h1>
-      <p class="leading-7">
-        Why did repeat orders drop after deliveries got faster? Explore
-        questions like this through short exercises, SQL examples and
-        step-by-step case studies.
-      </p>
-      <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        Explore
+      </h2>
+      <div
+        class="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold xl:mt-5 xl:grid xl:gap-y-5 xl:text-[0.95rem]"
+      >
         <a
-          class="bg-foreground text-background rounded-lg px-4 py-3 font-semibold hover:underline"
-          href={getRelativeLocaleUrl(locale, "practice")}>Try a problem →</a
+          class="hover:text-accent flex items-center gap-2"
+          href={url("interview-prep")}
+          ><svg
+            aria-hidden="true"
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.7"
+            stroke-linejoin="round"
+            ><path d="M2 8l10-5 10 5-10 5zM6 10v6q6 5 12 0v-6M22 8v9"
+            ></path></svg
+          >Interview prep</a
         >
         <a
-          class="text-accent underline underline-offset-4"
-          href={getRelativeLocaleUrl(locale, "posts")}>All articles</a
+          class="hover:text-accent hidden items-center gap-2 sm:flex"
+          href={url("practice")}
+          ><svg
+            aria-hidden="true"
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.7"
+            stroke-linejoin="round"
+            ><path d="M3 4h18v16H3zM7 9l3 3-3 3M12 15h5"></path></svg
+          >Practice</a
+        >
+        <details data-library hidden class="max-xl:order-last">
+          <summary
+            class="hover:text-accent flex cursor-pointer items-center gap-2"
+            ><svg
+              aria-hidden="true"
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+              ><path d="M5 3h14v18l-7-5-7 5z"></path></svg
+            >Saved <span
+              class="bg-muted rounded-full px-2 py-0.5 text-xs"
+              data-count></span></summary
+          >
+          <div class="mt-3 max-h-56 overflow-auto">
+            <p class="text-xs leading-relaxed font-normal" data-help></p>
+            {
+              posts.map(post => (
+                <a
+                  class="hover:text-accent mt-3 block text-sm leading-normal underline underline-offset-2"
+                  hidden
+                  data-saved-id={post.id}
+                  href={postLink(post)}
+                >
+                  {post.data.title}
+                </a>
+              ))
+            }
+          </div>
+        </details>
+      </div>
+      <div class="border-foreground/10 mt-8 hidden border-t pt-6 xl:block">
+        <h2 class="text-xs font-bold tracking-widest uppercase opacity-70">
+          Topics
+        </h2>
+        {
+          topics.map(topic => (
+            <a
+              href={url("tags/" + topic.tag)}
+              class="hover:text-accent mt-4 flex justify-between gap-2 text-sm font-medium"
+            >
+              {topic.name}
+              <span class="text-foreground/65 tabular-nums">{topic.count}</span>
+            </a>
+          ))
+        }
+        <a
+          href={url("tags")}
+          class="text-accent mt-5 block text-sm font-semibold">All topics →</a
         >
       </div>
-      <div class="mt-3 flex flex-wrap items-center gap-1 text-sm">
-        <LinkButton
-          href={getRelativeLocaleUrl(locale, "about")}
-          class="me-2 hover:underline">By Anurag Das</LinkButton
+    </nav>
+    <div class="min-w-0 lg:col-start-1 xl:col-start-2 xl:row-start-1">
+      <section id="hero" class="mb-4">
+        <h1
+          class="text-3xl font-extrabold tracking-tight sm:text-[2.125rem] sm:leading-tight"
         >
-        {socials.length > 0 && <Socials />}
+          Applied Product &amp; Business Analytics
+        </h1>
+        <p class="text-foreground/80 mt-3 leading-relaxed">
+          Why did repeat orders drop after deliveries got faster? Work through
+          real business questions with SQL, experiments and step-by-step case
+          studies.
+        </p>
         <a
-          target="_blank"
-          href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
-          class="inline-block p-2"
-          aria-label="RSS Feed"
-          title="RSS Feed"
+          class="text-accent mt-3 inline-block text-sm font-semibold hover:underline"
+          href={url("practice")}>Try a problem →</a
         >
-          <IconRss
-            width={20}
-            height={20}
-            class="stroke-accent scale-125 stroke-3 rtl:-rotate-90"
-          />
-          <span class="sr-only">RSS Feed</span>
-        </a>
-      </div>
-    </section>
-
-    {
-      featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-7 pb-6",
-            { "border-border border-b": recentPosts.length > 0 },
-          ]}
+        <a
+          class="hover:text-accent ms-5 inline-block text-sm font-semibold lg:hidden"
+          href="#weekly">This week’s problem ↓</a
         >
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.featured}
-          </h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-7 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.recentPosts}
-          </h2>
-          <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-        {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
+      </section>
+      <LevelNav />
+      <section id="featured" aria-label="Articles">
+        <ul>{posts.map(post => <Card {...post} />)}</ul>
+      </section>
     </div>
+    <aside
+      id="weekly"
+      aria-label="Weekly practice and recommendations"
+      class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-span-1"
+    >
+      <WeeklyPractice locale={locale} />
+      <section class="border-foreground/15 mt-7 border-t pt-6">
+        <h2 class="text-xs font-bold tracking-widest uppercase opacity-75">
+          Editor’s picks
+        </h2>
+        <ol>
+          {
+            picks
+              .map(id => posts.find(p => p.id === id))
+              .map(
+                (post, i) =>
+                  post && (
+                    <li class="mt-4 flex gap-3">
+                      <>
+                        <span class="text-accent text-lg font-bold">
+                          0{i + 1}
+                        </span>
+                        <a
+                          class="hover:text-accent text-[0.96rem] leading-snug font-bold"
+                          href={postLink(post)}
+                        >
+                          {post.data.title}
+                        </a>
+                      </>
+                    </li>
+                  )
+              )
+          }
+        </ol>
+      </section>
+      <section class="border-foreground/15 mt-7 border-t pt-6">
+        <h2 class="text-lg font-bold"><a href={url("about")}>Anurag Das</a></h2>
+        <p class="mt-2 text-[0.94rem] leading-relaxed">
+          I work in analytics at Amazon. Here I share how I’d tackle the kinds
+          of questions I’ve faced in e-commerce, payments and mobility.
+        </p>
+        <div class="text-accent mt-3 flex gap-4 text-sm font-semibold">
+          <a href={config.site.profile}>LinkedIn ↗</a><a href={url("about")}
+            >About me</a
+          ><a href={import.meta.env.BASE_URL.replace(/\/?$/, "/") + "rss.xml"}
+            >RSS</a
+          >
+        </div>
+      </section>
+    </aside>
   </main>
   <Footer />
 </Layout>
-
 <script>
   document.addEventListener("astro:page-load", () => {
     const indexLayout = (document.querySelector("#main-content") as HTMLElement)
