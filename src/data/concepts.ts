@@ -45,6 +45,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "How much more did customers spend than they would have spent without the offer? That difference is the incremental revenue.",
   },
+  pass: {
+    title: "Break-even price",
+    definition:
+      "The fee that leaves the business as well off as it would be without the pass. Count the delivery fees it gives up and the margin on extra orders.",
+  },
   gmv: {
     title: "Input metrics",
     definition:

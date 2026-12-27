@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="358" viewBox="0 0 700 358" role="img" aria-labelledby="title desc">
+  <title id="title">Two shoppers, same ₹1,500 pass</title>
+  <desc id="desc">Both order 50 times with a pass. Compared with their assumed orders without one, the first earns the platform an extra ₹500 and the second costs it ₹500.</desc>
+  <rect width="700" height="358" fill="#fff4de" rx="24"/>
+  <g font-family="Arial, sans-serif" fill="#122e45" font-weight="700">
+    <text x="32" y="48" font-size="32">Same ₹1,500 pass. Same 50 orders.</text>
+    <g font-size="26">
+      <text x="32" y="108">Contribution</text>
+      <text x="426" text-anchor="middle" y="108">Shopper A</text>
+      <text x="596" text-anchor="middle" y="108">Shopper B</text>
+      <path d="M32 124H668" stroke="#cebda1" stroke-width="2"/>
+      <text x="32" y="164">Without a pass</text>
+      <text x="426" text-anchor="middle" y="164">20 orders</text>
+      <text x="596" text-anchor="middle" y="164">40 orders</text>
+      <text x="426" text-anchor="middle" y="202">₹1,000</text>
+      <text x="596" text-anchor="middle" y="202">₹2,000</text>
+      <text x="32" y="250">With a pass</text>
+      <text x="426" text-anchor="middle" y="250">₹1,500</text>
+      <text x="596" text-anchor="middle" y="250">₹1,500</text>
+      <text x="32" y="315">Change for the app</text>
+      <rect x="353" y="275" width="146" height="60" rx="10" fill="#066e64"/>
+      <rect x="523" y="275" width="146" height="60" rx="10" fill="#a3361d"/>
+      <g text-anchor="middle" fill="white" font-size="32">
+        <text x="426" y="316">+₹500</text><text x="596" y="316">−₹500</text>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="358" viewBox="0 0 700 358" role="img" aria-labelledby="title desc">
+  <title id="title">What changed for each customer offered the pass?</title>
+  <desc id="desc">Compared with no offer the ₹1,200 offer lost ₹20 per customer, ₹1,500 gained ₹20 and ₹1,800 lost ₹6.</desc>
+  <rect width="700" height="358" fill="#fff4de" rx="24"/>
+  <g font-family="Arial, sans-serif" fill="#122e45" font-weight="700">
+    <text x="30" y="46" font-size="32">Annual gain per customer offered a pass</text>
+    <text x="30" y="83" font-size="25" font-weight="400">Compared with ₹900 per person without an offer</text>
+    <path d="M400 122V328" stroke="#122e45" stroke-width="3"/>
+    <g font-size="29">
+      <text x="30" y="163">₹1,200</text><text x="30" y="236">₹1,500</text><text x="30" y="309">₹1,800</text>
+      <path d="M220 126h180v52H220zM346 272h54v52H346z" fill="#ac3819"/>
+      <path d="M400 199h180v52H400z" fill="#006e63"/>
+      <text x="208" y="163" text-anchor="end" fill="#a3361d">−₹20</text>
+      <text x="592" y="236" fill="#006e63">+₹20</text>
+      <text x="332" y="309" text-anchor="end" fill="#a3361d">−₹6</text>
+    </g>
+  </g>
+</svg>

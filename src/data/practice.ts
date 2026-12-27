@@ -115,6 +115,17 @@ const exercises = [
       "The 20 additional watches earn ₹6,000. Spread that over 200 bookings and you get ₹30 per booking. At ₹50 per booking you would be ₹4,000 worse off, even though more people kept their watches.",
   },
   {
+    id: "pass",
+    post: "pricing-a-free-delivery-pass",
+    skill: "Pricing",
+    question: "Would a ₹5 rise in delivery cost change your launch decision?",
+    prompt:
+      "An annual shipping pass adds ₹2 lakh in contribution and 44,000 extra deliveries compared with an equally sized group that saw no offer. The courier raises its fee by ₹5 per parcel for everyone. Customer prices stay the same. Would you expand?",
+    hint: "Which delivery costs go up in both groups?",
+    answer:
+      "The cost increase on the extra deliveries is ₹2,20,000. The original ₹2 lakh gain becomes a ₹20,000 loss. I’d hold off on expanding and test a change to the offer.",
+  },
+  {
     id: "gmv",
     post: "net-gmv-drop-root-cause-analysis",
     skill: "Root cause analysis",
