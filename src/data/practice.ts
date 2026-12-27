@@ -115,6 +115,17 @@ const exercises = [
       "The 20 additional watches earn ₹6,000. Spread that over 200 bookings and you get ₹30 per booking. At ₹50 per booking you would be ₹4,000 worse off, even though more people kept their watches.",
   },
   {
+    id: "pizza",
+    post: "ai-support-trap-refund-analytics",
+    skill: "Support costs",
+    question: "Did fewer handoffs actually save money?",
+    prompt:
+      "Out of 1,000 complaints, a bot cuts initial handoffs from 300 to 100. Later calls rise from 50 to 220. A handoff costs ₹120 and a later call costs ₹150. All other costs are unchanged. How much did we save?",
+    hint: "Compare the cost of 200 avoided handoffs with 170 additional calls.",
+    answer:
+      "We saved ₹24,000 at first contact but spent an extra ₹25,500 on calls. Total costs rose by ₹1,500, or ₹1.50 per complaint.",
+  },
+  {
     id: "flywheel",
     post: "flywheel-analytics-retention",
     skill: "Retention",
