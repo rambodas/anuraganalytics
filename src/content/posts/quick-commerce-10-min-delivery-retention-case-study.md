@@ -5,6 +5,7 @@ ogImage: ../../assets/images/quick-commerce-retention-cover.jpg
 description: "A senior BIE/Data Science case teardown: diagnosing a 9% drop in 30-day repeat orders after a quick-commerce platform rolled out a 10-minute delivery SLA."
 pubDatetime: 2026-11-28T18:00:00Z
 author: Anurag Das
+difficulty: Medium
 featured: true
 draft: false
 tags:

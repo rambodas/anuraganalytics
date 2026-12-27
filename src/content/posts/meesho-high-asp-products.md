@@ -6,6 +6,7 @@ title: "You’d Buy a ₹299 Strap on Meesho. What About the ₹5,000 Watch?"
 thumbnail: ../../assets/images/high-asp-thumbnail.webp
 ogImage: ../../assets/images/high-asp-social.jpg
 slug: meesho-high-asp-products
+difficulty: Easy
 featured: true
 draft: false
 tags:

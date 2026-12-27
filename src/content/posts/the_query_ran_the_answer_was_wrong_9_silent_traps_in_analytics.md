@@ -5,6 +5,7 @@ title: "The Query Ran. The Answer Was Wrong: 9 Silent Traps in Analytics"
 thumbnail: ../../assets/images/sql-traps-cover.jpg
 ogImage: ../../assets/images/sql-traps-cover.jpg
 slug: 9-silent-traps-in-analytics
+difficulty: Hard
 featured: true
 draft: false
 tags:

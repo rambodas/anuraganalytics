@@ -5,6 +5,7 @@ title: "The Checkout Paradox: Balancing 1-Click Payment Conversion Against Fraud
 thumbnail: ../../assets/images/checkout-risk-cover.jpg
 ogImage: ../../assets/images/checkout-risk-cover.jpg
 slug: fintech-upi-checkout-conversion-vs-risk-tradeoff
+difficulty: Hard
 featured: true
 draft: false
 tags:

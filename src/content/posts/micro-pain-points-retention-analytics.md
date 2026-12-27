@@ -5,6 +5,7 @@ title: "The Micro-Friction Moat: How High-Retention Companies Turn Silent Custom
 thumbnail: ../../assets/images/one-tap-reorder-cover.jpg
 ogImage: ../../assets/images/one-tap-reorder-cover.jpg
 slug: micro-friction-moat-retention-analytics
+difficulty: Easy
 featured: true
 draft: false
 tags:

@@ -5,6 +5,7 @@ title: "When Lenskart's Sales Drop 12% MoM: A Senior Analyst's Playbook"
 thumbnail: ../../assets/images/eyewear-sales-cover.jpg
 ogImage: ../../assets/images/eyewear-sales-cover.jpg
 slug: lenskart-12-pct-mom-sales-drop-case-study
+difficulty: Medium
 featured: true
 draft: false
 tags:

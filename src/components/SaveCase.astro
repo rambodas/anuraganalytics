@@ -1,0 +1,88 @@
+---
+type Props = { id: string; title: string };
+const { id, title } = Astro.props;
+---
+
+<button
+  hidden
+  type="button"
+  data-save-case={id}
+  aria-label={`Save on this device: ${title}`}
+  aria-pressed="false"
+  title="Save on this device"
+  class="group hover:text-accent aria-pressed:text-accent ms-auto -me-2 p-2"
+>
+  <svg
+    width="19"
+    height="19"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linejoin="round"
+    class="group-aria-pressed:fill-current"
+    aria-hidden="true"
+    ><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"></path></svg
+  >
+</button>
+<script>
+  const key = "anuraganalytics:saved";
+  function read() {
+    const ids: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return new Set<string>(
+      Array.isArray(ids) ? ids.filter(id => typeof id === "string") : []
+    );
+  }
+  function update() {
+    const buttons =
+      document.querySelectorAll<HTMLButtonElement>("[data-save-case]");
+    const list = document.querySelector<HTMLElement>("[data-library]");
+    try {
+      const saved = read();
+      for (const button of buttons) {
+        button.hidden = false;
+        const active = saved.has(button.dataset.saveCase!);
+        button.setAttribute("aria-pressed", String(active));
+        button.title = active ? "Remove from saved" : "Save on this device";
+      }
+      if (list) {
+        list.hidden = false;
+        let count = 0;
+        for (const row of list.querySelectorAll<HTMLElement>(
+          "[data-saved-id]"
+        )) {
+          row.hidden = !saved.has(row.dataset.savedId!);
+          if (!row.hidden) count++;
+        }
+        list.querySelector("[data-count]")!.textContent = String(count);
+        list.querySelector("[data-help]")!.textContent = count
+          ? "Saved on this device."
+          : "Use the bookmark icon on a case to save it here.";
+      }
+    } catch {
+      buttons.forEach(b => (b.hidden = true));
+      if (list) list.hidden = true;
+    }
+  }
+  document.addEventListener("click", event => {
+    const button =
+      event.target instanceof Element &&
+      event.target.closest<HTMLButtonElement>("[data-save-case]");
+    if (!button) return;
+    const id = button.dataset.saveCase!;
+    try {
+      const saved = read();
+      if (saved.has(id)) saved.delete(id);
+      else saved.add(id);
+      localStorage.setItem(key, JSON.stringify([...saved]));
+      update();
+    } catch {
+      button.title = "Storage unavailable";
+      button.textContent = "Couldn’t save";
+    }
+  });
+  document.addEventListener("astro:page-load", () => update());
+  window.addEventListener("storage", e => {
+    if (!e.key || e.key === key) update();
+  });
+</script>

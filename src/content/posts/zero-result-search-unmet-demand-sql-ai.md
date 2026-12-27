@@ -5,6 +5,7 @@ title: "The Zero-Result Search Goldmine: Unlocking Crores in Lost Demand for Jus
 thumbnail: ../../assets/images/empty-search-cover.jpg
 ogImage: ../../assets/images/empty-search-cover.jpg
 slug: zero-result-search-unmet-demand-sql-ai
+difficulty: Pro
 featured: true
 draft: false
 tags:
