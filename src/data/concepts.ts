@@ -45,6 +45,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "How much more did customers spend than they would have spent without the offer? That difference is the incremental revenue.",
   },
+  sponsored: {
+    title: "Incremental ROAS",
+    definition:
+      "The extra sales caused by a campaign divided by the extra ad spend. A random holdout helps estimate what would have sold anyway.",
+  },
   pizza: {
     title: "Cost to serve",
     definition:

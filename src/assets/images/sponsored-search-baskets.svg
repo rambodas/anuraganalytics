@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 374" role="img" aria-labelledby="t d">
+<title id="t">What the second slot earned</title>
+<desc id="d">Extra ad revenue is forty thousand rupees. Lost contribution on eight hundred baskets is forty-eight thousand. The net estimate is minus eight thousand rupees per one lakh shoppers.</desc>
+<rect width="690" height="374" rx="21" fill="#fff3de"/>
+<g font-family="Arial,sans-serif" fill="#112c42">
+<text x="32" y="48" font-size="30" font-weight="bold">The second slot, per 1 lakh shoppers</text>
+<g font-size="28">
+<text x="32" y="106">Extra ad revenue</text>
+<text x="657" y="106" text-anchor="end" font-weight="bold" fill="#006558">+₹40,000</text>
+<rect x="32" y="123" width="520" height="34" rx="6" fill="#087469"/>
+<text x="32" y="207">800 fewer baskets × ₹60</text>
+<text x="657" y="207" text-anchor="end" font-weight="bold" fill="#9e3619">−₹48,000</text>
+<rect x="32" y="224" width="624" height="34" rx="6" fill="#cf5129"/>
+<path d="M552 113V267" stroke="#112c42" stroke-dasharray="4 6" stroke-width="2"/>
+</g><rect x="20" y="281" width="650" height="74" rx="12" fill="#112c42"/>
+<g fill="#fff3de" font-weight="bold" font-size="30">
+<text x="42" y="328">Net change</text><text x="646" y="329" text-anchor="end">−₹8,000</text>
+</g></g></svg>

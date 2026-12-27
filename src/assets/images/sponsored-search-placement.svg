@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 465" role="img" aria-labelledby="title description">
+<title id="title">Same search, one more paid result</title>
+<desc id="description">A simplified mobile layout for a search for Pillsbury atta 5 kg. The exact pack appears second with one sponsored slot, but third and below the first screen with two slots.</desc>
+<rect width="740" height="465" rx="21" fill="#fff3de"/>
+<g font-family="Arial,sans-serif" fill="#112c42" text-anchor="middle">
+<text x="370" y="49" font-size="32" font-weight="bold">Search for “Pillsbury atta 5 kg”</text>
+<g font-size="27" font-weight="bold"><text x="188" y="105">One slot</text><text x="552" y="105">Two slots</text></g>
+<defs>
+<g id="ad"><rect width="326" height="78" rx="10" fill="#fbd095"/><text x="163" y="30" font-size="23" fill="#73320c" font-weight="bold">SPONSORED</text></g>
+<g id="match"><rect width="326" height="78" rx="10" fill="#08645b"/><g fill="white"><text x="163" y="31" font-size="23">EXACT MATCH</text><text x="163" y="62" font-size="27" font-weight="bold">Pillsbury 5 kg</text></g></g>
+</defs>
+<use href="#ad" x="25" y="127"/><use href="#ad" x="389" y="127"/><use href="#ad" x="389" y="216"/>
+<g font-size="27"><text x="188" y="188">Brand A · 5 kg</text><text x="552" y="188">Brand A · 5 kg</text><text x="552" y="276">Brand B · 5 kg</text></g>
+<use href="#match" x="25" y="216"/><use href="#match" x="389" y="361"/>
+<path d="M24 326H182M558 326H716" stroke="#983717" stroke-width="3" stroke-dasharray="9 5"/>
+<text x="370" y="334" font-size="25" font-weight="bold" fill="#933613">End of the first screen</text>
+<rect x="25" y="361" width="326" height="78" rx="10" fill="#eadfcb"/><text x="188" y="409" font-size="26">Next result</text>
+</g></svg>
