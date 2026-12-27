@@ -1,102 +1,85 @@
--- The Retail Media Trap | Anurag Das | PostgreSQL
--- Run in a fresh session. Fictional data with constructed counts, no permanent tables.
--- Experiment 1. One row per shopper on the first eligible search. 'loyal'
--- means a branded query matching all six most recent category purchases.
--- No brand in the query => generic. Other branded queries => other_brand.
--- Cart = relevant item from these results added within ten minutes.
--- Orders = any completed basket placed within 24 hours, at most one in this toy data.
--- Each completed basket contributes Rs 60 after variable costs, before ads.
--- One billable click at most per shopper, Rs 10 net, zero ad serving cost assumed.
--- Deterministic fixture indices encode outcomes. In practice use the assignment log.
+-- Measuring a sponsored search launch | PostgreSQL | Anurag Das
+-- Run once in a fresh session. No permanent tables. Fictional teaching data.
+-- Each shopper enters once on the first eligible atta search. One advertiser.
+-- Query intent is recorded before random assignment. No ads on later searches.
+-- The following indices construct example outcomes, not randomisation code.
+-- Cart = relevant add from this search within 10 minutes. Basket = completed
+-- order placed within 24 hours, via any channel on the platform.
+-- At most one click, basket and sponsor pack per shopper in this exercise.
+-- The sponsor pays Rs 10 per click. Ad serving cost is assumed zero.
+-- A click followed by a sponsor purchase in the window gets attribution.
 CREATE TEMP TABLE search_test (
   shopper int PRIMARY KEY,
-  arm text NOT NULL CHECK (arm IN ('one','two')),
-  intent text NOT NULL,
+  arm text NOT NULL CHECK (arm IN ('control','sponsored')),
+  intent text NOT NULL CHECK (intent IN ('generic','branded')),
   cart int NOT NULL CHECK (cart IN (0,1)),
-  orders int NOT NULL CHECK (orders IN (0,1)),
-  ad_rs numeric NOT NULL,
-  trade_rs numeric NOT NULL
+  basket int NOT NULL CHECK (basket IN (0,1)),
+  clicked int NOT NULL CHECK (clicked IN (0,1)),
+  brand_pack int NOT NULL CHECK (brand_pack BETWEEN 0 AND basket),
+  CHECK (arm = 'sponsored' OR clicked = 0)
 );
-WITH design (base,arm,intent,n,carts,buys,clicks) AS (
- VALUES
- (0,'one','generic',50000,16000,8000,4000),
- (50000,'one','other_brand',30000,12000,6000,3000),
- (80000,'one','loyal',20000,12000,6000,3000),
- (100000,'two','generic',50000,16400,8150,6000),
- (150000,'two','other_brand',30000,12000,6000,4500),
- (180000,'two','loyal',20000,10400,5050,3500)
+
+WITH cells(base,arm,intent,n_cart,n_basket,n_pack,n_click,n_credited) AS (
+  VALUES
+    (0,'control','generic',16000,8000,4500,0,0),
+    (50000,'control','branded',24000,12000,3500,0,0),
+    (100000,'sponsored','generic',16400,8150,4800,2000,900),
+    (150000,'sponsored','branded',22400,11050,3360,2000,700)
 )
 INSERT INTO search_test
-SELECT base+i,arm,intent,(i<=carts)::int,(i<=buys)::int,
-       10*((113*i)%n < clicks)::int,60*(i<=buys)::int
-FROM design CROSS JOIN LATERAL generate_series(1,n) AS x(i);
+SELECT base+i,arm,intent,(i<=n_cart)::int,(i<=n_basket)::int,
+       (i<=n_credited OR i>50000-(n_click-n_credited))::int,
+       (i<=n_pack)::int
+FROM cells CROSS JOIN generate_series(1,50000) s(i);
 
--- Experiment 2. Separate advertiser holdout on own-brand queries.
--- 'brand_sales' counts all the brand's sales on the platform in seven days.
--- 'credited' is the subset attributed to clicks. Each pack costs Rs 250.
-CREATE TEMP TABLE brand_test (
-  shopper int PRIMARY KEY,
-  arm text NOT NULL CHECK (arm IN ('holdout','eligible')),
-  spend numeric NOT NULL,
-  credited numeric NOT NULL,
-  brand_sales numeric NOT NULL,
-  CHECK (credited BETWEEN 0 AND brand_sales)
-);
-INSERT INTO brand_test
-SELECT i,'holdout',0,0,250*(i<=2000)::int
-FROM generate_series(1,10000) s(i)
-UNION ALL
-SELECT i+10000,'eligible',10*(i<=1000)::int,250*(i<=400)::int,
-       250*(i<=400 OR i BETWEEN 1001 AND 2640)::int
-FROM generate_series(1,10000) s(i);
-
--- 1. First eligible search and full basket economics, including non-clickers.
-SELECT coalesce(intent, 'all') AS segment, arm,
-       count(*) AS shoppers, sum(cart) AS carts,
+-- 1. Platform and shopper outcomes.
+SELECT arm, count(*) AS shoppers,
        round(100 * avg(cart), 2) AS cart_pct,
-       sum(orders) AS baskets,
-       sum(ad_rs) AS ads,
-       sum(trade_rs + ad_rs) AS total_rs
+       sum(basket) AS baskets,
+       sum(clicked) * 10 AS ad_revenue,
+       sum(basket * 60 + clicked * 10) AS contribution
 FROM search_test
-GROUP BY GROUPING SETS ((intent, arm), (arm))
-ORDER BY segment, arm;
+GROUP BY arm
+ORDER BY arm;
 
--- 2. Compare attributed ROAS and incremental ROAS. Only the eligible arm spends.
-WITH results AS (
-  SELECT arm, count(*) AS n,
-         sum(credited) AS credited,
-         sum(spend) AS cost,
-         avg(brand_sales) AS sales_per_shopper
-  FROM brand_test
-  GROUP BY arm
+-- 2. Diagnose by original query and compare all sales with credited sales.
+SELECT intent, arm,
+       count(*) AS shoppers,
+       sum(cart) AS adds,
+       sum(basket) AS baskets,
+       sum(brand_pack) AS all_brand_packs,
+       sum(brand_pack * clicked) AS credited_packs,
+       sum(clicked) * 10 AS spend
+FROM search_test
+GROUP BY intent, arm
+ORDER BY intent, arm;
+
+-- Bonus: all-brand sales per shopper and campaign return, allowing unequal groups.
+WITH stats AS (
+  SELECT arm, count(*) AS n, avg(brand_pack * 250) AS sales,
+         sum(brand_pack * clicked * 250) AS credited,
+         sum(clicked * 10) AS cost
+  FROM search_test GROUP BY arm
 )
-SELECT e.credited / nullif(e.cost, 0) AS roas,
-       (e.sales_per_shopper - h.sales_per_shopper)
-       * e.n / nullif(e.cost, 0) AS incremental_roas
-FROM results e CROSS JOIN results h
-WHERE e.arm = 'eligible' AND h.arm = 'holdout';
+SELECT a.credited::numeric / nullif(a.cost,0) AS reported_roas,
+       (a.sales - b.sales) * a.n / nullif(a.cost,0) AS incremental_roas
+FROM stats a CROSS JOIN stats b
+WHERE a.arm='sponsored' AND b.arm='control';
 
--- Bonus. Approximate intervals for independent, equally weighted shoppers.
--- Endpoints are differences in percentage points or rupees per shopper.
--- For a campaign with fixed realised spend, divide brand lift per shopper
--- by spend per eligible shopper for a simple sensitivity range for iROAS.
-WITH outcomes AS (
-  SELECT arm='two' AS treatment, metric, val
+-- Approximate 95% intervals under independent shopper assignment.
+-- Each interval is for one metric. cart_pp is measured in percentage points.
+WITH stats AS (
+  SELECT arm,metric,avg(v) AS est,var_samp(v)/count(*) AS variance
   FROM search_test
-  CROSS JOIN LATERAL (VALUES
-    ('cart_pp',100.0*cart),
-    ('platform_rs',ad_rs+trade_rs)
-  ) AS v(metric,val)
-  UNION ALL
-  SELECT arm='eligible','brand_rs',brand_sales FROM brand_test
-), stats AS (
-  SELECT treatment,metric,avg(val) AS estimate,var_samp(val)/count(*) AS v
-  FROM outcomes GROUP BY treatment,metric
+  CROSS JOIN LATERAL (VALUES ('cart_pp',100.0*cart),
+    ('platform_rs',60*basket+10*clicked),('brand_rs',250*brand_pack)
+  ) AS m(metric,v)
+  GROUP BY arm,metric
 ), diffs AS (
-  SELECT t.metric, t.estimate-c.estimate AS delta, sqrt(t.v+c.v) AS se
-  FROM stats t JOIN stats c USING(metric)
-  WHERE t.treatment AND NOT c.treatment
+  SELECT a.metric,a.est-b.est AS delta,sqrt(a.variance+b.variance) AS se
+  FROM stats a JOIN stats b USING(metric)
+  WHERE a.arm='sponsored' AND b.arm='control'
 )
-SELECT metric, round(delta,3) AS lift, round(delta-1.96*se,3) AS low95,
+SELECT metric,round(delta,3) AS lift,round(delta-1.96*se,3) AS low95,
        round(delta+1.96*se,3) AS high95
 FROM diffs ORDER BY metric;

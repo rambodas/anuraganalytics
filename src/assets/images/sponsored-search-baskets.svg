@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 374" role="img" aria-labelledby="t d">
-<title id="t">What the second slot earned</title>
+<title id="t">What the ad earned</title>
 <desc id="d">Extra ad revenue is forty thousand rupees. Lost contribution on eight hundred baskets is forty-eight thousand. The net estimate is minus eight thousand rupees per one lakh shoppers.</desc>
 <rect width="690" height="374" rx="21" fill="#fff3de"/>
 <g font-family="Arial,sans-serif" fill="#112c42">
-<text x="32" y="48" font-size="30" font-weight="bold">The second slot, per 1 lakh shoppers</text>
+<text x="32" y="48" font-size="30" font-weight="bold">Ad impact per 1 lakh shoppers</text>
 <g font-size="28">
 <text x="32" y="106">Extra ad revenue</text>
 <text x="657" y="106" text-anchor="end" font-weight="bold" fill="#006558">+₹40,000</text>

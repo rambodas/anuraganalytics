@@ -120,7 +120,7 @@ const exercises = [
     skill: "Incrementality",
     question: "Would you renew a campaign with 10× ROAS?",
     prompt:
-      "A flour brand spends ₹10,000. The ad report credits it with ₹1 lakh in sales. The 10,000 shoppers eligible for ads buy 2,040 packs. The 5,000 shoppers randomly held out buy 1,000 packs. Each extra pack contributes ₹50 before advertising. Did the campaign pay for itself?",
+      "Try a smaller pilot with unequal groups. A flour brand spends ₹10,000. The ad report credits it with ₹1 lakh in sales. The 10,000 shoppers eligible for ads buy 2,040 packs. The 5,000 shoppers randomly held out buy 1,000 packs. Each extra pack contributes ₹50 before advertising. Did the campaign pay for itself?",
     hint: "Scale the holdout to 10,000 shoppers before subtracting. Then compare extra contribution with spend.",
     answer:
       "Without ads we’d expect 2,000 packs. The estimated 40 extra packs earn ₹2,000, leaving an ₹8,000 shortfall. At ₹50 per pack we need 200 extra packs to break even. I’d check uncertainty before renewing.",

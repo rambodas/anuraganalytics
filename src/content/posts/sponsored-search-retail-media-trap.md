@@ -1,11 +1,11 @@
 ---
 author: Anurag Das
 pubDatetime: 2026-12-27T14:05:00+05:30
-title: "Sponsored Search Revenue Grew 40%. Why Did Fewer Shoppers Add to Cart?"
+title: "We Launched Sponsored Search. How Do We Know If It’s Working?"
 thumbnail: ../../assets/images/retail-media-atta-cover.jpg
 ogImage: ../../assets/images/retail-media-atta-cover.jpg
 slug: sponsored-search-retail-media-trap
-difficulty: Hard
+difficulty: Medium
 featured: true
 draft: false
 tags:
@@ -14,271 +14,227 @@ tags:
   - ecommerce
   - experimentation
   - sql
-description: "Would you sell the first search result to a competitor? Two experiments, a grocery basket and some SQL reveal who actually benefits from sponsored search."
+description: "A grocery app earns ₹40,000 from sponsored search. Did the platform make more money? Did the brand sell more? Could shoppers still find what they wanted?"
 ---
 
-I’m about to place a grocery order when a message pops up on my phone.
+I type “Pillsbury atta 5 kg” into a grocery app, tap the first result and buy it for ₹250.
 
-“Get atta.”
+Pillsbury pays the app ₹10 for that click. The campaign report credits the ad with a ₹250 sale.
 
-I open a grocery app, type “atta” and see a sponsored listing for Aashirvaad at 15% off. Sounds good. Add to cart.
+There’s just one problem. I’ve bought the same pack every month for the last year. Before the ad went live, it was already the first result.
 
-Now change the message slightly.
+**What exactly did Pillsbury get for its ₹10?**
 
-“Get the 5 kg pack of Pillsbury atta. Same one as last time.”
+That’s the question I’d want you to keep in mind for this product analytics interview.
 
-I type “Pillsbury atta 5 kg”. The first result is Aashirvaad at 15% off. The second is another brand. Where’s the one I ordered last month?
+## The problem statement
 
-Same shopper. Same offer. This time the ad is getting in my way.
+> We’ve just launched sponsored search on our grocery app and website. Brands can now pay to appear at the top of search results. You’re the analyst for this launch. How would you measure success? What could go wrong, and how would you spot it in the data?
 
-Now imagine you’re the product analyst at a quick-commerce company. A new VP wants to grow the advertising business. The team tests a second sponsored result at the top of search, and the ads team opens the monthly business review with a slide everyone likes.
+Let’s say we’ve piloted it in one category, atta, with one advertiser, Pillsbury. The VP wants to know whether to expand it to the rest of the store.
 
-> Sponsored search revenue is up 40%.
+For the first review, the ads team brings three numbers.
 
-Then the search team presents.
+- 1 lakh ad impressions
+- 4,000 clicks
+- ₹40,000 in ad revenue
 
-> Search-to-cart conversion is down 3%.
+That’s a 4% click-through rate and ₹10 per click. We’ve sold some advertising. Should we expand it?
 
-The VP turns to you. **“Do we keep the second slot?”**
+_This is a fictional case. The brand names are familiar examples. All prices, customer behaviour and results are illustrative._
 
-I’d give you a minute to think about it. Which number would you ask for first?
+## 1. What would a successful launch look like?
 
-_This is a hypothetical interview case. Think of a grocery app like Blinkit or Zepto, or the search results on an e-commerce website. The messages, offers, auctions, experiments and financials are fictional._
+Imagine you’re walking into that review. Three people are waiting for you.
 
-## 1. How many baskets can we afford to lose?
+The search PM asks, “Can people still find what they came for?”
 
-I’d ask for the two actual conversion rates. A 3% drop from 40% could mean somebody’s looking at 38.8%. It could also mean the person presenting the slide meant 37%. Those are very different meetings.
+The finance lead asks, “Once you include what happened to grocery orders, did we make any more money?”
 
-Here’s the experiment behind the slides. When someone first searched for atta, we randomly assigned them to see either one or two sponsored slots. Their version stayed the same across the app and website. We had 1 lakh shoppers in each group.
+The brand manager asks, “Did I sell any more atta?”
 
-Before the test we agreed that a drop of more than half a percentage point in search-to-cart would be unacceptable.
+I’d put those three questions at the top of my analysis.
 
-We count the first eligible search per shopper. A success means they added an atta product from those results within ten minutes, whether they found it through a paid listing or a regular one.
+| Who        | What I’d measure                                        | What would worry me                                     |
+| ---------- | ------------------------------------------------------- | ------------------------------------------------------- |
+| Shopper    | Share of searches that lead to a relevant cart addition | More people give up or have to search again             |
+| Platform   | Grocery contribution plus ad income, per shopper        | We lose more on baskets than we earn on clicks          |
+| Advertiser | Extra sales caused by the campaign, per rupee spent     | We charge the brand for sales it would have made anyway |
 
-| Per 1 lakh shoppers                       |  One slot | Two slots |
-| ----------------------------------------- | --------: | --------: |
-| Search ad revenue on that first search    | ₹1,00,000 | ₹1,40,000 |
-| Shoppers who added atta                   |    40,000 |    38,800 |
-| Search-to-cart rate                       |       40% |     38.8% |
-| Completed grocery baskets within 24 hours |    20,000 |    19,200 |
+Now we need one thing all three questions have in common. **What would these shoppers have done if we hadn’t shown the ad?**
 
-So we lost 1.2 percentage points, or 3% relative to where we started. That’s 1,200 fewer people adding atta. We also saw 800 fewer completed baskets across the app and website.
+### How I’d set up the pilot
 
-**Please don’t multiply those 1,200 missing adds by the price of atta.** Some shoppers would never have checked out. Others may have bought milk, bread and eggs anyway. That’s why the last row counts all completed baskets, even ones without atta.
+At each shopper’s first eligible atta search, randomly assign them to one of two groups. Use the same customer ID on the app and website.
 
-Suppose an average ₹500 basket leaves us ₹60 after merchandise, picking, delivery, discounts and other variable costs. For this exercise every completed basket contributes ₹60, and serving the extra ads costs us nothing. We’re measuring the immediate economics of that first search. We’ll check later visits separately.
+- **Control, 1 lakh shoppers.** Show the usual search results. The advertiser’s pack can still rank first for free.
+- **Sponsored, 1 lakh shoppers.** Show one clearly labelled ad at the top. Remove any duplicate of that pack from the remaining results.
 
-![The second slot brings in ₹40,000 of extra advertising revenue, while 800 fewer baskets cost ₹48,000 in contribution. The net estimate is a loss of ₹8,000.](@/assets/images/sponsored-search-baskets.svg)
+For this pilot we show the ad only on that first search. Both groups see the same prices and offers. We follow everyone for 24 hours, including people who close the app immediately.
 
-Here’s a quick calculation you can do in an interview. Divide the extra ₹40,000 by ₹60. We can afford to lose **666 whole baskets**. The 667th puts us in the red.
+Before seeing the results, we agree to pause expansion if search-to-cart falls by more than half a percentage point. That’s an example of a **guardrail**, a limit on the damage we’re willing to accept while we try to grow revenue.
 
-We’re down 800. I’d pause the rollout. I’d also ask the VP to give me five more minutes before we kill the idea.
+**Data trap 1. Comparing this week with last week.** Suppose payday fell this week or the most popular 5 kg pack went out of stock last week. A change in orders could have very little to do with the launch. Running both groups at the same time gives us a much better comparison.
 
-## 2. Who actually stopped adding to cart?
+## 2. Shopper — did we make search worse?
 
-Remember the two text messages? I’d pull the exact search query and the shopper’s purchase history **as it stood before we showed the results**.
+Say I type “atta”. I might be happy to discover a new brand at 15% off.
 
-I’d split the shoppers into three groups.
+Now suppose I’m shopping for someone who’s asked for “Aashirvaad atta 5 kg”. I’ve done most of the shopping in the search bar. All I need is the Add button. If the Pillsbury ad takes up the rest of my phone screen, I have to scroll to find the pack I asked for.
 
-- **Generic.** They typed “atta” or “whole wheat flour” without naming a brand.
-- **Other branded.** They named a brand, but we don’t have a long streak of purchases to match it. This includes new customers.
-- **Loyal branded.** They named the same brand they bought on each of their last six atta purchases.
+![On a small phone, an exact match that was visible immediately now needs a scroll because a competitor’s sponsored pack takes the first position.](@/assets/images/sponsored-search-placement.svg)
 
-Six is a working definition for this case. It’s worth checking how the result changes with a shorter streak. I wouldn’t pretend to know someone’s loyalty from their PIN code or from the fact that atta is a staple.
+I’d count a search as successful if the shopper adds an atta product from those results within ten minutes. It can be a paid or a regular result. Since we’re looking at one search per shopper, the denominator is 1 lakh on each side.
 
-Here’s the split. Before looking at the last column, try to work out which group you’d protect first.
+| First eligible search   | No ads | With ads |
+| ----------------------- | -----: | -------: |
+| Shoppers who added atta | 40,000 |   38,800 |
+| Search-to-cart rate     |    40% |    38.8% |
 
-| Query type    | Shoppers per version | One slot | Two slots | Change in adds |
-| ------------- | -------------------: | -------: | --------: | -------------: |
-| Generic       |               50,000 |      32% |     32.8% |           +400 |
-| Other branded |               30,000 |      40% |       40% |              0 |
-| Loyal branded |               20,000 |      60% |       52% |         −1,600 |
+That’s a drop of **1.2 percentage points**, or **3% relative to the original rate**. It crosses our half-point limit.
 
-Hang on. How did we lose 1,600 adds when the entire business lost only 1,200?
+Before blaming the ad, I’d look for evidence of what shoppers actually experienced.
 
-The generic searches gave us 400 back.
+- **Abandonment.** How many left search within two minutes without clicking, adding or trying another query?
+- **Reformulation.** Did more people type “Pillsbury”, then “Pillsbury atta”, then “Pillsbury atta 5 kg” within two minutes?
+- **Scrolling.** How many screens did shoppers travel before their first add? Check phones and desktops separately. A pack pushed below the fold on a phone might still be visible on a laptop.
 
-Now put yourself in the shoes of the person who built the sponsored search product. The second slot appears to help people who are still deciding what to buy. The same slot seems to hurt people who’ve already decided. That’s the retail media trap. We’re selling the most valuable spot on the page to an advertiser precisely when the shopper may need it most.
+**Data trap 2. Only looking at people who succeeded.** Suppose the people who used to scroll through four screens now give up. Average scrolling among buyers improves. Would you congratulate the search team?
 
-### What did they see on the screen?
+## 3. Platform — did we make more money?
 
-I’d replay a few searches using the catalogue, stock and ranking we had at that moment. Was the exact 5 kg pack available at the local store? Where did it rank before we inserted ads? Was it still visible when the page loaded?
+The ads team has a fair question. “We know fewer people added atta. Did we actually lose any grocery orders?”
 
-Here’s how the same search could look on a small screen.
+Someone who couldn’t find their usual pack might still check out with milk, bread and eggs. Someone else might take the entire shopping list to another app.
 
-![Illustrative mobile results. With one sponsored slot the exact pack is visible. A second paid slot pushes it below the first screen.](@/assets/images/sponsored-search-placement.svg)
+That’s why I’d count **all completed baskets placed in the next 24 hours**, even baskets without atta. In this example each shopper places at most one order and buys at most one pack.
 
-If the pack was out of stock, suppressing ads won’t bring it back. If it moved from the first screen to the third, we have a very different problem.
+| Per 1 lakh shoppers                  |         No ads |       With ads |
+| ------------------------------------ | -------------: | -------------: |
+| Completed baskets                    |         20,000 |         19,200 |
+| Grocery contribution at ₹60 a basket |     ₹12,00,000 |     ₹11,52,000 |
+| Ad revenue                           |             ₹0 |        ₹40,000 |
+| **Total contribution**               | **₹12,00,000** | **₹11,92,000** |
 
-### How I’d get the numbers in SQL
+The ₹60 is what’s left from a basket after the cost of goods, discounts, picking, delivery and other variable costs. I’ve held it constant and assumed no extra ad serving costs to keep the arithmetic simple. On the job, I’d use actual margins and deduct those costs too.
 
-[Open the PostgreSQL exercise with both experiments and sample data](/examples/sponsored-search.sql). Run the file in a fresh session, or follow the worked results here.
+![The pilot earned ₹40,000 from ads. The estimated loss of ₹48,000 from 800 fewer baskets left an ₹8,000 shortfall.](@/assets/images/sponsored-search-baskets.svg)
 
-`search_test` has one row per assigned shopper. `cart` is 1 or 0, `orders` counts completed baskets, `trade_rs` is their contribution before ads and `ad_rs` is billed search ad revenue. Shoppers who never clicked anything are still in the table.
+Here’s a useful shortcut for interviews. Divide ₹40,000 by ₹60. We can afford to lose **666 whole baskets**. The 667th wipes out the gain. We saw 800 fewer.
 
-```sql
-SELECT coalesce(intent, 'all') AS segment, arm,
-       count(*) AS shoppers, sum(cart) AS carts,
-       round(100 * avg(cart), 2) AS cart_pct,
-       sum(orders) AS baskets,
-       sum(ad_rs) AS ads,
-       sum(trade_rs + ad_rs) AS total_rs
-FROM search_test
-GROUP BY GROUPING SETS ((intent, arm), (arm))
-ORDER BY segment, arm;
-```
+**Data trap 3. Treating basket value as lost earnings.** If the average bill is ₹500, it’s tempting to say we lost ₹4 lakh. That’s the change in sales value. The amount we need to compare with ad revenue is the ₹48,000 in lost contribution.
 
-`GROUPING SETS` gives us the results by query type and the totals in one go. If you’re starting with raw data, add up the billable clicks and completed orders separately per shopper before joining. Two clicks on one order should never turn into two orders.
+Our best estimate is a loss of 8 paise per shopper. There’s enough uncertainty that we could be slightly ahead financially. We already have a reason to stop expanding, though. Search failed the guardrail.
 
-Subtract the one-slot totals from the two-slot totals and you get the slide I’d take back to the VP.
+## 4. Advertiser — did the ad sell any extra atta?
 
-| Query type    |    Extra ads | Change in baskets |  Net change |
-| ------------- | -----------: | ----------------: | ----------: |
-| Generic       |     +₹20,000 |              +150 |    +₹29,000 |
-| Other branded |     +₹15,000 |                 0 |    +₹15,000 |
-| Loyal branded |      +₹5,000 |              −950 |    −₹52,000 |
-| **All**       | **+₹40,000** |          **−800** | **−₹8,000** |
+Let’s answer the question we started with.
 
-We made an extra **25 paise per loyal shopper** in ads. The estimated loss in basket contribution was **₹2.85 per shopper**.
+Of the 4,000 shoppers who clicked the ad, 1,600 bought the advertiser’s ₹250 pack within 24 hours. The campaign report credits those sales to the ad.
 
-We picked out this pattern after looking at the results, so I’d want to see it hold up with fresh shoppers. The obvious suggestion is to go back to one slot for loyal shoppers and keep the other two gains. That gives us ₹44,000 on paper. I’d put that number in the proposal for the next test. I wouldn’t put it in the forecast. Advertiser budgets move when we change where they can spend.
+That’s ₹4 lakh of sales for ₹40,000 of spend. **Return on ad spend (ROAS) is 10×.**
 
-## 3. What should the top slot cost?
+If I were the brand manager, I’d ask you to add one more row to that report. How many packs did I sell in total, including purchases through regular search, a saved list or the reorder button?
 
-Suppose a shoe brand bids ₹100 per click on “atta”. Should it beat a flour brand bidding ₹10?
+| Advertiser’s pack               |    No ads |  With ads |
+| ------------------------------- | --------: | --------: |
+| Packs credited to ad clicks     |         0 |     1,600 |
+| Packs sold through other routes |     8,000 |     6,560 |
+| **All packs sold**              | **8,000** | **8,160** |
 
-I wouldn’t even let the shoe into the auction.
+Take a second with that table. How many extra packs would you put in the campaign review?
 
-First check that the product matches the query, can be delivered to this shopper and meets any explicit constraints like pack size. Then run the auction. If there’s only one good match for two paid slots, show one ad.
+The group that saw ads bought **160 more packs**. At ₹250 each, that’s ₹40,000 in estimated additional sales. Divide by the same ₹40,000 of spend and our **incremental ROAS is 1×**.
 
-Here’s a harder choice. Two eligible flour brands want the same position on a generic search. Assume each pays its bid whenever someone clicks.
+That’s the difference between the two questions.
 
-| Prediction for this position        | Brand A | Brand B |
-| ----------------------------------- | ------: | ------: |
-| Price per click                     |     ₹10 |      ₹6 |
-| Chance of a click                   |      4% |      6% |
-| Chance of purchase after a click    |      5% |     20% |
-| Expected clicks per 1,000 views     |      40 |      60 |
-| Expected ad revenue per 1,000 views |    ₹400 |    ₹360 |
-| Expected purchases after clicks     |       2 |      12 |
+- What did people buy after clicking the ad? ₹4 lakh.
+- How much more did the brand sell because we ran the campaign? Our estimate is ₹40,000.
 
-If your only job is to maximise expected ad revenue, A wins. If you care about shoppers finding something they’ll buy, B looks interesting. You’re giving up ₹40 per 1,000 views for ten more predicted purchases after clicks.
+And ₹40,000 of extra sales doesn’t pay a ₹40,000 advertising bill. If the brand earns ₹50 per pack before ads, it needs **800 extra packs** to break even. We estimated 160.
 
-Are those ten additional sales for the business? We don’t know. The shopper might have bought the same pack from the regular results.
+**Data trap 4. Comparing clickers with non-clickers.** I clicked because I was already looking for that pack. Comparing me with someone who ignored it gives the ad credit for my shopping list. Keep everyone in their original group.
 
-### A small distinction that matters in interviews
+We can’t say precisely which purchases would have happened anyway. We can measure the net difference on our platform. [Google’s guide to conversion lift](https://support.google.com/google-ads/answer/14102450?hl=en) explains the same calculation.
 
-For a cost-per-click ad, multiply the expected price paid per click by the predicted click-through rate (pCTR) and then by 1,000. That gives you expected revenue per thousand impressions, often called **eCPM**. In auctions where the winner pays less than the bid, use the expected charge.
+## 5. What would I do on Monday morning?
 
-You could multiply the bid by pCTR and the predicted purchase rate after a click (pCVR) to build a ranking score that favours purchases. Calling that score ad revenue would be a mistake. In our auction the advertiser pays for the click even if I buy nothing.
+I’d pause the wider rollout and bring one more table to the meeting. It uses the words people typed **before** the ad appeared.
 
-For example, a minimum predicted purchase rate of 10% after a click would leave only B eligible here. I’d test that threshold against the extra orders it actually generates. I’d check the click predictions at the same position. An ad that always appeared first has had a very different opportunity to earn clicks from one buried below the fold.
+| Original search      | Shoppers per group | Adds without ads | Adds with ads |     Change |
+| -------------------- | -----------------: | ---------------: | ------------: | ---------: |
+| Generic, like “atta” |             50,000 |           16,000 |        16,400 |       +400 |
+| Named a brand        |             50,000 |           24,000 |        22,400 |     −1,600 |
+| **Total**            |       **1,00,000** |       **40,000** |    **38,800** | **−1,200** |
 
-[Google Ad Manager’s explanation of CPC and eCPM](https://support.google.com/admanager/answer/2892009?hl=en) is a useful reference for the pricing maths.
+We lost 1,200 adds overall. We lost 1,600 on branded searches alone. The generic searches gave us 400 back.
 
-## 4. Would the advertiser renew?
+I’d look at the same split for the other two people in the room.
 
-Imagine you manage the Pillsbury campaign. Someone types “Pillsbury atta 5 kg”, clicks your sponsored listing and buys the pack for ₹250.
+| Change with ads                      |  Generic |  Branded |
+| ------------------------------------ | -------: | -------: |
+| Completed baskets                    |     +150 |     −950 |
+| Platform contribution, including ads | +₹29,000 | −₹37,000 |
+| Advertiser’s packs sold              |     +300 |     −140 |
 
-I send you a report taking credit for ₹250 in sales.
+Now we have somewhere to start. On generic searches, more shoppers added atta, the platform earned more and the advertiser sold more packs.
 
-You ask me, **“Where would my product have appeared if I hadn’t paid you?”**
+**Would you launch on generic searches tomorrow?**
 
-“First.”
+I’d still say no. The advertiser paid ₹20,000 for those generic clicks. At ₹50 per extra pack, the 300 additional packs earned it only ₹15,000. Even the promising half of the pilot leaves the brand ₹5,000 short on our estimates.
 
-I suspect the renewal conversation is going to be a short one.
+For the next test, I’d keep exact matches visible, especially for customers who repeatedly buy the same pack. I’d test relevant sponsored alternatives on generic searches at a lower price per click. With 2,000 clicks and ₹15,000 of extra margin, **₹7.50 per click** would have been the brand’s break-even price if behaviour stayed the same.
 
-Let’s test it. This is a separate experiment because changing the number of paid slots doesn’t tell us what one particular advertiser gained.
+That’s a starting point for a fresh test. We picked this segment after seeing the results, and a different price could change who advertises. I’d also check 28-day repeat orders before expanding beyond atta.
 
-Take 20,000 shoppers searching for that brand. Randomly let the brand compete for paid slots for half of them. For the other half, exclude that brand’s ads and let the remaining results fill normally. The brand can still appear organically in both groups.
+### How I’d answer in an interview
 
-Keep the same prices, stock rules and promotions. Give everyone seven days. Count all purchases of that brand on our platform, whichever route the shopper took.
-
-| Seven-day result            | Ads withheld | Ads eligible |
-| --------------------------- | -----------: | -----------: |
-| Shoppers                    |       10,000 |       10,000 |
-| Packs sold                  |        2,000 |        2,040 |
-| Brand sales                 |    ₹5,00,000 |    ₹5,10,000 |
-| Sales credited to ad clicks |           ₹0 |    ₹1,00,000 |
-| Ad spend                    |           ₹0 |      ₹10,000 |
-
-How would you answer the brand manager now?
-
-Our attribution report gives the ad credit for 400 packs. At ₹250 each, that’s ₹1 lakh of sales for ₹10,000 of spend. **Reported return on ad spend (ROAS) is 10×.**
-
-The brand sold only 40 more packs in the group where it could advertise. That’s ₹10,000 of estimated additional sales. **Incremental ROAS is 1×.**
-
-We can’t point to the 40 shoppers whose minds we changed. We can estimate the difference in sales between the groups. We also can’t see whether someone would otherwise have bought the same pack at their neighbourhood kirana.
-
-### The query I’d send with the campaign report
-
-The second table, `brand_test`, has one row per randomised shopper. `credited` is the value attributed to ad clicks. It’s already included in `brand_sales`. Adding the two would double count those purchases.
-
-```sql
-WITH results AS (
-  SELECT arm, count(*) AS n,
-         sum(credited) AS credited,
-         sum(spend) AS cost,
-         avg(brand_sales) AS sales_per_shopper
-  FROM brand_test
-  GROUP BY arm
-)
-SELECT e.credited / nullif(e.cost, 0) AS roas,
-       (e.sales_per_shopper - h.sales_per_shopper)
-       * e.n / nullif(e.cost, 0) AS incremental_roas
-FROM results e CROSS JOIN results h
-WHERE e.arm = 'eligible' AND h.arm = 'holdout';
-```
-
-We compare sales per shopper and multiply the difference by the size of the eligible group. That way the maths still works if the groups have different sizes. Our holdout spends zero on this campaign, so the full campaign cost goes in the denominator.
-
-Suppose the brand earns ₹50 per extra pack before advertising. How many extra packs would it need to cover ₹10,000?
-
-**200 packs.** At ₹250 per pack, that means ₹50,000 in extra sales, or a break-even incremental ROAS of 5×. Our point estimate is 40 packs.
-
-### How much of this could be noise?
-
-The script includes an extra query for approximate 95% confidence intervals. It uses the variation across independently assigned shoppers in these fictional samples.
-
-- **Shopper.** The estimated cart rate change is −1.2 percentage points. The interval runs from −1.63 to −0.77 points.
-- **Platform.** The estimated loss is 8 paise per shopper. The interval runs from a loss of 29 paise to a gain of 13 paise. We have clearer evidence of cart friction than of a financial loss.
-- **Advertiser.** Extra brand sales average ₹1 per eligible shopper, with an interval of roughly −₹1.78 to +₹3.78. Even the upper end falls short of the ₹5 per shopper needed to break even at this spend.
-
-I’d suggest testing a different set of queries before renewing on the same terms. If the brand cares about repeat purchases, agree on a longer measurement window upfront.
-
-For the distinction between credited sales and lift, see [Google’s explanation of incremental ROAS](https://support.google.com/google-ads/answer/14102450?hl=en).
-
-## 5. Where would I let a competitor advertise?
-
-Imagine Aashirvaad deliberately bid on “Pillsbury” in our opening example. Bidding on a competing brand’s query to win that shopper is called **conquesting**.
-
-Here’s how I’d set up the next experiment. These are policies to test, not conclusions we can draw from the first experiment.
-
-| What the shopper typed | What we know before search | What I’d try                                                                           |
-| ---------------------- | -------------------------- | -------------------------------------------------------------------------------------- |
-| Atta                   | Has tried several brands   | Allow two relevant sponsored options.                                                  |
-| Pillsbury atta         | Has switched brands before | Keep the matching pack visible. Test a clearly labelled competitor offer alongside it. |
-| Pillsbury atta 5 kg    | Last six purchases match   | Put the exact available pack first. Suppress competing ads above it.                   |
-| Pillsbury atta 5 kg    | New shopper                | Respect the specific request. We have no idea how flexible they are.                   |
-
-I’d also check who paid for that 15% off. If the platform funds the offer, deduct it from order contribution. If the brand funds it, use its margin after the discount when calculating break-even.
-
-### What would make me stop the test?
-
-Before launch, I’d agree on a few rules with Search and Ads. Here’s an example.
-
-1. **Cart conversion.** At the planned readout, require the lower end of the 95% interval for the change to stay above −0.5 percentage points. Our original test fails that rule.
-2. **Abandonment.** Track the share of eligible searches where the shopper leaves search within two minutes without a click, add or revised query. Investigate a rise of one percentage point. Track repeated searches separately. Someone typing “Pillsbury” three times is still on the app.
-3. **Effort.** Measure how many screen heights people travel before their first relevant add. If the 90th percentile reaches three screens, pause expansion and inspect the layout. Always show the no-add rate next to it. If frustrated shoppers give up, the remaining shoppers can make scrolling look easier.
-
-Check mobile and desktop separately. On a laptop the extra ad might sit next to the exact match. On a phone it might push the same pack off the first screen.
-
-I’d split campaign budgets in proportion to traffic across test groups and keep their spending schedules separate. Otherwise the extra slot can use up the day’s budget by lunchtime and change what the control group sees. I’d also check repeat orders over the next 28 days before a wider rollout.
-
-## How I’d answer in an interview
-
-> I’d pause the blanket rollout. We earned ₹40,000 more from ads, but we saw 800 fewer baskets. At ₹60 contribution per basket, we could only afford to lose 666.
+> I’d keep a random group on the old search experience. Then I’d check whether people still find what they want, whether we earn more across ads and orders combined, and whether the brand sells enough extra units to justify the spend.
 >
-> I’d test the second slot on generic searches and protect exact matches for repeat buyers. I’d measure the platform on total contribution, the shopper on whether they can still find what they came for, and the advertiser on sales they wouldn’t have got anyway.
+> In this pilot, the brand paid us ₹40,000 and our own dashboard said 10× ROAS. We still missed our search target, and the brand needed five times as many additional sales to break even. I’d go back to the advertiser with a smaller, cheaper test on generic searches.
 
-When I type “atta”, you have a chance to change my mind. When I type the exact brand and pack I’ve bought six times, I’m hoping you remember where you put it.
+## Try the analysis in PostgreSQL
+
+[Get the sample data and runnable queries](/examples/sponsored-search.sql). Run the file in a fresh PostgreSQL session. It creates a temporary table called `search_test` with one row per shopper. The 0 or 1 columns tell us whether they added atta, placed an order, clicked the ad or bought the sponsor’s pack.
+
+### Rebuild the launch report
+
+```sql
+SELECT arm, count(*) AS shoppers,
+       round(100 * avg(cart), 2) AS cart_pct,
+       sum(basket) AS baskets,
+       sum(clicked) * 10 AS ad_revenue,
+       sum(basket * 60 + clicked * 10) AS contribution
+FROM search_test
+GROUP BY arm
+ORDER BY arm;
+```
+
+Each click earns ₹10. Each completed basket contributes ₹60. The two contribution totals should be ₹12,00,000 and ₹11,92,000.
+
+### Find the problem in the original search terms
+
+```sql
+SELECT intent, arm,
+       count(*) AS shoppers,
+       sum(cart) AS adds,
+       sum(basket) AS baskets,
+       sum(brand_pack) AS all_brand_packs,
+       sum(brand_pack * clicked) AS credited_packs,
+       sum(clicked) * 10 AS spend
+FROM search_test
+GROUP BY intent, arm
+ORDER BY intent, arm;
+```
+
+`brand_pack * clicked` equals 1 only when both happened. In this exercise the ad click always comes first. In real data, check event times and deduplicate billable clicks before joining them to purchases. Two clicks on one pack shouldn’t turn into two packs sold.
+
+### How certain are we?
+
+The bonus query uses the variation across independently assigned shoppers to calculate approximate 95% confidence intervals.
+
+- The change in search-to-cart is between **−1.63 and −0.77 percentage points**. Even the optimistic end breaches our −0.5 point limit.
+- Platform contribution could be **29 paise lower to 13 paise higher** per shopper. The ₹8,000 estimated loss is too uncertain to call definitive.
+- The advertiser’s extra sales range from roughly **−₹0.20 to +₹1 per shopper**. With 40 paise of spend per shopper and a 20% margin, the brand needs ₹2 in extra sales per shopper to break even.
+
+Try changing the price per click from ₹10 to ₹7.50 in the calculations. Which of the three people in the review still has exactly the same problem?
