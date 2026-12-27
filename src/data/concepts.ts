@@ -45,6 +45,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "How much more did customers spend than they would have spent without the offer? That difference is the incremental revenue.",
   },
+  pizza: {
+    title: "Cost to serve",
+    definition:
+      "What the company spends helping a customer across every contact about the same problem, including follow-up calls.",
+  },
   flywheel: {
     title: "Growth flywheel",
     definition:

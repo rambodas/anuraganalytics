@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 420" role="img" aria-labelledby="t d">
+<title id="t">How many times did an agent get involved?</title>
+<desc id="d">Standard has 1,000 first chat and 2,500 later contacts. Context has 3,000 first chat and 500 later contacts. Each adds to 3,500 agent contacts for 10,000 customers.</desc>
+<rect width="700" height="420" rx="24" fill="#fff3de"/>
+<g font-family="Arial,sans-serif" fill="#112c42">
+<text x="35" y="55" font-size="33" font-weight="bold">Agent contacts per 10,000 customers</text>
+<g font-size="27"><rect x="35" y="83" width="24" height="24" rx="5" fill="#09685f"/><text x="70" y="106">First chat</text>
+<rect x="290" y="83" width="24" height="24" rx="5" fill="#ff9955"/><text x="326" y="106">Later contacts</text></g>
+<g font-size="29" font-weight="bold">
+<text x="35" y="166">Standard</text><text x="665" y="166" text-anchor="end">3,500 total</text>
+<rect x="35" y="184" width="180" height="68" fill="#09685f"/><rect x="215" y="184" width="450" height="68" fill="#ff9955"/>
+<text x="35" y="307">Context</text><text x="665" y="307" text-anchor="end">3,500 total</text>
+<rect x="35" y="324" width="540" height="68" fill="#09685f"/><rect x="575" y="324" width="90" height="68" fill="#ff9955"/>
+<g text-anchor="middle"><text x="125" y="228" fill="#fff">1,000</text><text x="440" y="228">2,500</text><text x="305" y="368" fill="#fff">3,000</text><text x="620" y="368">500</text></g></g></g></svg>
