@@ -45,6 +45,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "How much more did customers spend than they would have spent without the offer? That difference is the incremental revenue.",
   },
+  gmv: {
+    title: "Input metrics",
+    definition:
+      "An input metric tracks a step that contributes to a business result. For example, how often does tapping Apply actually send the promo code to the server?",
+  },
   sponsored: {
     title: "Incremental ROAS",
     definition:

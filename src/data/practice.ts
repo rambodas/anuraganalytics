@@ -115,6 +115,17 @@ const exercises = [
       "The 20 additional watches earn ₹6,000. Spread that over 200 bookings and you get ₹30 per booking. At ₹50 per booking you would be ₹4,000 worse off, even though more people kept their watches.",
   },
   {
+    id: "gmv",
+    post: "net-gmv-drop-root-cause-analysis",
+    skill: "Root cause analysis",
+    question: "Can a broken promo button still show a 90% approval rate?",
+    prompt:
+      "In both weeks, 10,000 shoppers tapped Apply. The server approved 90% of the requests it received. Yet approvals fell from 8,550 to 1,350. Where would you look first?",
+    hint: "Which taps are missing from the denominator of the approval rate?",
+    answer:
+      "Divide approvals by 0.9. Only 1,500 requests reached the server this week, down from 9,500. Trace a tap from the browser to the server and check whether an error stops the request from being sent.",
+  },
+  {
     id: "sponsored",
     post: "sponsored-search-retail-media-trap",
     skill: "Incrementality",
