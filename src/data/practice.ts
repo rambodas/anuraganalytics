@@ -114,6 +114,17 @@ const exercises = [
     answer:
       "The 20 additional watches earn ₹6,000. Spread that over 200 bookings and you get ₹30 per booking. At ₹50 per booking you would be ₹4,000 worse off, even though more people kept their watches.",
   },
+  {
+    id: "flywheel",
+    post: "flywheel-analytics-retention",
+    skill: "Retention",
+    question: "Did the app retain more customers?",
+    prompt:
+      "Two random groups of 10,000 start with the same welcome offers. In month six, 1,000 people buy groceries on the usual app and 1,700 on the new version. Exactly 6,000 people in each group order nothing. Did app retention improve?",
+    hint: "Count everyone who ordered at least once, across all services.",
+    answer:
+      "Both groups retained 4,000 out of 10,000 customers, or 40%. Groceries gained 700 buyers, but the app saw no net increase in retained customers.",
+  },
 ];
 
 export async function getExercises(locale: string) {

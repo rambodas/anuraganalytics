@@ -45,6 +45,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "How much more did customers spend than they would have spent without the offer? That difference is the incremental revenue.",
   },
+  flywheel: {
+    title: "Growth flywheel",
+    definition:
+      "A loop where using a product makes it more useful the next time, giving customers a reason to return.",
+  },
   smartwatch: {
     title: "Unit economics",
     definition:
