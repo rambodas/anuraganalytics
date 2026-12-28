@@ -22,13 +22,15 @@
   --border: #ece9e9;
 }
 
-/* Dark theme values */
+/* OLED black canvas with neutral surfaces for controls. */
 [data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
-  --accent-foreground: #ffffff;
-  --muted: #343f60;
-  --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #e8e8ec;
+  --accent: #ff8533;
+  --accent-foreground: #000000;
+  --muted: #27272a;
+  --muted-foreground: #b2b2ba;
+  --border: #3f3f46;
+  background-color: var(--background);
 }

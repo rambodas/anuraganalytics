@@ -62,7 +62,7 @@ const isActive = (path: string) => {
     </a>
     <nav
       id="nav-menu"
-      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
+      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-1 sm:py-0 md:space-x-4"
     >
       <button
         id="menu-btn"
@@ -138,7 +138,7 @@ const isActive = (path: string) => {
         }
         {
           features.search !== false && (
-            <li class="col-span-1 flex items-center justify-center">
+            <li class="col-span-2 flex items-center justify-center">
               <LinkButton
                 href={getRelativeLocaleUrl(locale, "search")}
                 class:list={["focus-outline relative size-8"]}
@@ -157,26 +157,121 @@ const isActive = (path: string) => {
             </li>
           )
         }
-        {
-          features.lightAndDarkMode && (
-            <li class="col-span-1 flex items-center justify-center">
-              <button
-                id="theme-btn"
-                class="focus-outline hover:[&>svg]:stroke-accent relative size-12 p-4 sm:size-8"
-                title={t.a11y.toggleTheme}
-                aria-label="auto"
-                aria-live="polite"
-              >
-                <IconMoon class="absolute top-[50%] left-[50%] translate-[-50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                <IconSunHigh class="absolute top-[50%] left-[50%] translate-[-50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-              </button>
-            </li>
-          )
-        }
       </ul>
+      {
+        features.lightAndDarkMode && (
+          <button
+            id="theme-btn"
+            type="button"
+            class="focus-outline absolute end-11 top-3.5 grid size-11 shrink-0 place-items-center rounded-full sm:relative sm:end-auto sm:top-auto sm:size-9"
+            title={t.a11y.toggleTheme}
+            aria-label={t.a11y.darkMode}
+            aria-pressed="false"
+          >
+            <span class="theme-disc" aria-hidden="true">
+              <IconMoon class="size-5 dark:hidden" />
+              <IconSunHigh class="hidden size-5 dark:block" />
+            </span>
+            <span class="theme-hint" aria-hidden="true">
+              {t.a11y.tryDarkMode}
+            </span>
+          </button>
+        )
+      }
     </nav>
   </div>
 </header>
+
+<style>
+  .theme-disc {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: #111827;
+    color: #fff;
+  }
+
+  :global([data-theme="dark"]) .theme-disc {
+    background: var(--background);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: #ffbd65;
+  }
+
+  #theme-btn:hover .theme-disc {
+    box-shadow:
+      0 0 0 2px var(--background),
+      0 0 0 4px var(--accent);
+  }
+
+  .theme-hint {
+    display: none;
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(50% + 1.55rem);
+    inset-inline-end: calc(50% - 1.25rem);
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.6rem;
+    background: #111827;
+    color: #fff;
+    box-shadow: 0 4px 12px #11182724;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    transform-origin: calc(100% - 1.25rem) top;
+  }
+
+  .theme-hint::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -0.25rem;
+    inset-inline-end: 1rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: inherit;
+    transform: rotate(45deg);
+  }
+
+  #theme-btn[data-hint] .theme-hint {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #theme-btn[data-hint] .theme-hint {
+      animation: invite 4.5s ease-in-out both;
+    }
+
+    #theme-btn[data-hint] .theme-disc {
+      animation: moon-tilt 0.85s ease-in-out 0.4s;
+    }
+  }
+
+  @keyframes invite {
+    0%,
+    8%,
+    100% {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.94);
+    }
+    16%,
+    91% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes moon-tilt {
+    40% {
+      transform: rotate(-24deg);
+      color: #ffca79;
+    }
+    75% {
+      transform: rotate(8deg);
+    }
+  }
+</style>
 
 <script>
   function toggleNav() {
@@ -191,6 +286,7 @@ const isActive = (path: string) => {
     const closeLabel = menuBtn.dataset.labelClose ?? "Close menu";
 
     menuBtn.addEventListener("click", () => {
+      document.querySelector("#theme-btn")?.removeAttribute("data-hint");
       const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
 
       menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");

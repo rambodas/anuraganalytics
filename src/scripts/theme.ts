@@ -1,10 +1,11 @@
 const THEME_KEY = "theme";
+const HINT_KEY = "aa:dark-mode-hint";
 const LIGHT = "light";
 const DARK = "dark";
 
 function getPreferredTheme(): string {
-  const stored = localStorage.getItem(THEME_KEY);
-  if (stored) return stored;
+  const initial = document.documentElement.dataset.theme;
+  if (initial) return initial;
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? DARK
     : LIGHT;
@@ -16,7 +17,11 @@ let themeValue: string =
   getPreferredTheme();
 
 function persist(): void {
-  localStorage.setItem(THEME_KEY, themeValue);
+  try {
+    localStorage.setItem(THEME_KEY, themeValue);
+  } catch {
+    // A blocked write should not prevent switching the current page.
+  }
   reflect();
 }
 
@@ -24,7 +29,9 @@ function reflect(): void {
   const root = document.firstElementChild;
   root?.setAttribute("data-theme", themeValue);
   root?.classList.toggle("dark", themeValue === DARK);
-  document.querySelector("#theme-btn")?.setAttribute("aria-label", themeValue);
+  const button = document.querySelector("#theme-btn");
+  button?.setAttribute("aria-pressed", String(themeValue === DARK));
+  button?.removeAttribute("data-hint");
 
   // Fill <meta name="theme-color"> with the computed background colour so
   // Android's browser chrome matches the page background.
@@ -36,10 +43,24 @@ function reflect(): void {
 
 function setup(): void {
   reflect();
-  document.querySelector("#theme-btn")?.addEventListener("click", () => {
+  const button = document.querySelector("#theme-btn");
+  if (!button) return;
+  button.addEventListener("click", () => {
     themeValue = themeValue === LIGHT ? DARK : LIGHT;
     persist();
   });
+
+  // Only invite first-time visitors who haven't chosen a theme.
+  if (themeValue !== LIGHT) return;
+  try {
+    if (localStorage.getItem(THEME_KEY) || localStorage.getItem(HINT_KEY))
+      return;
+    localStorage.setItem(HINT_KEY, "1");
+  } catch {
+    return;
+  }
+  button.setAttribute("data-hint", "");
+  window.setTimeout(() => button.removeAttribute("data-hint"), 4500);
 }
 
 setup();
@@ -60,10 +81,15 @@ document.addEventListener("astro:before-swap", event => {
   }
 });
 
-// Sync with OS-level dark/light preference changes.
+// Follow the device until the reader makes an explicit choice.
 window
   .matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change", ({ matches }) => {
+    try {
+      if (localStorage.getItem(THEME_KEY)) return;
+    } catch {
+      // Device preferences still work without storage.
+    }
     themeValue = matches ? DARK : LIGHT;
-    persist();
+    reflect();
   });
