@@ -60,8 +60,7 @@ export interface UIStrings {
     skipTableOfContents?: string;
     openMenu: string;
     closeMenu: string;
-    toggleTheme: string;
-    darkMode: string;
+    lightMode: string;
     tryDarkMode: string;
     searchPlaceholder: string;
     noResults: string;
