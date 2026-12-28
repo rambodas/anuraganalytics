@@ -234,17 +234,46 @@ const isActive = (path: string) => {
     transform: rotate(45deg);
   }
 
-  #theme-btn[data-hint] .theme-hint {
-    display: block;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    #theme-btn[data-hint] .theme-hint {
-      animation: invite 4.5s ease-in-out both;
+  @media (width < 40rem) {
+    #theme-btn::before {
+      content: "";
+      position: absolute;
+      top: -0.375rem;
+      left: 50%;
+      width: 1.25rem;
+      height: 3px;
+      border-radius: 999px;
+      background: #f97316;
+      transform: translateX(-50%);
+      pointer-events: none;
     }
 
-    #theme-btn[data-hint] .theme-disc {
-      animation: moon-tilt 0.85s ease-in-out 0.4s;
+    @media (prefers-reduced-motion: no-preference) {
+      #theme-btn::before {
+        animation: pulse-line 1.4s ease-in-out 3;
+      }
+    }
+  }
+
+  @keyframes pulse-line {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  @media (width >= 40rem) {
+    #theme-btn[data-hint] .theme-hint {
+      display: block;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #theme-btn[data-hint] .theme-hint {
+        animation: invite 4.5s ease-in-out both;
+      }
+
+      #theme-btn[data-hint] .theme-disc {
+        animation: moon-tilt 0.85s ease-in-out 0.4s;
+      }
     }
   }
 

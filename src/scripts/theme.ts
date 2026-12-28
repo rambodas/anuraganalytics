@@ -50,8 +50,9 @@ function setup(): void {
     persist();
   });
 
-  // Only invite first-time visitors who haven't chosen a theme.
-  if (themeValue !== LIGHT) return;
+  // Mobile has its own CSS cue. Keep the one-time invitation for desktop.
+  if (themeValue !== LIGHT || !window.matchMedia("(min-width: 40rem)").matches)
+    return;
   try {
     if (localStorage.getItem(THEME_KEY) || localStorage.getItem(HINT_KEY))
       return;
