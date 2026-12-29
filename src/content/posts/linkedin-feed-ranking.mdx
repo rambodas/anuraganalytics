@@ -1,0 +1,407 @@
+---
+author: Anurag Das
+pubDatetime: 2026-12-29T23:20:00+05:30
+title: "You Open LinkedIn. Which Five Posts Should You See First?"
+thumbnail: ../../assets/images/feed-ranking-cover.jpg
+ogImage: ../../assets/images/feed-ranking-cover.jpg
+slug: linkedin-feed-ranking
+difficulty: Pro
+featured: true
+draft: false
+tags:
+  - product-analytics
+  - sql
+  - machine-learning
+  - experimentation
+  - case-study
+description: "Try an Amazon DS II interview question. Pick five posts for one reader, build a feed in SQL, then see how machine learning and a little exploration change the order."
+---
+
+import FeedPicker from "@/components/FeedPicker.astro";
+
+It’s 8:30 on a Tuesday morning. A former teammate has just posted an opening for a role you’d love. She’s taking referrals till noon.
+
+A few minutes earlier, your favourite SQL writer published “The join that doubled our revenue”. You’ve opened just about everything he’s written this month.
+
+Which one should I show you first?
+
+I got a version of this question in one of my Amazon Data Scientist II interviews. I’ll paraphrase it using LinkedIn.
+
+> When someone opens LinkedIn, how would you decide which five posts to show them at the top of their feed, and in what order?
+
+I got about halfway there. I spoke about clustering people with similar interests and using collaborative filtering. Both have a place in the answer. Where I struggled was putting the whole thing together. Say I’ve found a thousand people just like you. **What goes in slot one?**
+
+Here’s how I’d answer it today. You can do the first half with a pen, a bit of arithmetic and some SQL. In the second half, we’ll let a model change our minds about the first post. Then we’ll spend a surprising amount of time arguing over the fifth.
+
+_This is a fictional case. I’ve made up the people, posts, data and ranking rules. I’ll link to LinkedIn’s published engineering work where it helps explain an idea._
+
+[Pick your five](#easy--pick-five-posts-for-asha) · [Build it in SQL](#medium--build-a-feed-in-sql) · [Train a model](#hard--can-a-model-spot-what-changed-last-night) · [Test discovery](#pro--whats-the-fifth-slot-worth) · [Interview answer](#how-id-answer-the-interviewer-today)
+
+## Easy — Pick five posts for Asha
+
+I’d ask the interviewer two things first. Are we picking ordinary posts for the main feed, or do ads and short videos compete for these slots too? And what would make us say we’d done a good job?
+
+Let’s stick to the first five unpaid posts in the main feed. Ads and short videos are out of scope. Asha might close the app after reading just one. We’d like her to come away thinking those few minutes were useful to her professionally.
+
+Asha is a product analyst in Bengaluru. She works on reducing customer wait times. She follows Kabir for his SQL examples, comments regularly on her former teammate Neha’s posts and belongs to a local analytics group. She likes reading about experiments. Last night she saved two product analyst vacancies.
+
+One more thing. A post about a hospital is taking off among analysts outside her network. Asha has never been shown anything about hospital operations.
+
+You get eight posts. Pick your five before you scroll further.
+
+<FeedPicker />
+
+I went with **A → B → C → F → G**.
+
+Neha gets the first spot. If I get the timing wrong on Kabir’s SQL post, Asha can read it over lunch. If I get it wrong on Neha’s, she’s missed the referral.
+
+I’d keep Kabir’s story about a join that doubled revenue. I want to know whether he’s found a very profitable join or counted every order twice. Meera’s experiment goes next, followed by the local meetup.
+
+For my last slot, I’m taking a chance on Zoya. Asha spends her day figuring out where customers have to wait. She might learn something from a hospital that got its queues moving. I’m happy to give up a second SQL example to find out.
+
+Now imagine the interviewer hands you a million posts instead of eight.
+
+### Where do the eight come from?
+
+I’d start with four ways of finding posts. Each answers a different question about Asha.
+
+| Where I’d look | What I’d pull |
+| --- | --- |
+| People she knows or follows | Recent posts by Neha and Kabir |
+| Topics she reads | SQL and experiments, including authors she’s never followed |
+| Communities she belongs to | This weekend’s Bengaluru meetup |
+| Beyond her usual reading | Posts gaining traction among other professionals |
+
+This step is called **retrieval**. It gives the rest of the system a manageable shortlist. If the shortlist excludes Neha, the cleverest ranking model in the world can’t give her slot one.
+
+I’d combine the lists by post ID. Kabir’s post might qualify through three routes. Keep all three reasons and one copy of the post. Check permissions, group membership, blocks, spam rules and whether Asha has already seen it. Recheck access before serving the feed in case something changed.
+
+I’d also ask what we mean by “blowing up”. Suppose the hospital story got six saves from 200 comparable views in the previous hour, then 24 from 200 in the latest hour. Its save rate climbed from 3% to 12%. That’s worth a look, even if Adi’s morning routine has ten times as many lifetime likes.
+
+I’d compare posts of a similar age, in similar positions, with a similar audience. A jump from one save to two on ten views wouldn’t get a post into everyone’s feed. And if a large account just shared Zoya’s story, I’d check how much of the jump came from a change in audience.
+
+### Where my interview answer fits
+
+**Clustering** could help me get started. If Asha has just joined, I could use her chosen interests and role to find posts popular with a broad group of product analysts. I’d also give her a way to tell me I’ve got her interests wrong.
+
+If all I know is that she’s new, I’d start with recent, broadly useful posts in her chosen language and a mix of authors. A follow, a save or a “show me less of this” gives me something more personal to work with next time. For a new author, I can use the subject of the post to find an initial audience while it has no interactions.
+
+**Collaborative filtering** gives me a much more specific lead. Imagine 100 readers saved Kabir’s SQL post and later saw Meera’s experiment. Thirty saved Meera’s too. Among 1,000 comparable readers who saw Meera’s post without having saved Kabir’s, only 50 saved it.
+
+That’s 30% versus 5%. If Asha goes on to save Kabir’s post, I’d have a reason to put Meera on her shortlist even if the two posts shared very few words. The people who saw both were selected by an earlier feed, so I’d treat this as a lead. We still have to decide where Meera goes.
+
+### How would I know I picked well?
+
+Imagine Asha reads the referral, messages Neha privately and closes LinkedIn. That could be the most useful visit she’s had all month. A dashboard measuring time spent might give it a terrible score.
+
+For a first experiment, I’d agree on one observable measure with the interviewer.
+
+> Of all members assigned a feed, what percentage save or comment on at least one of those five posts within 24 hours?
+
+Use each member’s first eligible feed request in the test. Link actions back to the request and post. A member who saves three posts counts once. Someone who never scrolls past the first still belongs in the denominator.
+
+The measure misses Asha’s private message. It can also reward a post that starts a pointless argument. I’d ask a random sample of members whether they found something useful, check response rates across groups and watch hides, reports and loading time. If saves and comments rise while people consistently tell me the feed is getting worse, I’d revisit the measure.
+
+That’s a perfectly reasonable place to pause in an analytics interview. You’ve proposed a feed, explained each choice and given the interviewer a way to challenge it. The next question is how to do this for every Asha.
+
+## Medium — Build a feed in SQL
+
+Let’s give ourselves one table of history. Over the last four weeks, how often did Asha save or comment on each kind of post when it appeared **first**?
+
+Why first? Suppose the exact same post gets 80 saves in 1,000 assignments at the top and 20 in 1,000 assignments at the bottom. A lot of people never reached the bottom. If Kabir always gets slot one and Meera always gets slot five, I could spend months collecting evidence that Kabir is better, courtesy of my own ranking rule.
+
+That’s [**position bias**](https://arxiv.org/abs/1608.04468). Starting with the same slot removes one obvious difference. It still leaves us with the posts the old system chose to put there. Later we’ll change positions at random to learn more.
+
+### Give a new topic a fair starting point
+
+Asha took an action on eight of the 30 SQL posts from people she follows. That’s 26.7%. She has no history at all with hospitals.
+
+What score would you give the hospital post? Zero would make it very difficult for Asha to ever discover a new subject. And one save on its first appearance would put it at 100%.
+
+Suppose the average first-slot action rate for similar readers is 10%. I’ll start each topic with the equivalent of 20 observations at that rate, or two successes. Then I’ll add Asha’s own history.
+
+**Score = (actual successes + 2) / (actual assignments + 20)**
+
+For Kabir, that gives us (8 + 2) / (30 + 20) = 20%. For Zoya, it’s 2 / 20 = 10%. After 200 real observations, those 20 starting observations carry much less weight. This is called smoothing. I picked 20 to make the arithmetic easy. I’d try several values on earlier weeks and compare predictions with what happened the following week.
+
+| Post | Actions / assignments | Score |
+| --- | ---: | ---: |
+| B · Kabir’s join | 8 / 30 | 20% |
+| E · Kabir’s window functions | 8 / 30 | 20% |
+| D · Dev’s mock interview | 13 / 80 | 15% |
+| C · Meera’s experiment | 12 / 80 | 14% |
+| A · Neha’s referral | 4 / 30 | 12% |
+| F · Local meetup | 1 / 10 | 10% |
+| G · Hospital queues | No history | 10% |
+| H · CEO routines | 0 / 20 | 5% |
+
+B and E share the same 30 observations. We’ve grouped posts into broad buckets such as “SQL from people I follow” and “suggested SQL”. At this point the two posts by Kabir look identical to us.
+
+### Run it yourself
+
+[Get the complete PostgreSQL example](/examples/feed-ranking.sql). Run it in a fresh session. It creates temporary tables, builds the five slots and includes the experiment at the end of this article.
+
+In the example, `first_slot` has one row per past feed request for Asha. `actions` contains events on that request’s first post only. In a full feed log I’d join on the post ID as well as the request ID. Each post gets one reporting bucket so the counts stay easy to follow.
+
+We’re ranking at 8:30 am IST on 29 December. I stopped the history a day earlier so every post has had its full 24 hours to pick up an action.
+
+```sql
+SELECT f.bucket, count(*) AS n,
+       count(*) FILTER (WHERE EXISTS (
+         SELECT 1
+         FROM actions a
+         WHERE a.request_id = f.request_id
+           AND a.kind IN ('save', 'comment')
+           AND a.acted_at >= f.served_at
+           AND a.acted_at < f.served_at + interval '24 hours'
+       )) AS hits
+FROM first_slot f
+WHERE f.served_at >= timestamptz '2026-11-30 08:30+05:30'
+  AND f.served_at <  timestamptz '2026-12-28 08:30+05:30'
+GROUP BY f.bucket;
+```
+
+I’ve deliberately put a duplicate save and a comment on the same post in the sample data. `EXISTS` asks whether anything qualifying happened, so that request contributes exactly one hit.
+
+The file saves this result as `history`. Now join it to `candidates`, which has one row per eligible post.
+
+```sql
+SELECT c.id, c.author,
+       (coalesce(h.hits, 0) + 2.0) /
+       (coalesce(h.n, 0) + 20) AS score
+FROM candidates c
+LEFT JOIN history h USING (bucket)
+ORDER BY score DESC, c.hours_old, c.id;
+```
+
+Try changing the `LEFT JOIN` to an inner join. Zoya disappears before we’ve even calculated her score. A single line of SQL just decided whether we’re allowed to discover a new interest.
+
+### Would you ship the first five rows?
+
+Sorting by score and breaking ties in favour of newer posts gives us **B → E → D → C → A**. That’s three SQL posts in a row, two by the same person. Neha’s referral is down in fifth.
+
+I’d try two simple rules. Give each author one slot and avoid putting the same topic back to back. Take the highest scoring available post at each step.
+
+1. **B** wins the tie because it’s newer.
+2. **E** is out because we’ve used Kabir. **D** would give us SQL twice in a row. Pick **C**.
+3. Now we’ve had a break from SQL. **D** is back in contention and wins.
+4. **A** has the best remaining score.
+5. **F** beats G on freshness.
+
+![The raw order B E D C A starts with three SQL posts. Spacing topics and limiting each author to one post gives B C D A F.](@/assets/images/feed-ranking-order.svg)
+
+We’ve just done **re-ranking**. The value of Dev’s post depends on what Asha read immediately before it. The simple trick is to reconsider the skipped posts after each pick. If I’d permanently deleted Dev in step two, he’d never have made it back.
+
+These are preferences we can test. If we run short of posts, I’d fetch more, then allow neighbouring topics to repeat if needed. Privacy and blocking rules always stay in force.
+
+My biggest disagreement with the SQL feed is still Neha. Our four-week average has no idea what Asha was doing last night.
+
+## Hard — Can a model spot what changed last night?
+
+You could quite reasonably ask me to add a rule to the SQL.
+
+“Anurag, if she saved two job openings last night, just move the next one up.”
+
+I’d try it. Then I’d ask how far up. Should a job posted by a stranger yesterday beat something fresh from a former teammate? What if the opening is for a role she stopped looking at six months ago?
+
+I’d like to learn how much these clues matter when they occur together. That’s where I’d bring in machine learning.
+
+### What does one training row look like?
+
+Each row represents one post assigned to one member in one position on one request. Before serving it, record the candidate sources, the features available at that instant, the chosen order and the policy that chose it. Record actual visibility separately as people scroll.
+
+After 24 hours, set the label to 1 if the member saved or commented on that assigned post, otherwise 0. An unseen fifth post gets a zero here because we’re predicting what happens when we **assign** it there. I wouldn’t use that zero as evidence that Asha dislikes the subject.
+
+For Neha’s post, we’d have the following inputs at 8:30.
+
+| Question | Value for A |
+| --- | --- |
+| How often does Asha act on job posts from her network? | 12% smoothed rate |
+| Does she regularly interact with this author? | Yes |
+| Does the post match something she saved in the past day? | Yes, analyst openings |
+| Was it published in the last six hours? | Yes |
+| Which position are we evaluating? | First |
+
+Asha might apply for the role at 9 am. Putting that application into the 8:30 training row would be a lovely way to get a brilliant model that fails on Monday morning. Rebuild each feature as it was known at the time of the request.
+
+### A small model you can take apart
+
+[Open the Python example](/examples/feed-ranking.py) and run it with NumPy and scikit-learn. It generates 30,000 fictional assignments with random positions, fits a logistic regression on the first 24,000 and checks it on the remaining 6,000. I put the patterns into the simulation so you can see whether the model finds them again.
+
+Logistic regression adds up evidence and turns the total into a probability. Here’s the central bit of the script. The first column converts the historical rate to log odds. The next three are yes or no flags. We subtract one from position so the first slot starts at zero.
+
+```python
+X = np.column_stack([
+    np.log(rate / (1 - rate)),
+    close, intent, fresh, position - 1
+])
+cut = 24000
+model = LogisticRegression(max_iter=500, tol=1e-8).fit(
+    X[:cut], y[:cut]
+)
+```
+
+Let’s score every post **as if it occupied slot one**. That way we don’t give Kabir an advantage simply because our SQL put him there.
+
+| Post | SQL score | Model estimate in slot one |
+| --- | ---: | ---: |
+| A · Referral | 12% | 35.7% |
+| B · SQL join | 20% | 18.6% |
+| E · Window functions | 20% | 15.6% |
+| C · Experiment | 14% | 13.1% |
+| D · Mock interview | 15% | 11.7% |
+| F · Meetup | 10% | 9.5% |
+| G · Hospital | 10% | 7.8% |
+| H · CEO routines | 5% | 4.9% |
+
+Here’s the calculation for Neha if you want to check it on a calculator. Using the fitted weights rounded to three decimals,
+
+```text
+z = -0.351 + 0.962 × ln(0.12 / 0.88)
+    + 0.543 + 0.929 + 0.210
+  ≈ -0.586
+
+Probability = 1 / (1 + exp(-z)) ≈ 35.7%
+```
+
+Run `predict("A", match=0)` in the script. Keep the author, freshness and job history exactly the same. Turn off just the match with last night’s saves.
+
+**Neha drops to 18.0%. Kabir is at 18.6%.** That one feature tips the decision. It tells us what the model relied on. It can’t tell us that saving two jobs caused Asha to want a third.
+
+There’s also something the model missed completely. Did you see a column for the noon deadline? A fresh vacancy and a vacancy that’s about to close look identical to it. I’d add time remaining for posts with a reliable deadline, suppress expired ones and see if that helps. This is why I like doing the exercise by hand first.
+
+The raw ranking is now A → B → E → C → D → F → G → H. Apply our two spacing rules and we get **A → B → C → D → F**.
+
+### Would I trust the model?
+
+In our simulation the model gets to see eligible posts assigned to different positions at random. In a live product I’d start with a small test that swaps similarly suitable posts between positions. Record the probability of each order. A model trained on a feed where Kabir always wins can struggle to separate the quality of his posts from the privilege of being first, even if we give it a position column.
+
+I’d check three things before rolling this out further.
+
+- **Did retrieval find the useful posts?** Give a sample of readers a wider, independently selected pool to judge. If Asha marks ten posts useful and our shortlist contains seven, retrieval recall for her is 7/10. No change to the final sort can rescue the other three.
+- **Do the probabilities mean what they say?** Among later assignments scored near 20% at their actual positions, roughly one in five should get an action. Check new members and unfamiliar topics separately. In the script, log loss, a measure that penalises confident mistakes, falls from 0.3485 using the history rate alone to 0.3237. That’s a check on our simulation.
+- **Did we put the best items near the top?** Ask readers to grade a sample of posts from irrelevant to very useful. A ranking measure called NDCG@5 gives more credit for putting highly rated posts near the top and compares our order with the best possible order for those grades. I’d still ask readers to judge the full five together. Five individually excellent tutorials can make for a very repetitive morning.
+
+### What changes at LinkedIn’s scale?
+
+A common design is to do a cheap search over a very large pool, then spend more computation on the shortlist. LinkedIn’s [engineering write-up on its feed](https://www.linkedin.com/blog/engineering/feed/engineering-the-next-generation-of-linkedins-feed) describes a way of finding posts outside a member’s network using two encoders.
+
+Think of one encoder turning Asha’s interests into a list of numbers and the other doing the same for each post. We can calculate the post lists ahead of time. At request time, look for posts whose numbers point in a similar direction to Asha’s. That’s a way to find a story about hospital queues for someone who reads about waiting times, even when neither author knows the other.
+
+For the smaller pool, a model can afford to look at the **order** of Asha’s recent actions. Two job saves last night followed by a visit to a hiring manager’s profile tell a different story from two saves six months apart. LinkedIn’s [Feed-SR paper](https://arxiv.org/abs/2602.12354) is a good next read if you want to see how sequential ranking works.
+
+I’d keep the SQL feed as a benchmark. If the more expensive system takes longer to load, I want to know how many useful visits we gain for that extra wait.
+
+## Pro — What’s the fifth slot worth?
+
+Our model has made a very comfortable decision. It likes the Bengaluru meetup. Every time we choose it over the hospital story, we collect a little more evidence about meetups and exactly nothing about hospitals.
+
+Six months later, someone will show us a chart saying Asha has never saved a hospital post.
+
+**How many did we actually give her a chance to save?**
+
+There’s a second reason to question our ranking. We trained the model to predict an action on one post. We promised the interviewer we’d measure how many people found at least one useful post in five. Those two goals can pull us in different directions.
+
+Imagine you’re choosing a fifth post for 100 readers. Ten would save another SQL tutorial, but all ten would also save Kabir’s post. Only four would save a story about hospital queues, and none of those four would act on the other posts. If the first four outcomes stay the same, the tutorial adds zero readers to our measure. The hospital story adds four.
+
+That’s the quantity I want to estimate for the fifth slot. How often does this post reach someone the first four missed?
+
+Showing F uses what we’ve learnt about Asha. That’s exploitation. Occasionally trying G to learn something new is exploration. A trending post can be either. If we’re already confident she’ll love it, showing it is exploitation.
+
+I’d start with a small randomised test. Take members for whom both posts are eligible and the same first four have already been selected. On their first eligible request, assign 90% the familiar meetup and 10% the hospital story in fifth place. Keep the other four posts and their order fixed. The split is an example of a risk budget, and we’ll see what it costs us in precision.
+
+### The fifth post wins. Did the feed win?
+
+Here’s the fictional result after 24 hours. A hit still means a save or a comment. “Both” means a hit somewhere in the first four **and** on the fifth post.
+
+| Members | Meetup F | Hospital G |
+| --- | ---: | ---: |
+| Assigned | 9,000 | 1,000 |
+| Reached slot five | 3,600 | 400 |
+| Hit on fifth | 252 | 36 |
+| Hit on both | 72 | 16 |
+| Hit anywhere in the five | 2,160 | 240 |
+
+The analyst looking after discovery sends you a message.
+
+> We went from 7% to 9% on the fifth post. Can we give this more traffic?
+
+The numbers check out. Of the people who reached slot five, 252 / 3,600 acted on F and 36 / 400 acted on G. Even if we count everyone assigned, G wins by 36 to 28 per thousand.
+
+Before you reply, work out how many people **only** acted on the fifth post.
+
+![Per thousand assignments, the meetup gets 20 fifth-only hits and 8 that overlap with earlier hits. The hospital gets 20 fifth-only and 16 overlapping hits.](@/assets/images/feed-ranking-overlap.svg)
+
+For the meetup, take out the 72 who also acted on an earlier post. That leaves 180 out of 9,000, or **20 per thousand**. For the hospital story, take 16 away from 36. We’re back at **20 per thousand**.
+
+In both groups, 220 per thousand acted on at least one of the first four. Add our 20 and we get **240 per thousand in each group**. The entire observed advantage on post five sits among people who also took an action elsewhere in the feed.
+
+The extra activity might be valuable. Asha could save the referral and find an idea in Zoya’s post that she uses at work. Our chosen measure gives her one vote either way. That’s a good reason to look at the usefulness survey and subsequent visits. I wouldn’t change the definition of winning halfway through the test.
+
+Here’s the query I’d use. The sample file has one row per randomised member in `trial`, with the 24-hour outcomes already rolled up. The last line of the calculation is the one I’d take to the review.
+
+```sql
+SELECT fifth, count(*) AS assigned,
+       count(*) FILTER (WHERE reached) AS seen,
+       count(*) FILTER (WHERE hit_fifth) AS fifth_hits,
+       count(*) FILTER (
+         WHERE hit_first_four AND hit_fifth
+       ) AS both,
+       count(*) FILTER (
+         WHERE hit_first_four OR hit_fifth
+       ) AS any_hit
+FROM trial
+GROUP BY fifth
+ORDER BY fifth;
+```
+
+I’d use everyone assigned for the decision. Filtering down to people who scrolled far enough can select a different kind of reader. And subtracting the overlaps describes the data. To estimate the effect of switching from F to G, compare the two randomised groups. To find out what adding a fifth post does at all, we’d need a four-post comparison.
+
+### Is zero enough evidence to stop?
+
+The observed difference is 24% minus 24%, or zero percentage points. With independent member assignments, an approximate 95% interval for the difference is
+
+```text
+0 ± 1.96 × √[0.24 × 0.76 × (1/1000 + 1/9000)]
+≈ −2.8 to +2.8 percentage points
+```
+
+If the team would care about a one-point improvement or loss, this test has left both on the table. Only 1,000 people got G. For a fixed total sample, a more even split would give us a tighter estimate if we can accept that exposure.
+
+I’d keep F as the default. I’d continue a limited discovery test if hides, reports and survey responses looked healthy, with a sample size agreed upfront. I’d also repeat it across many different posts. One hospital story versus one meetup gives us very little evidence about a permanent discovery policy.
+
+### Where reinforcement learning comes in
+
+A fixed 10% draw treats every reader in the test the same. Suppose we can learn from thousands of similar decisions. Analysts who read about delivery delays seem to enjoy operational case studies. Other readers mostly skip them. How much of our discovery budget should each group get?
+
+This is a good use for a **contextual bandit**. Each time we have a choice, we observe the context, choose one action and get feedback on the one we showed. The missing piece is what that same person would have done with the alternative.
+
+Here’s how I’d start with two options.
+
+1. Use the member’s recent reading, the first four posts and the available fifth posts as context. Estimate the chance of a hit anywhere in the five for each choice.
+2. Usually take the better estimate. On a small random share, try the other eligible option. If F is currently best and we try the alternative 10% of the time, log F with probability 0.9 and G with 0.1. Save the alternatives and model version too.
+3. Wait for the outcome window to close. Update the estimates using the logged choices and outcomes. As we get more confident, we can favour experiments where there’s still a genuine chance the less familiar post will win.
+
+Why bother logging the probability? Say we want to estimate how often a policy that always picked G would have succeeded in this trial. Each observed G assignment represents about ten eligible decisions. The estimate is **240 × 10 / 10,000 = 24%**. In this simple test that’s just the group average. Once exploration rates vary by reader, each matching observation needs its own weight. If some readers had zero chance of getting G, we can’t recover their response to G from these logs.
+
+There’s a limitation I’d bring up before the interviewer does. Asha might read Zoya today, follow her tomorrow and come back next week for her next post. A bandit rewarded only for today’s save can miss the whole story.
+
+I’d randomise members to the discovery policy or the existing feed for several weeks, keep them in the same group and compare useful visits per assigned member over 28 days. I’d track repeat visits, hides, unfollows and the usefulness survey alongside it. If the policy changes who people follow and therefore what we can show them later, we have a genuine sequence of decisions. That’s where I’d consider multi-step reinforcement learning.
+
+For a deeper dive, I’d start with [Li and colleagues’ work on contextual bandits for news](https://arxiv.org/abs/1003.0146) for the maths behind choosing what to show and evaluating those choices from logged data.
+
+## How I’d answer the interviewer today
+
+> I’d start by asking what we want the reader to get out of those five posts. For a professional feed, my first measure would be the share of members who find at least one post worth saving or commenting on. I’d check that against what readers tell us.
+>
+> I’d pull recent posts from people they know, topics they read, communities they belong to and a small pool of promising posts outside their network. I’d check access and remove duplicates.
+>
+> I can build a first version in SQL from how often the reader responds to each kind of post in comparable positions. Then I’d pick one slot at a time so I can account for what I’ve already shown them.
+>
+> Once we have good logs, I’d train a model that can pick up changes in intent. Someone who saved two vacancies last night might want a referral this morning, even if they usually read SQL.
+>
+> Finally, I’d give unfamiliar posts a chance and measure what happens to the whole feed. If the fifth post gets more saves, I want to know whether we helped more people find something useful or gave the same people a second thing to save.
+
+My first question in that interview should probably have been about the person opening the app. If she has thirty seconds before her first meeting, I’d still put Neha first. Kabir can wait till lunch.
+
+**Try one change.** In the SQL file, uncomment the two updates at the bottom and rerun the last query. Zoya still gets 36 people to act. This time the feed result changes. Can you explain why before you run it? There’s a [shorter version to practise without SQL](/practice/#feed) too.

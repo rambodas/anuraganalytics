@@ -1,0 +1,148 @@
+---
+const cards = [
+  ["A", "Neha · Former teammate", "Product analyst referrals close at noon"],
+  ["B", "Kabir · Following", "The SQL join that doubled our revenue"],
+  ["C", "Meera · Suggested", "Why our winning A/B test failed"],
+  ["D", "Dev · Suggested", "Three SQL joins in a mock interview"],
+  ["E", "Kabir · Following", "SQL window functions for retention"],
+  ["F", "Data Circle · Community", "Bengaluru analysts’ meetup this weekend"],
+  ["G", "Zoya · Trending", "How a hospital cut its morning queues"],
+  ["H", "Adi · Trending", "Why every CEO should wake up at 5 am"],
+];
+---
+
+<section
+  class="not-prose text-foreground border-foreground/15 bg-muted/25 my-7 rounded-2xl border p-3 sm:p-5"
+  data-feed-picker
+  aria-label="Build Asha’s feed"
+>
+  <div class="mb-3 flex items-center justify-between gap-2">
+    <div class="text-lg font-bold">Asha’s first five</div>
+    <button
+      type="button"
+      data-reset
+      hidden
+      class="text-accent px-2 py-1 text-sm font-bold underline underline-offset-4"
+      >Start over</button
+    >
+  </div>
+  <div class="mb-3 text-sm leading-relaxed" data-note>
+    Jot down five letters in the order you’d show the posts.
+  </div>
+  <div class="grid gap-2 sm:grid-cols-2">
+    {
+      cards.map(([id, byline, title]) => (
+        <button
+          type="button"
+          disabled
+          aria-pressed="false"
+          data-card={id}
+          class="border-foreground/15 bg-background text-foreground enabled:hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent/10 flex items-center gap-2.5 rounded-xl border p-2.5 text-start"
+        >
+          <span class="bg-muted flex size-8 shrink-0 items-center justify-center rounded-full font-bold">
+            {id}
+          </span>
+          <span class="flex-1">
+            <span class="text-foreground/80 block text-xs leading-5">
+              {byline}
+            </span>
+            <span class="block text-sm leading-5 font-semibold">{title}</span>
+          </span>
+          <span
+            data-rank
+            class="bg-accent text-accent-foreground flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-bold empty:invisible"
+          />
+        </button>
+      ))
+    }
+  </div>
+  <div
+    data-results
+    hidden
+    class="mt-3 rounded-xl bg-[#10283f] p-4 pr-11 text-white sm:pr-4 dark:bg-[#14202e]"
+    role="status"
+  >
+    <div class="text-xs font-semibold tracking-widest text-[#ffd18a] uppercase">
+      Your order
+    </div>
+    <div data-order class="my-1 text-lg font-bold tracking-wide"></div>
+    <div data-feedback class="text-sm leading-relaxed"></div>
+  </div>
+</section>
+
+<script>
+  function setupPicker(root: HTMLElement) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "true";
+    const cards = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-card]")
+    );
+    const reset = root.querySelector<HTMLButtonElement>("[data-reset]")!;
+    const selected: string[] = [];
+    root.querySelector("[data-note]")!.textContent =
+      "Choose in order. Tap a selected post again to remove it.";
+    root.querySelector<HTMLElement>("[data-results]")!.hidden = false;
+    reset.hidden = false;
+
+    function render() {
+      for (const card of cards) {
+        const rank = selected.indexOf(card.dataset.card!);
+        card.setAttribute("aria-pressed", String(rank >= 0));
+        card.disabled = rank < 0 && selected.length === 5;
+        card.querySelector("[data-rank]")!.textContent =
+          rank < 0 ? "" : String(rank + 1);
+      }
+      root.querySelector("[data-order]")!.textContent = Array.from(
+        { length: 5 },
+        (_, i) => selected[i] ?? "·"
+      ).join(" → ");
+      const remaining = 5 - selected.length;
+      let feedback =
+        "Choose " +
+        remaining +
+        " more " +
+        (remaining === 1 ? "post." : "posts.");
+      if (!remaining) {
+        const order = selected.join("");
+        if (order.includes("B") && order.includes("E")) {
+          feedback =
+            "Kabir gets two slots. Which of his posts would you keep if you had to make room for someone else?";
+        } else if (/[BDE]{2}/.test(order)) {
+          feedback =
+            "Two SQL posts in a row. Is the second still worth that slot after Asha reads the first?";
+        } else if (!order.includes("A")) {
+          feedback =
+            "Neha’s referral closes at noon. Would Asha regret missing it more than the post you picked fifth?";
+        } else if (order.includes("G")) {
+          feedback =
+            "You made room for a new topic. Which familiar post did it displace, and how would you measure the trade?";
+        } else {
+          feedback =
+            "You left the hospital story out. How would you ever learn whether Asha enjoys a subject she’s never seen?";
+        }
+      }
+      root.querySelector("[data-feedback]")!.textContent = feedback;
+    }
+
+    for (const card of cards) {
+      card.addEventListener("click", () => {
+        const id = card.dataset.card!;
+        const i = selected.indexOf(id);
+        if (i < 0) selected.push(id);
+        else selected.splice(i, 1);
+        render();
+      });
+    }
+    reset.addEventListener("click", () => {
+      selected.length = 0;
+      render();
+    });
+    render();
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-feed-picker]")
+      .forEach(setupPicker);
+  });
+</script>
