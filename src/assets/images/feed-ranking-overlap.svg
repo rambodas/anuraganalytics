@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="503" viewBox="0 0 700 503" role="img" aria-labelledby="title desc">
+  <title id="title">Who acted on post five?</title>
+  <desc id="desc">Out of 1,000 assigned members in each group, 20 acted only on the fifth post. The rest acted on earlier posts too.</desc>
+  <rect width="700" height="503" fill="#fff3dc" rx="24"/>
+  <g font-family="Arial, sans-serif" fill="#102b44" font-size="27">
+    <text x="32" y="53" font-weight="700" font-size="36">Who acted on post five?</text>
+    <text x="32" y="95">Per 1,000 assigned members</text>
+    <rect x="32" y="128" width="26" height="26" rx="5" fill="#006961"/>
+    <text x="71" y="151">Fifth post only</text>
+    <rect x="32" y="169" width="26" height="26" rx="5" fill="#a03919"/>
+    <text x="71" y="192">Fifth and at least one of the first four</text>
+    <text x="32" y="253" font-weight="700">F · Meetup</text>
+    <text x="668" y="253" font-weight="700" text-anchor="end">28 total</text>
+    <rect x="32" y="270" width="340" height="66" fill="#006961"/>
+    <rect x="372" y="270" width="136" height="66" fill="#a03919"/>
+    <g fill="white" font-size="33" font-weight="700" text-anchor="middle">
+      <text x="202" y="315">20</text>
+      <text x="440" y="315">8</text>
+    </g>
+    <text x="32" y="391" font-weight="700">G · Hospital</text>
+    <text x="668" y="391" font-weight="700" text-anchor="end">36 total</text>
+    <rect x="32" y="408" width="340" height="66" fill="#006961"/>
+    <rect x="372" y="408" width="272" height="66" fill="#a03919"/>
+    <g fill="white" font-size="33" font-weight="700" text-anchor="middle">
+      <text x="202" y="453">20</text>
+      <text x="508" y="453">16</text>
+    </g>
+  </g>
+</svg>

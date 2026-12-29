@@ -75,6 +75,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "If a store sells its last packet of milk at 10 am, sales tell us the minimum people wanted. We can’t see how many more packets would have sold later.",
   },
+  feed: {
+    title: "Position bias",
+    definition:
+      "A post at the top gets more chances to be read. Comparing raw responses across positions can make a post look better simply because we put it first.",
+  },
   smartwatch: {
     title: "Unit economics",
     definition:

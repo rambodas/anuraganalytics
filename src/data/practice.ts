@@ -180,6 +180,17 @@ const exercises = [
     answer:
       "I’d skip it. Over ten days I’d expect to earn ₹35 on seven sales and lose ₹45 on three leftovers. I’d need a sale probability above 75% to come out ahead. If running out also costs us the rest of the basket, I’d redo the calculation.",
   },
+  {
+    id: "feed",
+    post: "linkedin-feed-ranking",
+    skill: "Feed ranking",
+    question: "Did a better fifth post improve the feed?",
+    prompt:
+      "In both groups of 100 readers, 22 people saved or commented on one of the first four posts. The fifth post got four people to act in group A and six in group B. Two of those four and four of those six had already acted above. Which feed reached more distinct people with at least one action?",
+    hint: "If someone saves the first and fifth posts, how many people is that?",
+    answer:
+      "Both feeds got 24 readers to act. A adds 4 − 2 = 2 new people. B adds 6 − 4 = 2. The fifth post got more responses in B but the share of readers taking any action stayed at 24%.",
+  },
 ];
 
 export async function getExercises(locale: string) {

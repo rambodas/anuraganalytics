@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="498" viewBox="0 0 700 498" role="img" aria-labelledby="title desc">
+  <title id="title">Which five make the cut?</title>
+  <desc id="desc">Three SQL posts lead the original sort. After spacing related topics and choosing one post per author, Dev moves behind Meera and the meetup comes in.</desc>
+  <rect width="700" height="498" fill="#fff3dc" rx="24"/>
+  <g font-family="Arial, sans-serif" fill="#102b44" font-size="27">
+    <text x="28" y="54" font-weight="700" font-size="36">What changes after the sort?</text>
+    <text x="28" y="110" font-weight="700">By score alone</text>
+    <g transform="translate(28 129)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#a03919"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">B</text>
+      <text x="59.5" y="102">SQL</text>
+    </g>
+    <g transform="translate(159 129)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#a03919"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">E</text>
+      <text x="59.5" y="102">SQL</text>
+    </g>
+    <g transform="translate(290 129)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#a03919"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">D</text>
+      <text x="59.5" y="102">SQL</text>
+    </g>
+    <g transform="translate(421 129)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#102b44"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">C</text>
+      <text x="59.5" y="102">Test</text>
+    </g>
+    <g transform="translate(552 129)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#102b44"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">A</text>
+      <text x="59.5" y="102">Jobs</text>
+    </g>
+    <text x="28" y="324" font-weight="700">One per author, with topics spaced out</text>
+    <g transform="translate(28 343)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#a03919"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">B</text>
+      <text x="59.5" y="102">SQL</text>
+    </g>
+    <g transform="translate(159 343)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#102b44"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">C</text>
+      <text x="59.5" y="102">Test</text>
+    </g>
+    <g transform="translate(290 343)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#a03919"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">D</text>
+      <text x="59.5" y="102">SQL</text>
+    </g>
+    <g transform="translate(421 343)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#102b44"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">A</text>
+      <text x="59.5" y="102">Jobs</text>
+    </g>
+    <g transform="translate(552 343)" fill="white" text-anchor="middle">
+      <rect width="119" height="126" rx="16" fill="#006961"/>
+      <text x="59.5" y="60" font-weight="700" font-size="52">F</text>
+      <text x="59.5" y="102">Event</text>
+    </g>
+    <path d="M28 273 H670" stroke="#102b44" opacity=".3" stroke-width="2"/>
+  </g>
+</svg>
