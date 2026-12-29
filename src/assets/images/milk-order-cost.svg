@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="542" viewBox="0 0 700 542" role="img" aria-labelledby="title desc">
+  <title id="title">What does a wrong order cost?</title>
+  <desc id="desc">At a shortage cost of ₹5, ordering 220 minimises the average loss. At ₹30, ordering 280 does. All bars use the same scale.</desc>
+  <rect width="700" height="542" fill="#fff3dc" rx="24"/>
+  <g font-family="Arial, sans-serif" fill="#102b44" font-size="27">
+    <text x="32" y="49" font-size="34" font-weight="700">Average cost of ordering too</text>
+    <text x="32" y="89" font-size="34" font-weight="700">much or too little</text>
+    <text x="32" y="143" font-weight="700">Each missed packet costs ₹5</text>
+    <g text-anchor="end">
+      <text x="99" y="195">220</text><text x="99" y="242">250</text><text x="99" y="289">280</text>
+      <text x="99" y="394">220</text><text x="99" y="441">250</text><text x="99" y="488">280</text>
+    </g>
+    <path fill="#006961" d="M120 172h105.4v27H120zM120 465h275.4v27H120z"/>
+    <path fill="#6a7e91" d="M120 219h136v27H120zM120 266h207.4v27H120zM120 371h428.4v27H120zM120 418h306v27H120z"/>
+    <text x="238" y="195" font-weight="700" fill="#006961">₹310</text>
+    <text x="269" y="242">₹400</text><text x="341" y="289">₹610</text>
+    <path d="M32 314H666" stroke="#cbbda9" stroke-width="2"/>
+    <text x="32" y="351" font-weight="700">Each missed packet costs ₹30</text>
+    <text x="561" y="394">₹1,260</text><text x="439" y="441">₹900</text>
+    <text x="409" y="488" font-weight="700" fill="#006961">₹810</text>
+    <text x="32" y="525" font-size="23">Left column shows packets ordered per day.</text>
+  </g>
+</svg>
