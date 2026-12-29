@@ -1,5 +1,4 @@
 const THEME_KEY = "theme";
-const HINT_KEY = "aa:dark-mode-hint";
 const LIGHT = "light";
 const DARK = "dark";
 
@@ -29,9 +28,6 @@ function reflect(): void {
   const root = document.firstElementChild;
   root?.setAttribute("data-theme", themeValue);
   root?.classList.toggle("dark", themeValue === DARK);
-  const button = document.querySelector("#theme-btn");
-  button?.setAttribute("aria-pressed", String(themeValue === DARK));
-  button?.removeAttribute("data-hint");
 
   // Fill <meta name="theme-color"> with the computed background colour so
   // Android's browser chrome matches the page background.
@@ -43,25 +39,10 @@ function reflect(): void {
 
 function setup(): void {
   reflect();
-  const button = document.querySelector("#theme-btn");
-  if (!button) return;
-  button.addEventListener("click", () => {
+  document.querySelector("#theme-btn")?.addEventListener("click", () => {
     themeValue = themeValue === LIGHT ? DARK : LIGHT;
     persist();
   });
-
-  // Mobile has its own CSS cue. Keep the one-time invitation for desktop.
-  if (themeValue !== LIGHT || !window.matchMedia("(min-width: 40rem)").matches)
-    return;
-  try {
-    if (localStorage.getItem(THEME_KEY) || localStorage.getItem(HINT_KEY))
-      return;
-    localStorage.setItem(HINT_KEY, "1");
-  } catch {
-    return;
-  }
-  button.setAttribute("data-hint", "");
-  window.setTimeout(() => button.removeAttribute("data-hint"), 4500);
 }
 
 setup();

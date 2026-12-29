@@ -5,7 +5,6 @@ import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconArchive from "@/assets/icons/IconArchive.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconSearch from "@/assets/icons/IconSearch.svg";
-import IconMoon from "@/assets/icons/IconMoon.svg";
 import IconX from "@/assets/icons/IconX.svg";
 import LinkButton from "./LinkButton.astro";
 import { getAssetPath, stripBase, stripLocale } from "@/utils/withBase";
@@ -50,19 +49,19 @@ const isActive = (path: string) => {
   >
     <a
       href={getRelativeLocaleUrl(locale, "")}
-      class="absolute py-1 text-xl leading-8 font-bold tracking-tight whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
+      class="absolute py-1 text-lg leading-8 font-bold tracking-tight whitespace-nowrap max-[360px]:text-base min-[420px]:text-xl sm:static sm:my-auto sm:leading-none md:text-2xl"
     >
       <img
         src={getAssetPath("favicon.svg")}
         width="26"
         height="26"
         alt=""
-        class="me-2 inline-block align-middle sm:max-md:hidden"
+        class="me-2 inline-block align-middle max-[384px]:hidden sm:max-md:hidden"
       />{site.title}
     </a>
     <nav
       id="nav-menu"
-      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-1 sm:py-0 md:space-x-4"
+      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-2 sm:py-0 lg:space-x-4"
     >
       <button
         id="menu-btn"
@@ -78,7 +77,7 @@ const isActive = (path: string) => {
       </button>
       <ul
         id="menu-items"
-        class="[&>li>a]:hover:text-accent mt-4 hidden w-44 grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-1 sm:gap-y-0 md:gap-x-4 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-1 sm:[&>li>a]:py-1 md:[&>li>a]:px-2"
+        class="[&>li>a]:hover:text-accent mt-4 hidden w-44 grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-1 sm:gap-y-0 md:gap-x-2 lg:gap-x-4 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-1 sm:[&>li>a]:py-1 md:[&>li>a]:px-2"
       >
         <li class="col-span-2">
           <a
@@ -163,17 +162,28 @@ const isActive = (path: string) => {
           <button
             id="theme-btn"
             type="button"
-            class="focus-outline absolute end-11 top-3.5 grid size-11 shrink-0 place-items-center rounded-full sm:relative sm:end-auto sm:top-auto sm:size-9"
-            title={t.a11y.toggleTheme}
-            aria-label={t.a11y.darkMode}
-            aria-pressed="false"
+            class="focus-outline absolute end-11 top-3.5 grid h-11 shrink-0 items-center rounded-full sm:relative sm:end-auto sm:top-auto sm:h-9"
           >
-            <span class="theme-disc" aria-hidden="true">
-              <IconMoon class="size-5 dark:hidden" />
-              <IconSunHigh class="hidden size-5 dark:block" />
-            </span>
-            <span class="theme-hint" aria-hidden="true">
-              {t.a11y.tryDarkMode}
+            <span class="theme-pill">
+              <span class="theme-action dark:invisible">
+                <svg
+                  aria-hidden="true"
+                  class="theme-icon"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M11 2a10 10 0 1 0 11 12A8 8 0 0 1 11 2Z" />
+                  <path
+                    fill="#fff"
+                    d="m17 1 1.2 3.8L22 6l-3.8 1.2L17 11l-1.2-3.8L12 6l3.8-1.2Z"
+                  />
+                </svg>
+                {t.a11y.tryDarkMode}
+              </span>
+              <span class="theme-action invisible dark:visible">
+                <IconSunHigh aria-hidden="true" class="size-[1.125rem]" />
+                {t.a11y.lightMode}
+              </span>
             </span>
           </button>
         )
@@ -183,121 +193,69 @@ const isActive = (path: string) => {
 </header>
 
 <style>
-  .theme-disc {
+  .theme-pill {
     display: grid;
-    place-items: center;
-    width: 2.25rem;
+    align-items: center;
     height: 2.25rem;
-    border-radius: 50%;
-    background: #111827;
-    color: #fff;
-  }
-
-  :global([data-theme="dark"]) .theme-disc {
-    background: var(--background);
-    box-shadow: inset 0 0 0 1px var(--border);
-    color: #ffbd65;
-  }
-
-  #theme-btn:hover .theme-disc {
-    box-shadow:
-      0 0 0 2px var(--background),
-      0 0 0 4px var(--accent);
-  }
-
-  .theme-hint {
-    display: none;
-    position: absolute;
-    z-index: 10;
-    inset-block-start: calc(50% + 1.55rem);
-    inset-inline-end: calc(50% - 1.25rem);
-    padding: 0.4rem 0.75rem;
-    border-radius: 0.6rem;
-    background: #111827;
-    color: #fff;
-    box-shadow: 0 4px 12px #11182724;
+    padding-inline: 0.8rem;
+    border-radius: inherit;
+    background: linear-gradient(115deg, #283863, #0d1426 85%);
+    color: white;
     font-size: 0.8125rem;
     font-weight: 700;
-    line-height: 1.4;
     white-space: nowrap;
-    transform-origin: calc(100% - 1.25rem) top;
   }
 
-  .theme-hint::before {
-    content: "";
-    position: absolute;
-    inset-block-start: -0.25rem;
-    inset-inline-end: 1rem;
-    width: 0.5rem;
-    height: 0.5rem;
-    background: inherit;
-    transform: rotate(45deg);
+  /* Stack both labels so switching themes never shifts the header. */
+  .theme-action {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
   }
 
-  @media (width < 40rem) {
-    #theme-btn::before {
-      content: "";
-      position: absolute;
-      top: -0.375rem;
-      left: 50%;
-      width: 1.25rem;
-      height: 3px;
-      border-radius: 999px;
-      background: #f97316;
-      transform: translateX(-50%);
-      pointer-events: none;
+  .theme-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: #ffcf78;
+  }
+
+  :global([data-theme="dark"]) .theme-pill {
+    background: linear-gradient(115deg, #ffcd86, #fff1cf);
+    color: #192038;
+  }
+
+  @media (width < 26.25rem) or (40rem <= width < 48rem) {
+    .theme-pill {
+      padding-inline: 0.625rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (width < 22rem) {
+    .theme-action :global(svg) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-pill {
+      transition: transform 160ms ease;
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-      #theme-btn::before {
-        animation: pulse-line 1.4s ease-in-out 3;
+    #theme-btn:active .theme-pill {
+      transform: scale(0.96);
+    }
+
+    .theme-icon {
+      animation: moon-rise 650ms ease-out;
+    }
+
+    @keyframes moon-rise {
+      from {
+        transform: translateY(3px) rotate(-35deg);
       }
-    }
-  }
-
-  @keyframes pulse-line {
-    50% {
-      opacity: 0.2;
-    }
-  }
-
-  @media (width >= 40rem) {
-    #theme-btn[data-hint] .theme-hint {
-      display: block;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      #theme-btn[data-hint] .theme-hint {
-        animation: invite 4.5s ease-in-out both;
-      }
-
-      #theme-btn[data-hint] .theme-disc {
-        animation: moon-tilt 0.85s ease-in-out 0.4s;
-      }
-    }
-  }
-
-  @keyframes invite {
-    0%,
-    8%,
-    100% {
-      opacity: 0;
-      transform: translateY(-4px) scale(0.94);
-    }
-    16%,
-    91% {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes moon-tilt {
-    40% {
-      transform: rotate(-24deg);
-      color: #ffca79;
-    }
-    75% {
-      transform: rotate(8deg);
     }
   }
 </style>
@@ -315,7 +273,6 @@ const isActive = (path: string) => {
     const closeLabel = menuBtn.dataset.labelClose ?? "Close menu";
 
     menuBtn.addEventListener("click", () => {
-      document.querySelector("#theme-btn")?.removeAttribute("data-hint");
       const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
 
       menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
