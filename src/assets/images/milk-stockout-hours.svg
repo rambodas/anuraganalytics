@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="444" viewBox="0 0 700 444" role="img" aria-labelledby="title desc">
+  <title id="title">Three stores, 100 packets sold at each</title>
+  <desc id="desc">From 6 am to midnight, Whitefield was sold out for 14 hours, Koramangala for 6 hours and Indiranagar for 1 hour.</desc>
+  <defs>
+    <pattern id="stripes" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="14" height="14" fill="#ffdebd"/>
+      <path d="M0 0V14" stroke="#c15322" stroke-width="5"/>
+    </pattern>
+  </defs>
+  <rect width="700" height="444" fill="#fff3dc" rx="24"/>
+  <g fill="#102b44" font-family="Arial, sans-serif" font-size="27">
+    <text x="35" y="50" font-weight="700" font-size="35">100 packets sold at each store</text>
+    <rect x="35" y="75" width="32" height="24" fill="#006961"/><text x="79" y="97">Available</text>
+    <rect x="280" y="75" width="32" height="24" fill="url(#stripes)"/><text x="325" y="97">Sold out</text>
+    <g font-weight="700">
+      <text x="35" y="157">Whitefield</text><text x="35" y="249">Koramangala</text><text x="35" y="341">Indiranagar</text>
+    </g>
+    <g text-anchor="end" fill="#92391b">
+      <text x="665" y="157">14 hours missed</text><text x="665" y="249">6 hours missed</text><text x="665" y="341">1 hour missed</text>
+    </g>
+    <path fill="#006961" d="M35 173h140v33H35zM35 265h420v33H35zM35 357h595v33H35z"/>
+    <path fill="url(#stripes)" d="M175 173h490v33H175zM455 265h210v33H455zM630 357h35v33H630z"/>
+    <text x="35" y="424">6 am</text><text x="665" y="424" text-anchor="end">Midnight</text>
+  </g>
+</svg>

@@ -70,6 +70,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "A loop where using a product makes it more useful the next time, giving customers a reason to return.",
   },
+  milk: {
+    title: "Censored demand",
+    definition:
+      "If a store sells its last packet of milk at 10 am, sales tell us the minimum people wanted. We can’t see how many more packets would have sold later.",
+  },
   smartwatch: {
     title: "Unit economics",
     definition:

@@ -169,6 +169,17 @@ const exercises = [
     answer:
       "Both groups retained 4,000 out of 10,000 customers, or 40%. Groceries gained 700 buyers, but the app saw no net increase in retained customers.",
   },
+  {
+    id: "milk",
+    post: "milk-stockout-demand-forecasting",
+    skill: "Inventory planning",
+    question: "Should you order the next packet of milk?",
+    prompt:
+      "There’s a 70% chance the next packet will sell. Selling it earns ₹5. Throwing it away costs ₹15. Assume shoppers will buy the rest of their basket either way. Would you order it?",
+    hint: "Imagine making the same decision on ten similar days. How many packets would you throw away?",
+    answer:
+      "I’d skip it. Over ten days I’d expect to earn ₹35 on seven sales and lose ₹45 on three leftovers. I’d need a sale probability above 75% to come out ahead. If running out also costs us the rest of the basket, I’d redo the calculation.",
+  },
 ];
 
 export async function getExercises(locale: string) {
