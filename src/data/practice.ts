@@ -195,12 +195,12 @@ const exercises = [
     id: "fraud",
     post: "fraud-detection-trust-safety",
     skill: "Trust & Safety",
-    question: "Would you review 150 more sellers?",
+    question: "Could missing locations reverse your decision?",
     prompt:
-      "An extra 150 reviews catch 15 abusive sellers and delay 135 genuine ones. Each catch prevents ₹1,000 in losses. Each delay costs ₹200 and each review costs ₹50. Should you expand the queue?",
-    hint: "Count the cost of reviewing all 150 sellers, including the confirmed cases.",
+      "Shop Q offers pickup tonight. On its advertised link, 2 of 30 payers were over 200 km away and 6 had unknown locations. On another link, 18 of 90 were that far away and 60 had unknown locations. The others were nearby. Can you be sure the second link had a higher share of distant buyers?",
+    hint: "Put all six unknowns on the advertised link far away and all 60 on the other link nearby.",
     answer:
-      "I’d keep the smaller queue. We prevent ₹15,000 and spend ₹27,000 on delays plus ₹7,500 on reviews. The extra reviews cost us ₹19,500 net. At ₹25 per delay we’d gain ₹4,125, so I’d explore a quicker check for genuine sellers.",
+      "No. Among buyers we can locate, the shares are 2/24 (8.3%) and 18/30 (60%). But across all buyers, the advertised link could reach 8/30 (26.7%) while the second could be as low as 18/90 (20%). The ranking can flip. I’d check why location coverage is so different before using this comparison.",
   },
 ];
 

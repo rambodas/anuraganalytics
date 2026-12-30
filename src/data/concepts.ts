@@ -81,9 +81,9 @@ export const concepts: Record<string, { title: string; definition: string }> = {
       "A post at the top gets more chances to be read. Comparing raw responses across positions can make a post look better simply because we put it first.",
   },
   fraud: {
-    title: "Precision at capacity",
+    title: "Location coverage",
     definition:
-      "If the team can check 100 sellers today, how many of the 100 highest-ranked cases will turn out to be abusive?",
+      "Of all distinct payers on a link, what share have a usable location at payment time? Check this before comparing how far away buyers were.",
   },
   smartwatch: {
     title: "Unit economics",
