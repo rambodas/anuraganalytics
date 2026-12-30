@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" width="680" height="608" viewBox="0 0 680 608">
+<title id="t">Distance by payment route</title>
+<desc id="d">2 of 24 live scans and 68 of 90 gallery or intent payments were over 200 km away.</desc>
+<g font-family="Arial, sans-serif">
+<rect x="0" y="0" width="680" height="608" rx="22" fill="#fff3dc"/>
+<text x="30" y="56" text-anchor="start" font-size="35" font-weight="700" fill="#0b2540">Who paid from over 200 km away?</text>
+<text x="30" y="98" text-anchor="start" font-size="26" font-weight="500" fill="#0b2540">Payments with both route and location known</text>
+<text x="30" y="166" text-anchor="start" font-size="29" font-weight="700" fill="#0b2540">Live camera scan</text>
+<text x="648" y="166" text-anchor="end" font-size="28" font-weight="700" fill="#0b2540">2 of 24  ·  8.3%</text>
+<rect x="30" y="188" width="618" height="40" rx="5" fill="#e3d4bb"/>
+<rect x="30" y="188" width="51.5" height="40" rx="5" fill="#006d65"/>
+<text x="30" y="303" text-anchor="start" font-size="29" font-weight="700" fill="#0b2540">Gallery or intent</text>
+<text x="648" y="303" text-anchor="end" font-size="28" font-weight="700" fill="#0b2540">68 of 90  ·  75.6%</text>
+<rect x="30" y="325" width="618" height="40" rx="5" fill="#e3d4bb"/>
+<rect x="30" y="325" width="466.93333333333334" height="40" rx="5" fill="#af390a"/>
+<text x="30" y="419" text-anchor="start" font-size="26" font-weight="500" fill="#0b2540">Other routes account for 6 more payments.</text>
+<rect x="24" y="450" width="632" height="134" rx="14" fill="#0b2540"/>
+<text x="340" y="490" text-anchor="middle" font-size="26" font-weight="500" fill="white">We could classify 120 of 240 payments.</text>
+<text x="340" y="529" text-anchor="middle" font-size="28" font-weight="700" fill="white">At least 68 of all 240 were distant</text>
+<text x="340" y="564" text-anchor="middle" font-size="28" font-weight="700" fill="white">gallery or intent payments (28.3%).</text>
+</g>
+</svg>

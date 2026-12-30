@@ -1,10 +1,10 @@
 ---
 author: Anurag Das
 pubDatetime: 2026-12-30T18:50:00+05:30
-modDatetime: 2026-12-30T22:05:00+05:30
-title: "Two Shops Got 120 UPI Payments Each. Which One Would You Investigate?"
-thumbnail: ../../assets/images/fraud-telemetry-cover.jpg
-ogImage: ../../assets/images/fraud-telemetry-cover.jpg
+modDatetime: 2026-12-31T00:50:00+05:30
+title: "You Have 2 Crore UPI Merchants. How Would You Spot Fraud?"
+thumbnail: ../../assets/images/upi-merchant-risk-cover.jpg
+ogImage: ../../assets/images/upi-merchant-risk-cover.jpg
 slug: fraud-detection-trust-safety
 difficulty: Hard
 featured: true
@@ -15,180 +15,217 @@ tags:
   - fintech
   - product-analytics
   - case-study
-description: "Two shops collect ₹59,880 each in ten minutes. Use payment velocity, transaction patterns, device telemetry and location to decide which one to investigate."
+description: "Which offline merchants deserve a closer look? Work through a UPI fraud analytics interview using payment velocity, payer mix, QR scans, location and device telemetry."
 ---
 
-Sixty people paid the same Bengaluru shop ₹499 each in a single minute.
+> We’re a UPI company. We’ve put QR codes in shops across India and have 2 crore active offline merchants. What metrics would you build to identify merchants who might be involved in fraud?
 
-Before you call the shop owner, someone from Marketing shows you the notification they sent a minute earlier.
+“I’d start with payment velocity. Has the number of payments a merchant receives suddenly shot up?”
 
-> Wireless earbuds for ₹499. Pay now and pick them up in store tonight.
+The interviewer stops me. “It’s 7 pm on an IPL night. Half of Bengaluru is ordering snacks. Are you going to call every shop selling samosas?”
 
-I’d have one question for Marketing. **How many of those 60 people actually paid through the link in your notification?**
+Good point. I’d want to know how the other snack shops on the same street are doing. And I’d ask one more question.
 
-A Trust & Safety opening at Google got me thinking about how I’d approach a fraud analytics question in an interview. Here’s the case I came up with.
+**How many of the people paying for those samosas are anywhere near Bengaluru?**
 
-## The interview question
+A Google Trust & Safety opening inspired this fictional case. Assume we accept UPI payments for shops and also run a consumer payments app. All figures and cutoffs are illustrative.
 
-You’re the risk analyst on call at a payments app. Two electronics shops, P and Q, are running the same ₹499 deal. Both offer pickup in Bengaluru until 9 pm. Neither ships the earbuds.
+Here’s how I’d structure my answer. **Find the unusual outlets. Check whether the payments fit the business. Look for evidence of who controls the account and whether anyone’s being hurt.**
 
-It’s Wednesday, 7:10 pm. Both shops have just triggered the same alert. Every payment in the last ten minutes was for ₹499.
+## 1. Where do you start with 2 crore merchants?
 
-| From 7:00 to 7:10 pm | Shop P | Shop Q |
+Let’s count each outlet that received a successful person-to-merchant (P2M) payment in the last 30 days as active. That gives us our 2 crore.
+
+I want **one row per outlet every 30 minutes**. Combine three QR stands at the same counter. Keep a chain’s 300 branches separate or we’ll miss what happens at one branch.
+
+At 7:30 pm, count distinct successful payment IDs from 7:00 up to 7:30, using only what we knew then. Three status updates for one payment count once. Track failures and reversals separately.
+
+For that payment count, I’d make two comparisons.
+
+- **The shop’s own history.** Take the median count in this slot on the previous eight non-match days falling on the same day of the week.
+- **Nearby shops tonight.** Rank outlets by payment count within the same category, locality and usual sales band. Use past sales to set the band so tonight’s spike can’t move a stall into the large-store group.
+
+If a PIN code has too few similar shops to rank reliably, widen the area. If everyone spikes together, check for a promotion, local event or delayed payment feed.
+
+### How does one outlet get on our screen?
+
+Suppose 80 lakh outlets took payments in that half hour and have enough history and peers for this comparison.
+
+| Filter applied in sequence | Outlets left |
+| --- | ---: |
+| Eligible for this comparison | 80,00,000 |
+| Busiest 0.1% within each peer group | 8,000 |
+| Also doing at least 5 times their usual count | 1,260 |
+
+**Even on a day with zero fraud, a ranking will give you a top 0.1%.** How many of those 8,000 shops would surprise their own owners?
+
+These are example cutoffs to show the arithmetic. I’d keep separate lists for new merchants, dormant accounts that just woke up and credible fraud reports at any volume. A merchant receiving two large scam payments a day might never appear on this list.
+
+One of the 1,260 rows belongs to a tea and snacks stall in Bengaluru. It usually gets 24 payments in this slot. Tonight it got 240. It ranked in the top 0.1% of its group. Even the shop at the 99th percentile took only 70 payments.
+
+## 2. Did more people turn up, or did the same people pay more often?
+
+Count distinct payer accounts using a stable, masked ID. One person can have several UPI IDs. I’ll call a payer new if we haven’t seen that account pay this outlet in the 28 days before 7 pm.
+
+| Between 7 and 7:30 pm | Tonight |
+| --- | ---: |
+| Successful payments | 240 |
+| Distinct payer accounts | 216 |
+| Payers seen here in the previous 28 days | 27 |
+| Payers we haven’t seen here in those 28 days | 189 |
+
+**Distinct payers ÷ transactions = 216 ÷ 240 = 90%.** We have a crowd of accounts. If we’d seen 12 accounts making those 240 payments, I’d have checked for repeated transfers between the same parties.
+
+For the daily ratio, count distinct payers again across the day. Someone buying tea at 10 am and 4 pm appears in two half-hour counts but only once in the daily count.
+
+**New payer share = 189 ÷ 216 = 87.5%.** The stall usually gets 25% new payers. At that mix I’d have expected 54 new accounts among 216. Tonight there are 135 more than that. A new office opening next door could explain it. So could a QR image circulating online.
+
+These are the other metrics I’d want on the same screen.
+
+| Metric | How I’d calculate it |
+| --- | --- |
+| Payment velocity | Count and rupee value over 5 minutes, 30 minutes and a day. Compare each with its own usual window. |
+| Burst concentration | Payments in the busiest five minutes divided by the half-hour count. Check whether the rest of the evening was quiet. |
+| Payer concentration | Share of daily collections in rupees from the five largest payers. A high payer count can hide two accounts moving most of the money. |
+| Rapid repeats | Share of today’s payers who paid twice within ten minutes. |
+| Amount patterns | Share of payments in multiples of ₹100, share at the most common exact amount and median ticket size. Compare with the menu and the shop’s history. |
+| Failed attempts | Failed payment attempts divided by all resolved attempts. Check for a bank outage before investigating the shop. |
+
+### What about that 7 pm spike on IPL nights?
+
+Suppose 168 of the stall’s 240 payments were for exactly ₹100. That’s 70%. The stall’s menu lists a ₹100 match-day snack box. That would explain the amount rather nicely.
+
+I’d compare the median half-hour counts on the last six evening match days and six comparable non-match days. Then I’d do the same for nearby stalls. I’d check how often the burst follows the **match start time when it moves**, including afternoon games.
+
+![The stall averages 240 payments on evening match days versus 24 on comparable non-match days. Nearby peers rise from 20 to 30. The stall's relative increase is much larger.](@/assets/images/upi-match-velocity.svg)
+
+If the stall followed its neighbours, I’d expect 24 × 1.5 = 36 payments. It got 240, nearly seven times that estimate.
+
+A recurring run of small, round payments around the start of play could be consistent with betting collections, sometimes called satta. A popular snack offer could produce the same chart. What would we see if people really were queuing at the counter?
+
+## 3. Does the QR code appear to be travelling?
+
+I can pay for my tea by scanning the stand at the counter. I can also photograph the QR, send it to a friend in Pune and ask them to pay. The merchant gets ₹20 either way.
+
+Here I’d ask what **telemetry** we have. These are events the app records as someone pays. We might see the payment arrive without knowing what the customer did inside another company’s app.
+
+Suppose our own app distinguishes a camera scan, a QR selected from the gallery and a [UPI intent](https://developers.google.com/pay/india/api/android/overview) that opens the payment app from another app or link. We have both the route and a usable, permissioned location for **120 of the 240 payments**.
+
+| How payment started | Payments | Over 200 km away |
 | --- | ---: | ---: |
-| Usual payments in this slot | 12 | 12 |
-| Payments tonight | 120 | 120 |
-| Amount collected | ₹59,880 | ₹59,880 |
-| Payments in the busiest minute | 60 | 18 |
+| Live camera scan | 24 | 2 |
+| QR from gallery | 54 | 40 |
+| UPI intent | 36 | 28 |
+| Other known routes | 6 | 2 |
+| Total | 120 | 72 |
 
-You have one investigator available. **Which shop would you ask them to call first, and what would you ask the owner?**
+The stall took 2.25 gallery payments and 1.5 intent payments for every live scan. With zero live scans I’d use shares of all observed payments instead.
 
-If you could ask for one more field from the transaction records before deciding, what would it be?
+Maybe regulars order ahead from home. Maybe a few travellers send the bill to their families. I’d check whether the **same payments** were both distant and made by gallery or intent.
 
-_This is a fictional fraud analytics case. All numbers and app features are illustrative. We can see payments made through our app, the offers we promoted and the payment links merchants created in our app._
+![Of 90 gallery or intent payments, 68 came from over 200 km away. Only two of 24 live camera scans did. Half of all payments lacked at least one of these two fields.](@/assets/images/upi-route-distance.svg)
 
-## 1. How unusual was the rush?
+**68 of 90** gallery or intent payments came from over 200 km away, against **2 of 24** camera scans. I’d compare this split with the stall’s history and peers with similar app coverage.
 
-I’d start by making sure we actually had 120 payments. If our app receives three updates confirming the same payment, that’s still one payment. I’d count distinct successful payment IDs from 7 pm until just before 7:10, using only confirmations we’d received by 7:10.
+“But you’re missing half the data. What if everyone else was standing at the counter?”
 
-For each shop, the median count in the same ten minutes on the previous eight Wednesdays was 12. That’s 1.2 payments per minute on a typical Wednesday. Tonight they’re both averaging 12 per minute, **10 times their usual payment velocity**.
+We can still account for **68 out of all 240 payments, or 28.3%**, from over 200 km away via gallery or intent. That’s the minimum, assuming the observed locations are accurate.
 
-I’d then break those ten minutes into one-minute buckets. Look at what share of the ten-minute total came in the busiest minute.
+I’d check the daily share of located payers outside the usual catchment area and the number of cities among the first 100 located payers. One outstation office placing a bulk order looks different from payments scattered across 40 cities.
 
-- **P** took 60 of its 120 payments in its busiest minute. That’s 50%.
-- **Q** took 18 of 120 in its busiest minute. That’s 15%.
+Use approximate device location at payment time. A bank branch address tells us little about where someone bought tea. Even a live camera can scan a QR displayed on another screen.
 
-If I had to choose now, I’d pick P. But I’d first put the payment counts next to the times our app delivered the offers.
+## 4. Who controls the merchant account?
 
-P’s regular customers got a push notification in one batch at 7:02. P’s busiest minute started at 7:03. Q paid to reach new customers in the local deals section. People saw Q’s offer at different times as they opened the app.
+The merchant profile says one counter and no online ordering. Could someone be collecting payments without the owner’s knowledge?
 
-That timing could explain the different velocity patterns. If that’s what happened, we ought to see the difference in who paid, too.
+I’d check the **merchant business app history** for changes just before the first unusual evening.
 
-## 2. Who paid each shop?
+| Question | Metric I’d pull |
+| --- | --- |
+| Has the business changed identity? | Count display name, phone, category and settlement account changes separately over 30 days. Check how soon collections picked up after each change. |
+| Does the shop exist at that address? | Count unrelated merchant IDs using near-identical storefront photos. Compare the name on the signboard and verified capture location with the application. Send mismatches for a human check. |
+| How many devices manage this account? | Distinct merchant app installations in seven days, how many are new, and which made sensitive changes. Compare with the outlet’s usual staffing. |
+| How many accounts does one device manage? | Distinct unrelated businesses managed from the same installation in 30 days. Exclude authorised onboarding agents and known chain operators. |
+| Where do the funds settle? | Count unrelated merchants settling to the same verified bank account and check for recent additions. Allow for common ownership. |
+| Do the same payers move as a group? | Of this week’s new payers, what share recently paid the same previously confirmed abusive merchant? Compare with other shops nearby that serve the same commuters. |
 
-Suppose the interviewer tells you that 95% of Q’s payers are new to the shop. Would you move Q to the front of the queue?
+An installation ID can change after a reinstall. I’d look at the handset family, operating system, app version and the first time we saw that combination. A new phone can change all four together.
 
-I’d count a payer as **new to the shop** if we saw no successful payment from that account to that shop in the 28 days before 7 pm. Someone who last bought a charger there six weeks ago would count as new by this definition.
+Suppose an installation first seen on the stall’s account yesterday changed its display name twice. The same installation manages **11 other businesses in six cities**. I’d check whether it’s an authorised operator and which changes it made across those accounts. If we call, I’d use contact details verified before the changes.
 
-I’d divide the number of new payers by the number of distinct payers at each shop. Tonight there happen to be 120 distinct accounts at each. If one customer had bought two pairs in separate payments, I’d count them once in the payer mix and twice in payment velocity.
+### What if the merchant is brand new?
 
-![Of 120 payers at each shop, P has 30 new and 90 returning. Q has 114 new and six returning. Each usually sees 25% new payers.](@/assets/images/fraud-telemetry-payers.svg)
+I wouldn’t wait eight weeks. I’d compare payment count, total value and distinct payers in the **first 24 hours after activation** with the first 24 hours of similar outlets in that area. At hour three, compare only the first three hours. I’d repeat that at seven days.
 
-In the same time slot across the last eight Wednesdays, 25% of each shop’s payers were new. P is right on its usual share with 30 out of 120. Q has 114 out of 120. That’s **84 more new payers than I’d have expected**.
+I’d also check the time from activation to the first 100 payments and the gap between onboarding and the first settlement account change. A new merchant ID might belong to a busy shop that recently switched providers. A reused photo, shared device or payout account can help establish whether we’ve seen the business before.
 
-This is where I’d expect an interviewer to interrupt me.
+For a dormant QR, I’d look at the number of quiet days before the first burst and what changed just before it woke up. Dividing today’s volume by a historical zero gets me nowhere.
 
-> You just told me we paid to reach new customers. Why are you comparing Q with an ordinary Wednesday?
+## 5. Is anyone reporting harm?
 
-Fair question. Suppose that across similar Bengaluru electronics offers in the same local deals section, 90% of payers are new to the shop. At that rate, I’d expect 108 out of 120. Q is now just **six above expectation**.
+A credible report goes straight to an investigator even if every other metric is normal.
 
-If you’re looking for out-of-pattern movements, the choice of comparison matters. I’ve just gone from 84 unexpected payers to six without changing a single transaction.
+I’d pull the underlying payment IDs from the fraud reports. Suppose a customer opened a ticket, followed up twice and then complained to their bank. I want to know that one payment was reported through several channels. I don’t want four victims on my dashboard.
 
-There’s a catch. That 90% benchmark describes people who paid through the advertised offer. Did all 120 of Q’s payers use it?
+For each merchant I’d track three numbers side by side.
 
-## 3. Which link collected the money?
+- **Reach.** How many distinct payers reported suspected fraud in the last 24 hours? How many reported the same issue independently?
+- **Rate.** For every 10,000 successful payments in a given week, how many distinct payments attracted a fraud report within 14 days? Compare weeks that have had the full 14 days to develop.
+- **Value.** What share of that week’s collections was reported, and how much was subsequently confirmed as fraud? I’d show confirmed loss separately from the amount under dispute.
 
-When a shop sets up a deal, our app creates a payment link for it. The merchant can also create separate links to share with customers over chat. For this sale, every payment starts with a link. Its ID stays on the payment record.
+I’d read a sample of the complaints too. “I paid twice for tea” and “I paid a deposit for a job” warrant very different calls to the same tea stall.
 
-That **payment link ID** is the field I’d ask for.
+### Was the payer being coached or was their phone compromised?
 
-Our app logs the time, merchant account and app installation whenever someone creates a link. These events are called **telemetry**. They let us trace a payment back to the action that made it possible.
+For approved signals available in our payer app, count **different people affected**. One phone making 30 payments could otherwise dominate the numbers.
 
-I’d match the link on each payment to the one attached to the advertised offer. Then I’d count how many distinct payers used each route.
+| Payer-side signal | Merchant-level metric for the last seven days |
+| --- | --- |
+| Active call during payment | On each payer’s first payment here this week, divide payers on a call at authorisation by those with known call status. I’d use only the status flag, with no audio or phone numbers. |
+| Possible app tampering | Share of assessed payers with a security alert such as suspected API hooking, where software may be interfering with the app’s behaviour. |
+| Possible remote assistance | Share of assessed payers whose devices flagged screen control during payment. Check whether legitimate accessibility tools could explain the alert. |
+| Unusual for the payer | Among payers with enough history, share paying this shop for the first time at more than five times their own usual ticket size. |
 
-| Payment route | P | Q |
-| --- | ---: | ---: |
-| Advertised link | 116 | 30 |
-| Other links | 4 | 90 |
-| Share through the advertised link | 96.7% | 25% |
+For each signal I’d show coverage and compare similar payer app versions and devices. If a security update starts raising alerts everywhere, I want to catch that before calling merchants. A general [Android integrity verdict](https://developer.android.com/google/play/integrity/verdicts) can have several explanations. I’d only label a metric “suspected hooking” if a specific check supports it.
 
-Now I can answer my question for Marketing. Of those 60 payments, 59 used the link in the notification. Someone could have forwarded it, so I can’t credit Marketing with all 59 sales. But the timing and the transaction pattern fit their explanation.
+Suppose 30 of 100 payers were on a call during their first payment here this week. I’d check those **same people** on their first observed payment at another comparable shop that week. If 28 were on a call there too, I’m less concerned than if only three were. I’d be especially interested if several of them independently reported being talked through a payment.
 
-At Q, **90 people used the same separate link**. Our app never displayed it in the local deals section.
+### Could the account be moving money for someone else?
 
-Let’s redo the comparison properly for Q.
+A [money mule](https://rbi.org.in/commonman/Upload/english/Content/PDFs/English%20BEAWARE.pdf) receives and passes on illicit funds for someone else, sometimes unknowingly. A merchant’s settlement record alone can’t tell us what the recipient did with it.
 
-| Q’s payers | New | Returning | New share |
-| --- | ---: | ---: | ---: |
-| Advertised link | 27 | 3 | 90% |
-| Separate link | 87 | 3 | 96.7% |
-| Total | 114 | 6 | 95% |
+If an authorised banking partner can investigate the onward flow, I’d ask for the time from credit to outward transfer, the share of incoming value followed by rapid outflows and the number of apparently unrelated merchants whose funds converge on the same beneficiaries. I’d separate routine settlements and supplier sweeps. Similar amounts moving close together don’t establish that they’re the same funds.
 
-The advertised link has exactly the mix of customers I’d expect. It accounts for only 30 payments. The other 90 are where I’d spend my time.
+Without that visibility, I’d stop at the shared settlement accounts and verified links we can document, then refer the question to the partner.
 
-Could the owner have shared a separate link with a large apartment WhatsApp group? Absolutely. I’d like to know two things about that explanation. Did the link come from a device the shop normally uses? Were the buyers anywhere near the shop?
+## 6. Which merchants actually reach the investigator?
 
-## 4. Which device created Q’s second link?
+Let’s go back to the 1,260 outlets. I’d run the same payment-route and distance check across the list, then attach the merchant history and complaints.
 
-When I ask for device properties here, I mean **the phone that created the link**. The buyers’ phones come into the picture later.
+Here’s an illustrative result for tonight.
 
-Each time someone installs the merchant app, it gets an installation ID. I’d look up the first session each installation had with Q’s account, then check which one created each link.
+| What we checked | Outlets |
+| --- | ---: |
+| Unusual volume against both benchmarks | 1,260 |
+| Route and location known on at least half of payments, with at least 50 observed | 840 |
+| Distant gallery or intent payments exceed 25% of **all** payments and the local peer 99th percentile for that share | 84 |
+| Also linked to an unexplained account change or an independent fraud report | 12 |
 
-| Device telemetry | Advertised link | Separate link |
-| --- | --- | --- |
-| Installation history | Active on 26 of the last 28 days | First seen at 6:51 pm |
-| Handset and OS | Samsung, Android | iPhone, iOS |
-| App version | Current for Android | Current for iOS |
-| Installation age at link creation | 83 days | 3 minutes |
+Each row is a subset of the one above. I’d compare merchants with similar data coverage. The 420 outlets with too little information for the location check still get the account and complaint checks.
 
-An app reinstall could give an old phone a fresh installation ID. The change in handset and operating system makes that explanation less likely. The owner might simply have hired someone who uses an iPhone.
+The stall makes the last row. Its 28.3% is above its peer cutoff of 9%, and the name changes are unexplained. Here’s what I’d send to the reviewer.
 
-How often does Q take payments through a link created on a new device? I’d define “new” once, at the time the link was created. Had we first seen that installation on Q’s account less than an hour earlier?
+> **Bengaluru tea stall, 7 to 7:30 pm.** Received 240 payments against a usual 24. At least 68 came from over 200 km away through saved QR images or payment intents. A new app installation changed the trading name twice and manages 11 other businesses. Verify the operator and ask where the QR was shared. Check for matching reports across those businesses.
 
-In the 28 days before 7 pm, **8 of Q’s 800 payments** came through links like that. Tonight it’s **90 of 120**.
+I’d combine the 12 with direct referrals from complaints, new merchants and account changes. Group related outlets so several investigators don’t chase the same operator. Prioritise ongoing customer harm and amounts at risk. If the owner verifies the operator and produces matching corporate orders, I’d move this case down the queue.
 
-That’s a move from 1% to 75%. All 90 payments trace back to the link created at 6:54 pm. In a full investigation I’d also check comparable sale nights, when shops might bring in extra staff.
-
-I wouldn’t count the new installation, new handset and new operating system as three independent signs of fraud. Changing phones explains all three.
-
-We can, however, check the apartment WhatsApp group theory. Where were the people who paid?
-
-## 5. Could these buyers collect the earbuds tonight?
-
-For this exercise, the app has a coarse location at payment time for some buyers who opted in. I’d use a deliberately generous definition of distance. A buyer counts as far away if their estimated location was over 200 km from the pickup shop.
-
-That’s a useful question for a deal that ends in under two hours. If the shop shipped across India, I’d drop this metric altogether.
-
-Here’s what we know about Q’s 120 payers.
-
-| Location at payment | Advertised link | Separate link |
-| --- | ---: | ---: |
-| Within 200 km | 22 | 8 |
-| Over 200 km away | 2 | 64 |
-| Unknown | 6 | 18 |
-| Total | 30 | 90 |
-
-I’d check **location coverage** first. We can locate 24 of 30 payers on one link and 72 of 90 on the other. That’s 80% coverage for both. Among those we can locate, **2 out of 24** on the advertised link were far away, compared with **64 out of 72** on the separate link.
-
-That’s 8.3% versus 88.9%.
-
-Here’s the follow-up I’d ask in an interview.
-
-> What if the 24 people who didn’t share their location are exactly the people who would change your answer?
-
-Give that argument every possible advantage. Put all six unknown buyers on the advertised link far away. Put all 18 unknown buyers on the separate link right outside the shop.
-
-- The advertised link can have at most **8 out of 30** far away, or **26.7%**.
-- The separate link has at least **64 out of 90** far away, or **71.1%**.
-
-![The possible share of distant buyers is 6.7% to 26.7% for the advertised link and 71.1% to 91.1% for the separate link. Even the closest ends are 44.4 percentage points apart.](@/assets/images/fraud-location-bounds.svg)
-
-Regardless of where those 24 buyers were, the gap is at least **44.4 percentage points**. We’re assuming the locations we did observe are accurate. And someone in Hyderabad could easily pay for a friend in Bengaluru. I’d want to know why so many such buyers turned up on one particular link.
-
-## 6. What would you say on the call?
-
-I’d call **Shop Q** using the contact already verified before tonight’s sale.
-
-> “A link created at 6:54 pm has collected ₹44,910. Did someone on your team create it on an iPhone? Where did you share it, and what were buyers told they’d receive?”
-
-If the owner says employees across India paid individually and a colleague is collecting the lot, I’d check for a matching bulk pickup arrangement. If the owner doesn’t recognise the link, I’d send that link and its creation session to the account security team for immediate investigation.
-
-₹44,910 is the value of the 90 payments I’d investigate. We haven’t established how much, if any, was lost.
+**Do the metrics work?** Rebuild past shortlists using only what was known then. At the same review capacity, compare confirmed cases per 100 reviews, confirmed loss identified and genuine merchants inconvenienced against the existing process. Reserve a few reviews for a random sample outside the list, including shops with poor telemetry. That’s how I’d look for fraud the rules missed.
 
 ### How I’d answer the interviewer
 
-> “P had the bigger burst, but 116 of its 120 payments used the advertised link. At Q, a single link created on a newly seen phone collected three quarters of the money. At least 71% of the people who used it were over 200 km from a shop offering pickup tonight. I’d verify that link with Q’s owner first.”
+> “I’d compare each outlet with its own history and with similar shops nearby. When payments jump, I’d check whether we have more customers or more payments per customer. For a physical shop, I’d then look at how those customers paid and where they were. I’d check who controls the account and where the money settles. New businesses and customer reports get their own checks so a quiet merchant can still surface.”
 
-The comparison that settled it for me was **Q versus Q**. Same shop, same price, same ten minutes. The moment I grouped payments by link, I had a specific question the owner could answer.
+My first question for the owner would be much shorter. **“Apart from the stand at your counter, where else can someone find your QR code or a link to pay you?”**
 
-[Try the case again with less location data](/practice/#fraud)
+[Try it yourself with a merchant whose transaction count never changed](/practice/#fraud)
