@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="544" viewBox="0 0 700 544" role="img" aria-labelledby="title desc">
+  <title id="title">How many buyers were over 200 km away?</title>
+  <desc id="desc">Assign every missing location to either nearby or far away. The ranges for the two links still do not overlap. The closest possible shares are 26.7% and 71.1%.</desc>
+  <rect width="700" height="544" rx="24" fill="#fff3dc"/>
+  <g font-family="Arial, sans-serif" fill="#102b44">
+    <text x="35" y="55" font-size="35" font-weight="bold">How many paid from far away?</text>
+    <text x="35" y="99" font-size="27">Share of Q’s buyers over 200 km from pickup</text>
+    <g stroke="#102b44" stroke-width="2" opacity=".23" stroke-dasharray="6 6">
+      <path d="M50 144V348 M200 144V348 M350 144V348 M500 144V348 M650 144V348"/>
+    </g>
+    <g font-size="27" font-weight="bold">
+      <text x="50" y="175">Advertised link</text>
+      <text x="650" y="175" text-anchor="end">6.7% to 26.7%</text>
+      <text x="50" y="293">Separate link</text>
+      <text x="650" y="293" text-anchor="end">71.1% to 91.1%</text>
+    </g>
+    <g stroke="#dbd1be" stroke-width="10">
+      <path d="M50 212H650 M50 330H650"/>
+    </g>
+    <g stroke-width="14">
+      <path d="M90 212H210" stroke="#006961"/>
+      <path d="M476.667 330H596.667" stroke="#a03919"/>
+    </g>
+    <g fill="#006961"><circle cx="90" cy="212" r="13"/><circle cx="210" cy="212" r="13"/></g>
+    <g fill="#a03919"><circle cx="476.667" cy="330" r="13"/><circle cx="596.667" cy="330" r="13"/></g>
+    <g text-anchor="middle" font-size="25">
+      <text x="50" y="379">0%</text><text x="200" y="379">25%</text><text x="350" y="379">50%</text><text x="500" y="379">75%</text><text x="650" y="379">100%</text>
+    </g>
+    <rect x="26" y="409" width="648" height="111" rx="16" fill="#102b44"/>
+    <g font-size="26" fill="#fff3dc" text-anchor="middle">
+      <text x="350" y="453">Wherever those 24 buyers paid from,</text>
+      <text x="350" y="493" font-weight="bold">the gap is at least 44.4 percentage points.</text>
+    </g>
+  </g>
+</svg>

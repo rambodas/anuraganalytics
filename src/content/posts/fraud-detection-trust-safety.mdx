@@ -1,335 +1,194 @@
 ---
 author: Anurag Das
 pubDatetime: 2026-12-30T18:50:00+05:30
-title: "₹499 Paid. No Order ID. Is It Fraud or a Broken Checkout?"
+modDatetime: 2026-12-30T22:05:00+05:30
+title: "Two Shops Got 120 UPI Payments Each. Which One Would You Investigate?"
 thumbnail: ../../assets/images/fraud-telemetry-cover.jpg
 ogImage: ../../assets/images/fraud-telemetry-cover.jpg
 slug: fraud-detection-trust-safety
-difficulty: Pro
+difficulty: Hard
 featured: true
 draft: false
 tags:
   - risk-analytics
   - ecommerce
   - fintech
-  - sql
-  - machine-learning
+  - product-analytics
   - case-study
-description: "Investigate a missing ₹499 order across Google Shopping, a UPI app and an e-commerce marketplace. Use SQL and telemetry to decide which sellers to review."
+description: "Two shops collect ₹59,880 each in ten minutes. Use payment velocity, transaction patterns, device telemetry and location to decide which one to investigate."
 ---
 
-import FraudReview from "@/components/FraudReview.astro";
+Sixty people paid the same Bengaluru shop ₹499 each in a single minute.
 
-> ₹499 कट गए. Order ID कहाँ है?
+Before you call the shop owner, someone from Marketing shows you the notification they sent a minute earlier.
 
-₹499 has left my account. Where’s my order ID?
+> Wireless earbuds for ₹499. Pay now and pick them up in store tonight.
 
-It’s 7:10 pm. You’re the analyst on call at an e-commerce marketplace. In the last ten minutes, 12 buyers have raised this complaint about one shop. Another 12 have said pretty much the same thing about a second shop.
+I’d have one question for Marketing. **How many of those 60 people actually paid through the link in your notification?**
 
-Both are selling wireless earbuds for ₹499. Both have been on the platform for two years. Both have excellent ratings.
+A Trust & Safety opening at Google got me thinking about how I’d approach a fraud analytics question in an interview. Here’s the case I came up with.
 
-The engineer on call wants a payment reference. The person running tonight’s sale wants to know if it’s safe to send another 50,000 shoppers to the two listings.
+## The interview question
 
-**You’ve got ten minutes before the next notification goes out. What do you do?**
+You’re the risk analyst on call at a payments app. Two electronics shops, P and Q, are running the same ₹499 deal. Both offer pickup in Bengaluru until 9 pm. Neither ships the earbuds.
 
-I’d hold the notification for those two listings while we check. Buying ourselves ten minutes is a much easier decision than suspending somebody’s business. Here’s how I’d use that time.
+It’s Wednesday, 7:10 pm. Both shops have just triggered the same alert. Every payment in the last ten minutes was for ₹499.
 
-I recently came across a Trust & Safety opening at Google. It got me thinking about how I’d teach fraud investigations to someone starting out in data analytics. How do you get from a customer saying “my money’s gone” to a decision you can defend in a room full of engineers and product managers?
-
-So I’m going to give you the same shopping problem from three different desks. Each team can see something the others can’t.
-
-_This is a fictional interview case. All incidents, data, decisions and costs are made up. The three exercises use separate records. No company is sharing its customers’ data with the others, and the examples don’t describe anyone’s internal detection rules._
-
-[Easy · Read the complaints](#easy--where-did-the-buyer-pay) · [Medium · Check the listing](#medium--what-did-google-shopping-show-the-buyer) · [Hard · Run the SQL](#hard--what-can-a-payments-app-see) · [Pro · Set the review budget](#pro--how-many-sellers-would-you-delay)
-
-## Easy — Where did the buyer pay?
-
-Here’s the first thing I’d ask Support. “Can you send me the line immediately **before** the customer said the money was debited?”
-
-**Shop A**
-
-> I pressed Pay, approved it in my UPI app and came back. Your checkout page is still spinning.
-
-**Shop B**
-
-> I asked if the black one was available. The seller sent me a payment link in the chat. I paid. Now he’s asking me to pay again.
-
-If you’d reduced both conversations to a dropdown called *Payment successful, order missing*, you’d have thrown away the most useful part of the investigation.
-
-Before reading further, pick one record you’d look up for each buyer. If you said “the order”, remember why the customer contacted us in the first place.
-
-### Start one step before the missing record
-
-In our marketplace, pressing Pay creates a checkout attempt. The payment provider sends us a message when the payment succeeds. Our system processes that message and creates the order the customer can see.
-
-The attempt has its own ID. Even if the order never appears, I can still look up the attempt.
-
-For each of the 24 buyers, Support identifies the reported purchase and the time it happened. We’ve already combined repeat calls and chat messages about the same purchase. Here’s what Engineering finds by 7:15 pm.
-
-| Among the 12 reports at each shop | Shop A | Shop B |
+| From 7:00 to 7:10 pm | Shop P | Shop Q |
 | --- | ---: | ---: |
-| Matching marketplace checkout attempt | 12 | 0 |
-| Payment confirmed by our provider for that attempt | 12 | 0 |
-| Customer can see the order | 0 | 0 |
-| Chat shows a request to pay outside checkout | 0 | 10 |
-| Still waiting for the conversation to be reviewed | 0 | 2 |
+| Usual payments in this slot | 12 | 12 |
+| Payments tonight | 120 | 120 |
+| Amount collected | ₹59,880 | ₹59,880 |
+| Payments in the busiest minute | 60 | 18 |
 
-For **A**, the provider confirms all 12 payments. We can see all 12 success messages waiting in a processing queue. The oldest has been sitting there for nine minutes. Other shops using the same checkout service are reporting delays too.
+You have one investigator available. **Which shop would you ask them to call first, and what would you ask the owner?**
 
-I’d get Engineering to reconcile the payments against orders, process the backlog safely and make sure a retry can’t create a second order. Support can tell each affected buyer we’ve located the payment and give them a time for the next update. I’d let the sale team resume once new checkouts work and we’ve accounted for the affected payments.
+If you could ask for one more field from the transaction records before deciding, what would it be?
 
-For **B**, zero means our provider has no matching payment. It says nothing about money that went elsewhere. Ten conversations contain an outside payment request, which our fictional marketplace prohibits. I’d temporarily restrict those requests, pause promotion of that listing and get a human investigator to check the account and contact affected buyers. Two reports are still open.
+_This is a fictional fraud analytics case. All numbers and app features are illustrative. We can see payments made through our app, the offers we promoted and the payment links merchants created in our app._
 
-There’s a third party to worry about here. The owner of Shop B might be a victim too.
+## 1. How unusual was the rush?
 
-### Did the seller change, or did somebody take over the account?
+I’d start by making sure we actually had 120 payments. If our app receives three updates confirming the same payment, that’s still one payment. I’d count distinct successful payment IDs from 7 pm until just before 7:10, using only confirmations we’d received by 7:10.
 
-I’d pull a timeline of events the platform recorded. That’s what I mean by **telemetry**. A customer describes what happened to them. Telemetry lets us reconstruct what the product did at the same time.
+For each shop, the median count in the same ten minutes on the previous eight Wednesdays was 12. That’s 1.2 payments per minute on a typical Wednesday. Tonight they’re both averaging 12 per minute, **10 times their usual payment velocity**.
 
-![At 6:42 pm Shop B gets a new administrator. At 6:49 the support contact changes. At 6:55 outside payment requests begin. At 7:04 the first buyer reports a missing order.](@/assets/images/fraud-telemetry-timeline.svg)
+I’d then break those ten minutes into one-minute buckets. Look at what share of the ten-minute total came in the busiest minute.
 
-A new employee could explain the first two changes. The third one is what I’d ask the owner about, using a previously verified contact route. Calling the number that was changed 20 minutes ago would be a particularly unfortunate way of verifying that change.
+- **P** took 60 of its 120 payments in its busiest minute. That’s 50%.
+- **Q** took 18 of 120 in its busiest minute. That’s 15%.
 
-I’d involve the account security team if the owner disputes the changes. If the owner recognises the employee, we still have to investigate the payment requests. The answer changes who needs help and which access we restore.
+If I had to choose now, I’d pick P. But I’d first put the payment counts next to the times our app delivered the offers.
 
-### How would you spot fraud patterns in thousands of chats?
+P’s regular customers got a push notification in one batch at 7:02. P’s busiest minute started at 7:03. Q paid to reach new customers in the local deals section. People saw Q’s offer at different times as they opened the app.
 
-Tomorrow there could be 20,000 support conversations. Here’s how I’d start turning unstructured data into detection signals.
+That timing could explain the different velocity patterns. If that’s what happened, we ought to see the difference in who paid, too.
 
-Take a sample of chats in the languages customers actually use. Ask two reviewers to mark **who requested payment, where the buyer was asked to pay, whether they say they paid, and which sentence supports that conclusion**. Give them an “unclear” option. Review disagreements together.
+## 2. Who paid each shop?
 
-For instance, “Seller ne link bheja” and “Seller ne link nahi bheja” differ by one word. A keyword search for *seller* and *link* would flag both. The second buyer is saying the seller **didn’t** send a link.
+Suppose the interviewer tells you that 95% of Q’s payers are new to the shop. Would you move Q to the front of the queue?
 
-I’d measure how often a simple keyword rule gets these examples wrong. That gives me a baseline for testing whether a machine learning (ML) model that reads the surrounding conversation does any better. Keep an evidence snippet for authorised reviewers, redact personal and payment details, and measure mistakes separately by language. A quote from a buyer and a request written by a seller should never become interchangeable in a policy decision.
+I’d count a payer as **new to the shop** if we saw no successful payment from that account to that shop in the 28 days before 7 pm. Someone who last bought a charger there six weeks ago would count as new by this definition.
 
-So far, we’ve had the luxury of reading the chat. Let’s take it away.
+I’d divide the number of new payers by the number of distinct payers at each shop. Tonight there happen to be 120 distinct accounts at each. If one customer had bought two pairs in separate payments, I’d count them once in the payer mix and twice in payment velocity.
 
-## Medium — What did Google Shopping show the buyer?
+![Of 120 payers at each shop, P has 30 new and 90 returning. Q has 114 new and six returning. Each usually sees 25% new payers.](@/assets/images/fraud-telemetry-payers.svg)
 
-Imagine you work on shopping listings. A customer says, “The earbuds were ₹499 when I clicked. At checkout they wanted another ₹1,000.”
+In the same time slot across the last eight Wednesdays, 25% of each shop’s payers were new. P is right on its usual share with 30 out of 120. Q has 114 out of 120. That’s **84 more new payers than I’d have expected**.
 
-You have the offer shown to the shopper and a way to check the merchant’s public page. You can’t open the shop’s private conversations or look up a bank transfer.
+This is where I’d expect an interviewer to interrupt me.
 
-What would you compare?
+> You just told me we paid to reach new customers. Why are you comparing Q with an ordinary Wednesday?
 
-I’d save the exact product, variant, time, location and offer terms. Then I’d check what it would cost that same shopper to buy that same item. Black earbuds and a black charging case can share a photograph. They really shouldn’t share a row in my price comparison.
+Fair question. Suppose that across similar Bengaluru electronics offers in the same local deals section, 90% of payers are new to the shop. At that rate, I’d expect 108 out of 120. Q is now just **six above expectation**.
 
-Google’s public [price guidance](https://support.google.com/merchants/answer/6324371?hl=en) covers consistency between the submitted price, landing page and checkout. Its [misrepresentation policy](https://support.google.com/merchants/answer/6150127?hl=en-IN) covers misleading offers and business claims. Here’s a hypothetical investigation using those ideas.
+If you’re looking for out-of-pattern movements, the choice of comparison matters. I’ve just gone from 84 unexpected payers to six without changing a single transaction.
 
-### Two stores, the same 80% mismatch rate
+There’s a catch. That 90% benchmark describes people who paid through the advertised offer. Did all 120 of Q’s payers use it?
 
-We check 50 distinct offers at each store during the sale. We can reproduce a price difference on 40 offers at each. If the dashboard stopped here, the cases would look identical.
+## 3. Which link collected the money?
 
-| What we check next | Store 1 | Store 2 |
-| --- | --- | --- |
-| Why does ₹499 become ₹1,499? | Sale ended at 7 pm. Old price still showing. | ₹499 is a deposit. The balance appears at the last step. |
-| When did this start? | All 40 changed at 7 pm. | Seen across several days. |
-| After a fresh product update | 0 of the same 50 still differ | 40 of the same 50 still differ |
+When a shop sets up a deal, our app creates a payment link for it. The merchant can also create separate links to share with customers over chat. For this sale, every payment starts with a link. Its ID stays on the payment record.
 
-For Store 1, I’d stop showing stale offers until the price is correct and check why the update lagged. For Store 2, I’d preserve the offer and checkout evidence and refer the affected listings for policy review. The shopper saw a full price and was asked to make a much larger commitment.
+That **payment link ID** is the field I’d ask for.
 
-Both buyers deserve protection. One store needs a faster price update. The other needs to explain why shoppers only learn the full price at the last step.
+Our app logs the time, merchant account and app installation whenever someone creates a link. These events are called **telemetry**. They let us trace a payment back to the action that made it possible.
 
-There’s also a better way to prioritise the work. Imagine the 40 stale offers got 8,000 clicks while the 40 persistent mismatches got 80. I’d ask Engineering to fix the stale feed immediately while Policy investigates Store 2. A technical fault can hurt more shoppers in the next hour than a deliberate deception.
+I’d match the link on each payment to the one attached to the advertised offer. Then I’d count how many distinct payers used each route.
 
-**How would I measure the fix?** Among eligible shopping clicks we sampled, what fraction led to a verified price mismatch at the time of the click? Sample ordinary traffic as well as reported offers. Track the share we couldn’t verify separately. If our checker breaks on mobile websites, a drop in detected mismatches could be terrible news.
-
-Now take away the listing as well. All you have is the money moving.
-
-## Hard — What can a payments app see?
-
-You’re at a fintech company operating a UPI payments app. Two recipients, P and Q, normally receive 12 successful payments each between 7 and 7:10 pm on a Wednesday. Today each receives 120. Every payment is ₹499.
-
-That’s ₹59,880 going to each recipient in ten minutes.
-
-You can prioritise one for immediate investigation. **Which one?**
-
-If you’re tempted to use the outside payment link from Shop B, I’ve deliberately changed the identifiers. You don’t know if either recipient has anything to do with Shop B.
-
-### What statistical analysis would help here?
-
-I’d start with two velocity patterns. How quickly is money arriving? How quickly is the recipient acquiring new payers?
-
-Here, “new” means this payer hasn’t paid this particular recipient through our app in the 28 days before the ten-minute window. They may have used another app. They may even be old customers returning after a month.
-
-| From 7:00 to 7:10 pm | P | Q |
+| Payment route | P | Q |
 | --- | ---: | ---: |
-| Successful payments | 120 | 120 |
-| Distinct payers | 120 | 120 |
-| Payers we’ve seen pay this recipient before | 90 | 6 |
-| New payers | 30 | 114 |
-| New payer share | 25% | 95% |
+| Advertised link | 116 | 30 |
+| Other links | 4 | 90 |
+| Share through the advertised link | 96.7% | 25% |
 
-![Both recipients have 120 payers. P has 30 new and 90 returning. Q has 114 new and 6 returning. Each usually has a 25 percent new payer share.](@/assets/images/fraud-telemetry-payers.svg)
+Now I can answer my question for Marketing. Of those 60 payments, 59 used the link in the notification. Someone could have forwarded it, so I can’t credit Marketing with all 59 sales. But the timing and the transaction pattern fit their explanation.
 
-For each recipient, take the same ten minutes on the previous four Wednesdays. Each week there were 12 payers, three new. That gives us 12 new payer observations out of 48, or 25%.
+At Q, **90 people used the same separate link**. Our app never displayed it in the local deals section.
 
-If the mix had stayed the same, I’d have expected about 30 new payers out of 120. P has exactly 30. Q has 114.
+Let’s redo the comparison properly for Q.
 
-**Q has 84 more new payers than I’d expect at today’s volume.** That’s a 70 percentage point jump in share. I’d review Q first. I have no basis for telling anyone that 84 people were defrauded.
-
-This is what I look for in out-of-pattern movements. Both recipients grew tenfold. Only one changed the kind of business it appeared to be doing.
-
-### What would make me change my mind?
-
-A merchant running its first sale to new customers could look exactly like Q. I’d compare Q with similar merchants running acquisition campaigns, if we have that information. If those merchants typically see 90% new payers, my expectation changes from 30 to 108. Suddenly Q is six above that benchmark.
-
-Which comparison do I believe? I’d want independent evidence that Q was part of the campaign. Otherwise I’ve just shopped around for a convenient explanation.
-
-I’d also check whether the payments have come from many independent customers, whether several reports describe the same promise, and whether the recipient’s verified business details changed recently. A connection between two accounts is worth investigating. A common payment processor can connect thousands of unrelated stores.
-
-Four Wednesdays are enough to do this calculation on paper. Before relying on it, I’d look at more comparable periods, payday effects, festival sales and how much this share normally varies. A new merchant with four first-time buyers out of four needs a different comparison altogether.
-
-### Build the signal in PostgreSQL
-
-[Download the SQL and sample data](/examples/fraud-telemetry.sql). Run it in a fresh PostgreSQL session. It creates temporary tables for P, Q, a new recipient R and an inactive recipient S. The final exercise covers the review decision below.
-
-There are three different things we could accidentally count here.
-
-- A **delivery of an event**. The same update can arrive twice.
-- A **successful payment**. One person can make two genuine purchases.
-- A **payer–recipient pair**. Those two purchases still bring in just one customer.
-
-Start with the information available at 7:10 pm. A payment at 7:09 that we only heard about at 7:11 can go into the reconciled report later. It couldn’t have informed the alert at 7:10.
-
-The file calls the deduplicated payments available at each decision time `known`. For this example, retries carry the same payment ID and immutable facts. In a stream of changing statuses I’d first resolve the status as it stood at the cutoff. [Razorpay’s webhook guide](https://razorpay.com/docs/webhooks/validate-test/) explains why real integrations need to handle repeated and out-of-order events.
-
-Here’s the part of the query I’d ask an interview candidate to walk me through.
-
-```sql
-SELECT k, payee, payer,
-       count(*) FILTER (
-         WHERE paid_at >= cut - interval '10 minutes'
-       ) AS payments,
-       sum(rupees) FILTER (
-         WHERE paid_at >= cut - interval '10 minutes'
-       ) AS amount,
-       bool_or(paid_at < cut - interval '10 minutes') AS seen_before
-FROM known
-GROUP BY k, payee, payer
-HAVING bool_or(paid_at >= cut - interval '10 minutes');
-```
-
-Take a customer who paid Q on Monday and twice this evening. The query returns one row for tonight, two payments and `seen_before = true`. If I’d put the ten-minute condition in a `WHERE` clause at the top, I’d have deleted Monday. Every single payer would look new.
-
-The file groups these pairs by recipient and window in `features`. Window zero is tonight. Windows one to four are the earlier Wednesdays.
-
-```sql
-SELECT payee, payments, amount, payers, new_payers,
-       round(100.0 * new_payers / nullif(payers, 0), 1) AS new_pct
-FROM features WHERE k = 0 ORDER BY payee;
-```
-
-R comes back at 100% with four payers. S has zero payers and an undefined share. Sorting this column from highest to lowest and handing it to the investigation team would be an interesting way to spend the evening.
-
-## Pro — How many sellers would you delay?
-
-Back at the marketplace, you’ve been given a week to propose a change. The head of Trust & Safety is worried that by the time the first buyer complains, a dozen others may already have paid.
-
-I’d like to catch the next Shop B **before the first complaint**. That one sentence changes how I’d build the model.
-
-### What can we know in time?
-
-Take a snapshot of each active seller at 7 pm. Use only the data the marketplace had by then. In our timeline, the first payment requests started at 6:55 and the first report came at 7:04. We have five minutes of messages we could learn from. We have zero complaints about tonight’s incident.
-
-Here are the first three features I’d try.
-
-| Signal | How I’d calculate it |
-| --- | --- |
-| Reach of outside payment requests | Distinct buyers who received a suspected request in the last ten minutes, divided by all distinct buyers the seller messaged in that period. Keep the counts too. |
-| Change in behaviour | Compare that share with the seller’s own history and similar sellers at that hour. |
-| Sequence of events | Did a change in account access precede a sudden shift in messages to buyers? |
-
-I’d compare a simple rule with a logistic regression, then try a tree model if it helps capture combinations. A change in administrator could be routine. A new administrator who immediately starts sending the same unusual payment request to dozens of buyers deserves a closer look.
-
-The target is a seller actively soliciting prohibited payments at the snapshot time, confirmed by an independent review of the evidence over the following 30 days. A reviewer can use later evidence to establish what happened. The model can’t use tomorrow’s suspension as a clue today.
-
-Train on older dates, leave time for investigations to finish and test on later dates. Check performance separately for new sellers, languages and regions. Keep related accounts together in a separate holdout to see how well the model handles an abuse network it hasn’t seen before.
-
-One uncomfortable question for anyone working on fraud prevention is **who investigated the sellers your old model ignored?**
-
-If the answer is nobody, you don’t know how much abuse you missed. To catch emerging abuse, I’d reserve some review capacity for a random sample from every risk band, record each case’s chance of being picked and weight the audited cases accordingly. Keep unresolved cases visible. Calling them all genuine will flatter the model.
-
-### A 99% accurate model can miss every abusive seller
-
-Suppose we have a fully reviewed historical sample of 10,000 sellers from one evening. Exactly 100 were soliciting outside payments. A model that clears everyone gets 9,900 right.
-
-Now rank the same sellers by risk. Imagine these are the results on that evening, which we kept out of training.
-
-| Review the top… | Abusive | Genuine | Missed abuse |
+| Q’s payers | New | Returning | New share |
 | --- | ---: | ---: | ---: |
-| 50 | 35 | 15 | 65 |
-| 100 | 55 | 45 | 45 |
-| 250 | 70 | 180 | 30 |
+| Advertised link | 27 | 3 | 90% |
+| Separate link | 87 | 3 | 96.7% |
+| Total | 114 | 6 | 95% |
 
-At 100 reviews, **precision** is 55 out of 100 reviewed. **Recall** is 55 out of all 100 abusive sellers. The two happen to match here. At 250 reviews, precision falls to 28% while recall rises to 70%.
+The advertised link has exactly the mix of customers I’d expect. It accounts for only 30 payments. The other 90 are where I’d spend my time.
 
-If my team can review 100 cases, I’d compare the rule and ML model on how many confirmed cases each finds in those 100, how soon it finds them and how many buyers are still exposed. A score of 0.8 shouldn’t be treated as an 80% probability until we’ve checked how often similar scores turn out to be right.
+Could the owner have shared a separate link with a large apartment WhatsApp group? Absolutely. I’d like to know two things about that explanation. Did the link come from a device the shop normally uses? Were the buyers anywhere near the shop?
 
-### What are the next 150 reviews worth?
+## 4. Which device created Q’s second link?
 
-Suppose each seller selected for this extra review has a promotion delayed until a reviewer clears it. The usual protections continue for everyone. Finance and Operations give us three working assumptions for the evening.
+When I ask for device properties here, I mean **the phone that created the link**. The buyers’ phones come into the picture later.
 
-- Acting in time on an abusive seller prevents **₹1,000** in expected losses.
-- Delaying a genuine seller costs **₹200** in lost contribution and extra support.
-- Every review costs **₹50**, whatever the outcome.
+Each time someone installs the merchant app, it gets an installation ID. I’d look up the first session each installation had with Q’s account, then check which one created each link.
 
-At 100 reviews, we’d expect to prevent ₹55,000 in losses. Subtract ₹9,000 for the 45 genuine sellers we delayed and ₹5,000 for the reviews. We’re left with **₹41,000**.
+| Device telemetry | Advertised link | Separate link |
+| --- | --- | --- |
+| Installation history | Active on 26 of the last 28 days | First seen at 6:51 pm |
+| Handset and OS | Samsung, Android | iPhone, iOS |
+| App version | Current for Android | Current for iOS |
+| Installation age at link creation | 83 days | 3 minutes |
 
-Going from 100 to 250 catches 15 more abusive sellers. It also delays 135 more genuine ones.
+An app reinstall could give an old phone a fresh installation ID. The change in handset and operating system makes that explanation less likely. The owner might simply have hired someone who uses an iPhone.
 
-We save another ₹15,000, spend ₹27,000 on delays and pay ₹7,500 for reviews. **Expanding the queue makes us ₹19,500 worse off.**
+How often does Q take payments through a link created on a new device? I’d define “new” once, at the time the link was created. Had we first seen that installation on Q’s account less than an hour earlier?
 
-Try getting the cost of a delay down to ₹25. Leave the model alone.
+In the 28 days before 7 pm, **8 of Q’s 800 payments** came through links like that. Tonight it’s **90 of 120**.
 
-<FraudReview />
+That’s a move from 1% to 75%. All 90 payments trace back to the link created at 6:54 pm. In a full investigation I’d also check comparable sale nights, when shops might bring in extra staff.
 
-At ₹25, those same 150 extra reviews now add ₹4,125 in value. With enough staff, I’d want to test the larger queue. The most useful person to bring into this meeting might be the engineer who can let the rest of a genuine seller’s business carry on while we check one suspicious message.
+I wouldn’t count the new installation, new handset and new operating system as three independent signs of fraud. Changing phones explains all three.
 
-You can get to that decision without a slider. After review costs, the extra 15 catches leave ₹7,500 to cover 135 genuine sellers. Divide the two. If a delay costs less than **₹55.56** on average, the extra reviews start to pay for themselves under these assumptions.
+We can, however, check the apartment WhatsApp group theory. Where were the people who paid?
 
-### Would you review a seller with a 20% chance of abuse?
+## 5. Could these buyers collect the earbuds tonight?
 
-Assume we’ve checked the model on fresh data. Out of every 100 sellers it puts in this group, about 20 turn out to be soliciting payments. What’s one more review worth?
+For this exercise, the app has a coarse location at payment time for some buyers who opted in. I’d use a deliberately generous definition of distance. A buyer counts as far away if their estimated location was over 200 km from the pickup shop.
 
-- On average, the benefit is 20% of ₹1,000, or ₹200.
-- The other 80% of the time we delay a genuine seller. That costs us an average of ₹160 across all reviews.
-- The review itself costs ₹50. We’re down ₹10 per review.
+That’s a useful question for a deal that ends in under two hours. If the shop shipped across India, I’d drop this metric altogether.
 
-If you like the maths, call the probability of abuse *p*. A review pays for itself when **p × ₹1,000 is greater than (1 − p) × ₹200 + ₹50**. Solve for *p* and you get a threshold of about 20.8%. Bring the delay cost down to ₹25 and the threshold falls to 7.3%.
+Here’s what we know about Q’s 120 payers.
 
-Now look back at the extra 150 sellers. Exactly 10% were abusive. That’s why the decision flips. I’d use this calculation to prioritise optional reviews, with a human checking the evidence before taking action against a seller.
+| Location at payment | Advertised link | Separate link |
+| --- | ---: | ---: |
+| Within 200 km | 22 | 8 |
+| Over 200 km away | 2 | 64 |
+| Unknown | 6 | 18 |
+| Total | 30 | 90 |
 
-Here’s the final query from the same SQL file. The `results` view adds up the cases in each risk band so that the top 250 already include the top 100.
+I’d check **location coverage** first. We can locate 24 of 30 payers on one link and 72 of 90 on the other. That’s 80% coverage for both. Among those we can locate, **2 out of 24** on the advertised link were far away, compared with **64 out of 72** on the separate link.
 
-```sql
-SELECT end_rank, found, legitimate, all_abuse-found AS missed,
-       round(100.0*found/end_rank,1) AS precision_pct,
-       round(100.0*found/all_abuse,1) AS recall_pct,
-       1000*found - 200*legitimate - 50*end_rank AS value_rupees
-FROM results WHERE end_rank<=250 ORDER BY end_rank;
-```
+That’s 8.3% versus 88.9%.
 
-### The number I’d push back on is ₹1,000
+Here’s the follow-up I’d ask in an interview.
 
-A confirmed violation tells me the reviewer was right. How much loss did their intervention prevent? If the buyers had already paid before we got there, we might have prevented very little.
+> What if the 24 people who didn’t share their location are exactly the people who would change your answer?
 
-I’d first run the detector silently alongside the existing process. Reconstruct the time of the first risky message, the first alert, the first complaint and the first action. How many buyers received a request in the gap we could realistically have closed?
+Give that argument every possible advantage. Put all six unknown buyers on the advertised link far away. Put all 18 unknown buyers on the separate link right outside the shop.
 
-Then I’d test the additional intervention on borderline cases where both options are acceptable under policy. Keep existing safeguards and mandatory actions in place. Randomly assign eligible sellers to the usual process or the usual process plus faster review. Keep linked sellers in the same group so one operator doesn’t end up on both sides.
+- The advertised link can have at most **8 out of 30** far away, or **26.7%**.
+- The separate link has at least **64 out of 90** far away, or **71.1%**.
 
-Measure confirmed buyer loss from incidents in the next seven days per assigned seller, allowing 30 further days for reports to settle. Include sellers with no losses. Compare the groups, account for the linked groups when calculating uncertainty and check how often genuine sellers were delayed, for how long and how many decisions were overturned. Use the same audit process on both sides. A team that looks harder can find more abuse even when customers are safer.
+![The possible share of distant buyers is 6.7% to 26.7% for the advertised link and 71.1% to 91.1% for the separate link. Even the closest ends are 44.4 percentage points apart.](@/assets/images/fraud-location-bounds.svg)
 
-That’s the part of risk management I’d take to the business review. We can estimate the impact of the policy directly from the difference in buyer losses and operating costs. We don’t need to pretend we know what each blocked seller would have done.
+Regardless of where those 24 buyers were, the gap is at least **44.4 percentage points**. We’re assuming the locations we did observe are accurate. And someone in Hyderabad could easily pay for a friend in Bengaluru. I’d want to know why so many such buyers turned up on one particular link.
 
-## What I’d tell the sale team at 7:20 pm
+## 6. What would you say on the call?
 
-> We found all 12 payments for Shop A in our checkout system. Engineering is reconciling them. Resume promotion once the queue clears and a fresh order goes through.
->
-> For Shop B, ten buyers received requests to pay outside our checkout. Keep that promotion paused. Support should contact the buyers, and account security should verify who made this evening’s account changes. We’re still checking two reports.
+I’d call **Shop Q** using the contact already verified before tonight’s sale.
 
-There’s one product change I’d ask for tomorrow. Give Support a way to record **where the customer was asked to pay**. That one field would have sent the two groups of buyers to the right teams much earlier.
+> “A link created at 6:54 pm has collected ₹44,910. Did someone on your team create it on an iPhone? Where did you share it, and what were buyers told they’d receive?”
 
-If this came up in an interview, that’s where I’d start. You can learn an awful lot about a missing order from the sentence the customer wrote just before “₹499 got debited”.
+If the owner says employees across India paid individually and a colleague is collecting the lot, I’d check for a matching bulk pickup arrangement. If the owner doesn’t recognise the link, I’d send that link and its creation session to the account security team for immediate investigation.
 
-[Try the review decision without the calculator](/practice/#fraud) or work through [what happens when an AI support bot gets a refund decision wrong](/posts/ai-support-trap-refund-analytics/).
+₹44,910 is the value of the 90 payments I’d investigate. We haven’t established how much, if any, was lost.
+
+### How I’d answer the interviewer
+
+> “P had the bigger burst, but 116 of its 120 payments used the advertised link. At Q, a single link created on a newly seen phone collected three quarters of the money. At least 71% of the people who used it were over 200 km from a shop offering pickup tonight. I’d verify that link with Q’s owner first.”
+
+The comparison that settled it for me was **Q versus Q**. Same shop, same price, same ten minutes. The moment I grouped payments by link, I had a specific question the owner could answer.
+
+[Try the case again with less location data](/practice/#fraud)
