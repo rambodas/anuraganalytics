@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="504" viewBox="0 0 700 504" role="img" aria-labelledby="title description">
+  <title id="title">Shop B before the first complaint</title>
+  <desc id="description">A new administrator and contact change preceded outside payment requests. At 7 pm the team could already see five minutes of requests, four minutes before the first report.</desc>
+  <rect width="700" height="504" rx="24" fill="#fff3dc"/>
+  <g font-family="Arial, sans-serif" fill="#102b44" font-size="28">
+    <text x="30" y="55" font-size="35" font-weight="bold">When could we have spotted it?</text>
+    <path d="M153 98V435" stroke="#9a8f7d" stroke-width="4"/>
+    <g font-weight="bold" text-anchor="end">
+      <text x="119" y="122">6:42</text>
+      <text x="119" y="202">6:49</text>
+      <text x="119" y="282">6:55</text>
+      <text x="119" y="444">7:04</text>
+    </g>
+    <circle cx="153" cy="112" r="12"/>
+    <circle cx="153" cy="192" r="12"/>
+    <circle cx="153" cy="272" r="12" fill="#a03919"/>
+    <circle cx="153" cy="434" r="12" fill="#a03919"/>
+    <text x="188" y="122">New administrator added</text>
+    <text x="188" y="202">Support contact changed</text>
+    <text x="188" y="282" fill="#a03919">Outside payment requests begin</text>
+    <rect x="24" y="319" width="652" height="68" rx="14" fill="#006961"/>
+    <text x="119" y="363" text-anchor="end" font-weight="bold" fill="white">7:00</text>
+    <circle cx="153" cy="353" r="10" fill="#ffd18a"/>
+    <text x="188" y="363" fill="white" font-weight="bold">What can we see by now?</text>
+    <text x="188" y="444">First buyer reports a missing order</text>
+    <text x="30" y="484" font-size="22">Evening events · IST · Illustrative sequence</text>
+  </g>
+</svg>

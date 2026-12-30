@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="476" viewBox="0 0 700 476" role="img" aria-labelledby="title description">
+  <title id="title">120 payers each, two different spikes</title>
+  <desc id="description">P has 30 new payers out of 120 and Q has 114. At the historical share of 25%, each would expect 30.</desc>
+  <rect width="700" height="476" rx="24" fill="#fff3dc"/>
+  <g font-family="Arial, sans-serif" fill="#102b44" font-size="27">
+    <text x="32" y="52" font-size="34" font-weight="bold">Who paid in those ten minutes?</text>
+    <rect x="34" y="85" width="26" height="26" rx="5" fill="#a03919"/>
+    <text x="74" y="107">New to recipient</text>
+    <rect x="359" y="85" width="26" height="26" rx="5" fill="#006961"/>
+    <text x="398" y="107">Returning</text>
+    <text x="34" y="171" font-weight="bold">P</text>
+    <text x="666" y="171" text-anchor="end">30 new · 90 returning</text>
+    <rect x="34" y="188" width="158" height="63" fill="#a03919"/>
+    <rect x="192" y="188" width="474" height="63" fill="#006961"/>
+    <text x="113" y="230" font-size="32" text-anchor="middle" font-weight="bold" fill="white">25%</text>
+    <text x="34" y="313" font-weight="bold">Q</text>
+    <text x="666" y="313" text-anchor="end">114 new · 6 returning</text>
+    <rect x="34" y="330" width="600.4" height="63" fill="#a03919"/>
+    <rect x="634.4" y="330" width="31.6" height="63" fill="#006961"/>
+    <text x="113" y="372" font-size="32" text-anchor="middle" font-weight="bold" fill="white">95%</text>
+    <text x="34" y="447">Usual share of new payers for both recipients is 25%.</text>
+  </g>
+</svg>

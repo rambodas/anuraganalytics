@@ -1,0 +1,155 @@
+---
+const options = [
+  { size: 50, abuse: 35, value: "29,500" },
+  { size: 100, abuse: 55, value: "41,000" },
+  { size: 250, abuse: 70, value: "21,500" },
+];
+---
+
+<section
+  class="not-prose text-foreground border-foreground/20 bg-muted/25 my-7 rounded-2xl border p-4 sm:p-6"
+  data-fraud-review
+  aria-label="Compare the value of three review queues"
+>
+  <div class="mb-5 flex items-center justify-between gap-3">
+    <strong class="text-lg">How many would you review?</strong>
+    <button
+      hidden
+      data-reset
+      type="button"
+      class="text-accent px-1 py-2 text-sm font-bold underline underline-offset-4"
+      >Reset</button
+    >
+  </div>
+  <div data-controls hidden>
+    <label class="block text-sm font-semibold">
+      <span class="flex items-center justify-between gap-2">
+        Preventable loss per abusive seller
+        <span data-benefit-label class="text-lg tabular-nums">₹1,000</span>
+      </span>
+      <input
+        type="range"
+        min="0"
+        max="1500"
+        step="100"
+        value="1000"
+        data-benefit
+        class="accent-accent mt-1 mb-3 h-8 w-full cursor-pointer"
+      />
+    </label>
+    <label class="block text-sm font-semibold">
+      <span class="flex items-center justify-between gap-2">
+        Cost of delaying a genuine seller
+        <span data-delay-label class="text-lg tabular-nums">₹200</span>
+      </span>
+      <input
+        type="range"
+        min="0"
+        max="500"
+        step="25"
+        value="200"
+        data-delay
+        class="accent-accent mt-1 mb-2 h-8 w-full cursor-pointer"
+      />
+    </label>
+  </div>
+  <p class="text-sm">Each review costs ₹50. All values cover one day.</p>
+  <div class="mt-4 space-y-2">
+    {
+      options.map(({ size, abuse, value }) => (
+        <div
+          data-size={size}
+          data-abuse={abuse}
+          class="border-foreground/15 bg-background data-[best=true]:bg-accent/10 data-[best=true]:border-accent flex items-center justify-between gap-2 rounded-xl border px-3 py-3"
+        >
+          <div>
+            <div class="text-sm font-bold">{size} reviews</div>
+            <div class="text-foreground/80 mt-1 text-xs">
+              {abuse} abusive · {size - abuse} genuine
+            </div>
+          </div>
+          <span data-net class="text-base font-bold tabular-nums">
+            ₹{value}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+  <div
+    class="mt-4 rounded-xl bg-[#10283f] p-4 pr-12 text-sm leading-relaxed font-semibold text-white sm:pr-4"
+    role="status"
+    data-verdict
+  >
+    Reviewing 100 sellers gives the highest estimated net benefit of ₹41,000.
+  </div>
+</section>
+<script>
+  function setupReview(root: HTMLElement) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "true";
+    const benefit = root.querySelector<HTMLInputElement>("[data-benefit]")!;
+    const delay = root.querySelector<HTMLInputElement>("[data-delay]")!;
+    const reset = root.querySelector<HTMLButtonElement>("[data-reset]")!;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-size]"));
+    const money = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    });
+    reset.hidden = false;
+    root.querySelector<HTMLElement>("[data-controls]")!.hidden = false;
+    function update() {
+      for (const [el, key] of [
+        [benefit, "benefit"],
+        [delay, "delay"],
+      ] as const) {
+        const amount = money.format(el.valueAsNumber);
+        el.setAttribute("aria-valuetext", amount);
+        root.querySelector("[data-" + key + "-label]")!.textContent = amount;
+      }
+      const values = rows.map(row => {
+        const size = Number(row.dataset.size);
+        const abuse = Number(row.dataset.abuse);
+        const value =
+          abuse * benefit.valueAsNumber -
+          (size - abuse) * delay.valueAsNumber -
+          size * 50;
+        row.querySelector("[data-net]")!.textContent = money.format(value);
+        return value;
+      });
+      const best = Math.max(0, ...values);
+      const winners: string[] = [];
+      rows.forEach((row, i) => {
+        const wins = best > 0 && values[i] === best;
+        row.dataset.best = String(wins);
+        if (wins) winners.push(row.dataset.size!);
+      });
+      root.querySelector("[data-verdict]")!.textContent =
+        best === 0
+          ? "None of these queues beats the ₹0 baseline. Keep existing protections and rethink this extra review."
+          : winners.length > 1
+            ? winners.join(" and ") +
+              " reviews tie at " +
+              money.format(best) +
+              ". Pick the smaller queue to delay fewer sellers."
+            : "Reviewing " +
+              winners[0] +
+              " sellers gives the highest estimated net benefit of " +
+              money.format(best) +
+              ".";
+    }
+    reset.addEventListener("click", () => {
+      benefit.value = "1000";
+      delay.value = "200";
+      update();
+    });
+    benefit.addEventListener("input", update);
+    delay.addEventListener("input", update);
+    update();
+  }
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-fraud-review]")
+      .forEach(setupReview);
+  });
+</script>

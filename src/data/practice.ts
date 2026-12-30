@@ -191,6 +191,17 @@ const exercises = [
     answer:
       "Both feeds got 24 readers to act. A adds 4 − 2 = 2 new people. B adds 6 − 4 = 2. The fifth post got more responses in B but the share of readers taking any action stayed at 24%.",
   },
+  {
+    id: "fraud",
+    post: "fraud-detection-trust-safety",
+    skill: "Trust & Safety",
+    question: "Would you review 150 more sellers?",
+    prompt:
+      "An extra 150 reviews catch 15 abusive sellers and delay 135 genuine ones. Each catch prevents ₹1,000 in losses. Each delay costs ₹200 and each review costs ₹50. Should you expand the queue?",
+    hint: "Count the cost of reviewing all 150 sellers, including the confirmed cases.",
+    answer:
+      "I’d keep the smaller queue. We prevent ₹15,000 and spend ₹27,000 on delays plus ₹7,500 on reviews. The extra reviews cost us ₹19,500 net. At ₹25 per delay we’d gain ₹4,125, so I’d explore a quicker check for genuine sellers.",
+  },
 ];
 
 export async function getExercises(locale: string) {
