@@ -81,9 +81,9 @@ export const concepts: Record<string, { title: string; definition: string }> = {
       "A post at the top gets more chances to be read. Comparing raw responses across positions can make a post look better simply because we put it first.",
   },
   fraud: {
-    title: "Location coverage",
+    title: "Payer concentration",
     definition:
-      "Of all distinct payers on a link, what share have a usable location at payment time? Check this before comparing how far away buyers were.",
+      "Rank payer accounts by the amount each paid a shop today. Divide the top five accounts’ combined amount by all collections today. Did a handful of people account for most of the money?",
   },
   smartwatch: {
     title: "Unit economics",

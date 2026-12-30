@@ -195,12 +195,12 @@ const exercises = [
     id: "fraud",
     post: "fraud-detection-trust-safety",
     skill: "Trust & Safety",
-    question: "Could missing locations reverse your decision?",
+    question: "Can the payer mix change while collections stay flat?",
     prompt:
-      "Shop Q offers pickup tonight. On its advertised link, 2 of 30 payers were over 200 km away and 6 had unknown locations. On another link, 18 of 90 were that far away and 60 had unknown locations. The others were nearby. Can you be sure the second link had a higher share of distant buyers?",
-    hint: "Put all six unknowns on the advertised link far away and all 60 on the other link nearby.",
+      "A shop collects ₹20,000 from 200 payments on both days. On Monday, 180 accounts pay. On Tuesday, just 20 accounts pay. Both days, 90% of the accounts are new to this shop. What changed and what would you check?",
+    hint: "Count new payers in absolute numbers. Then divide payments by distinct payers.",
     answer:
-      "No. Among buyers we can locate, the shares are 2/24 (8.3%) and 18/30 (60%). But across all buyers, the advertised link could reach 8/30 (26.7%) while the second could be as low as 18/90 (20%). The ranking can flip. I’d check why location coverage is so different before using this comparison.",
+      "New payers fell from 162 to 18. Payments per payer rose from 1.11 to 10, even though the average ticket stayed at ₹100. I’d check how quickly the same accounts paid again, the top five payers’ share of value and whether the shop started collecting instalments. A volume alert alone would miss this.",
   },
 ];
 
