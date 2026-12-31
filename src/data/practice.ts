@@ -202,6 +202,17 @@ const exercises = [
     answer:
       "We know the method for only 25% of payments. Of those, 80% used a saved QR image. Across all 400 payments the share could be as low as 20% or as high as 95%. We also counted payments, so we can’t say how many distinct customers paid this way. I’d check which apps are missing from the data.",
   },
+  {
+    id: "judgement",
+    post: "analytics-career-in-2027",
+    skill: "Business judgement",
+    question: "How much demand did you miss?",
+    prompt:
+      "After lunch sold out, 120 customers tried to order. They made 200 attempts between them. When the kitchen reopened, 45 of those customers bought lunch. Can you tell your manager you lost 75 sales?",
+    hint: "Count people who left without buying. What else would have to be true to call each one a lost sale?",
+    answer:
+      "75 people tried to order and didn’t buy. Some might have left at checkout anyway. Others may have wanted several meals. I’d report the 75 customers and check what they actually buy when more lunches are available.",
+  },
 ];
 
 export async function getExercises(locale: string) {

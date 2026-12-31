@@ -90,6 +90,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "Pick a unit, such as an order, and compare what you earn with what you spend on it. Remember to account for failed orders.",
   },
+  judgement: {
+    title: "Checking an AI recommendation",
+    definition:
+      "Underline the number in the recommendation. Did you measure it, or did someone assume it? A shop that sold 1,500 fewer meals last week can’t promise 1,500 extra sales next week.",
+  },
 };
 
 // Anchor every rotation to Monday at midnight in India, regardless of the reader's time zone.
