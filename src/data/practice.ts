@@ -195,12 +195,12 @@ const exercises = [
     id: "fraud",
     post: "fraud-detection-trust-safety",
     skill: "Trust & Safety",
-    question: "Can the payer mix change while collections stay flat?",
+    question: "Did 80% of customers pay from a saved QR image?",
     prompt:
-      "A shop collects ₹20,000 from 200 payments on both days. On Monday, 180 accounts pay. On Tuesday, just 20 accounts pay. Both days, 90% of the accounts are new to this shop. What changed and what would you check?",
-    hint: "Count new payers in absolute numbers. Then divide payments by distinct payers.",
+      "A shop received 400 payments. We know how 100 of them started. Of those, 80 used a QR image saved on a phone. What can you tell the investigator?",
+    hint: "How many payments have a known method? Can one person pay twice?",
     answer:
-      "New payers fell from 162 to 18. Payments per payer rose from 1.11 to 10, even though the average ticket stayed at ₹100. I’d check how quickly the same accounts paid again, the top five payers’ share of value and whether the shop started collecting instalments. A volume alert alone would miss this.",
+      "We know the method for only 25% of payments. Of those, 80% used a saved QR image. Across all 400 payments the share could be as low as 20% or as high as 95%. We also counted payments, so we can’t say how many distinct customers paid this way. I’d check which apps are missing from the data.",
   },
 ];
 
