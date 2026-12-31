@@ -83,7 +83,7 @@ export const concepts: Record<string, { title: string; definition: string }> = {
   fraud: {
     title: "Payer concentration",
     definition:
-      "Rank payer accounts by the amount each paid a shop today. Divide the top five accounts’ combined amount by all collections today. Did a handful of people account for most of the money?",
+      "What share of today’s payments came from the account that paid most often? If one account made 181 of 200 payments, its share is 90.5%.",
   },
   smartwatch: {
     title: "Unit economics",
