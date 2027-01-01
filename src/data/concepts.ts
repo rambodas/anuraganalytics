@@ -95,6 +95,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "Underline the number in the recommendation. Did you measure it, or did someone assume it? A shop that sold 1,500 fewer meals last week can’t promise 1,500 extra sales next week.",
   },
+  retries: {
+    title: "Idempotency",
+    definition:
+      "Run the same file twice and you should still have one copy of each order. The same idea applies when you retry a refund. The customer should get the money once.",
+  },
 };
 
 // Anchor every rotation to Monday at midnight in India, regardless of the reader's time zone.

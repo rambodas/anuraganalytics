@@ -213,6 +213,17 @@ const exercises = [
     answer:
       "75 people tried to order and didn’t buy. Some might have left at checkout anyway. Others may have wanted several meals. I’d report the 75 customers and check what they actually buy when more lunches are available.",
   },
+  {
+    id: "retries",
+    post: "practical-data-engineering-interview-questions",
+    skill: "Data engineering",
+    question: "Would you retry all 100 refunds?",
+    prompt:
+      "You send 100 refund requests. The payment company confirms 98 and you hear nothing about the other two. Its records show 99 different customers got their refunds. How many requests would you send again right now?",
+    hint: "If you’ve seen 98 confirmations but 99 refunds went through, what happened to one of the two missing replies?",
+    answer:
+      "None yet. Match your list to the payment company’s records by refund ID. One of the two went through. Ask about the last one. If it’s still processing, wait. If it failed, follow the company’s instructions to retry just that refund. Check that each customer gets the right amount once.",
+  },
 ];
 
 export async function getExercises(locale: string) {
