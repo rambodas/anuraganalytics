@@ -219,10 +219,10 @@ const exercises = [
     skill: "Data engineering",
     question: "Would you retry all 100 refunds?",
     prompt:
-      "A refund job sends 100 requests. You get 98 success responses and two timeouts. The provider’s ledger shows 99 successful refunds for this batch. What do you do next?",
-    hint: "Which request succeeded without an acknowledgement? Could the other one still be processing?",
+      "You send 100 refund requests. The payment company confirms 98 and you hear nothing about the other two. Its records show 99 different customers got their refunds. How many requests would you send again right now?",
+    hint: "If you’ve seen 98 confirmations but 99 refunds went through, what happened to one of the two missing replies?",
     answer:
-      "Match the original request IDs to the ledger. One timeout hid a successful refund. Check the remaining request with the provider. If it’s still pending, wait. If it failed, follow the provider’s retry rules using the same refund ID. Verify that each intended refund appears exactly once for the right amount.",
+      "None yet. Match your list to the payment company’s records by refund ID. One of the two went through. Ask about the last one. If it’s still processing, wait. If it failed, follow the company’s instructions to retry just that refund. Check that each customer gets the right amount once.",
   },
 ];
 

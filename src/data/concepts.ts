@@ -98,7 +98,7 @@ export const concepts: Record<string, { title: string; definition: string }> = {
   retries: {
     title: "Idempotency",
     definition:
-      "A retry should leave you with the same result as one successful run. A refund service can recognise the original request ID and return its receipt without paying twice.",
+      "Run the same file twice and you should still have one copy of each order. The same idea applies when you retry a refund. The customer should get the money once.",
   },
 };
 
