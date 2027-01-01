@@ -1,0 +1,153 @@
+---
+author: Anurag Das
+pubDatetime: 2027-01-02T00:14:00+05:30
+title: "Why Do Buses Arrive Together? A BMTC Case Study"
+thumbnail: ../../assets/images/bmtc-bus-bunching-passenger-wait-cover.jpg
+ogImage: ../../assets/images/bmtc-bus-bunching-passenger-wait-cover.jpg
+slug: bmtc-bus-bunching-passenger-wait
+difficulty: Pro
+featured: true
+draft: false
+tags:
+  - product-analytics
+  - sql
+  - experimentation
+  - mobility
+  - case-study
+description: "Try a Bengaluru bus bunching problem inspired by IISc and BMTC research. Use SQL and a simulator to decide when a bus should wait."
+---
+
+import BusHolding from "@/components/BusHolding.astro";
+
+It’s 8:03 in the morning. You’ve just reached your bus stop in Bengaluru. You can still see the bus you missed.
+
+“When’s the next one?” you ask.
+
+“Usually there’s one every ten minutes.”
+
+It’s 8:15 now. You’re still waiting. And the person who told you ten minutes could be absolutely right.
+
+Now rewind a few minutes. Suppose the bus you missed had waited two minutes at the *previous* stop. You’d have caught it at 8:04. The ten people already on board would each have lost two minutes.
+
+**Could making those ten people wait actually save time for passengers overall?**
+
+This case is inspired by a collaboration between the Bengaluru Metropolitan Transport Corporation (BMTC) and the Indian Institute of Science (IISc). I’ve made up the timetable and passenger counts so you can work through the decision yourself. The figures don’t describe BMTC’s service.
+
+## 1. Why do buses sometimes arrive together?
+
+Imagine three buses leaving ten minutes apart. The middle bus spends an extra three minutes at a signal. Assuming nothing else changes, it now reaches the next stop 13 minutes after the first bus. The third bus is just seven minutes behind it.
+
+Which of the last two buses is likely to spend longer picking up passengers?
+
+If people arrive steadily, the middle bus has nearly twice as many people to pick up as the one behind it. While the middle bus waits for everyone to board, more people gather at the stop ahead. The third bus has fewer people to pick up and gets a little closer again.
+
+Keep that going for a few stops and two buses that left ten minutes apart can pull in together. This happens in [bus networks around the world](https://www2.isye.gatech.edu/~jjb/buses/buses.html). It’s called **bus bunching**. The gap between consecutive buses at a stop is called the **headway**.
+
+One detail I loved in [Article 10 of the IISc and BMTC research booklet](https://cistup.iisc.ac.in/CiSTUP_Website/files/CiSTUP_BMTC%20Research%20Booklet_10Oct2023.pdf) is how the researchers tested an idea on route 276. They used scooters as stand-ins for buses. Riders followed buses along the route and an app told them when to pause and for how long. That let the team try out different waiting times without delaying the passengers on board.
+
+## 2. What does “every ten minutes” mean to a passenger?
+
+Take one stop, one direction and buses that go to the same destination. A bus has just left at 8 am. Here are two ways the next 20 minutes could go.
+
+| Service | Next bus | Bus after that | Average gap |
+| --- | --- | --- | --- |
+| A | 8:10 | 8:20 | 10 min |
+| B | 8:02 | 8:20 | 10 min |
+
+If you walked in at 8:03, you’d wait seven minutes for A and 17 for B. Walk in at 8:01 and you’d prefer B.
+
+Before you scroll, have a guess. If you arrive at random, how long will you wait on average for service B?
+
+Suppose people arrive at a steady average rate of one per minute, without timing their walk to the buses. Everyone fits on the next bus. For simplicity, treat boarding as instant.
+
+During an 18-minute gap, the first person might wait nearly 18 minutes and the last almost zero. On average they wait nine.
+
+| Gap | People | Mean wait | Total wait |
+| --- | ---: | ---: | ---: |
+| 2 min | 2 | 1 min | 2 min |
+| 18 min | 18 | 9 min | 162 min |
+
+Add up all that waiting and divide by the 20 people. **164 ÷ 20 = 8.2 minutes per passenger.** Service A gives you five. Same number of buses, same average gap, 64% more waiting with B.
+
+The trick is deciding who gets a vote in your average. The dashboard gives each gap one vote. Eighteen of our twenty passengers experience the long one.
+
+## 3. Is it worth holding the 8:02?
+
+Let’s go back one stop. You can hold the bus that’s due at 8:02 so it reaches our stop at 8:04. The third bus still comes at 8:20. For now, count only the people on board and the ones arriving at our stop.
+
+The new gaps are four and 16 minutes. Total waiting falls to **4 × 2 + 16 × 8 = 136 passenger-minutes**. We’ve saved 28 minutes across the people at this one stop.
+
+Now look inside the bus.
+
+| On board | Minutes lost | Net saving (min) |
+| ---: | ---: | ---: |
+| 5 | 10 | +18 |
+| 10 | 20 | +8 |
+| 14 | 28 | 0 |
+| 30 | 60 | −32 |
+
+With ten people aboard, I’d try the hold. With 30, I’d let it go. **Fourteen passengers is the break-even point for a two-minute hold.** That assumes a minute standing outside costs the same as a minute sitting inside. Ask someone waiting in the rain whether those minutes feel the same.
+
+Still wondering where 28 minutes came from? Go back to **you at 8:03**.
+
+You now wait one minute instead of 17. You save 16 minutes. Suppose one other person walks up in the same two-minute window. Between you, that’s 32 minutes saved. The two people who were already at the stop by 8:02 wait two extra minutes each. Everybody arriving after 8:04 catches the same bus either way.
+
+That leaves **32 − 4 = 28 minutes saved at the stop**. The ten passengers on board give up 20 minutes between them. Across everyone, we’re eight minutes ahead.
+
+Try this with 14 people on board. A two-minute hold breaks even. Would you still ask the driver to wait for *one* minute?
+
+<BusHolding />
+
+At 14 passengers, a one-minute hold wins by a single minute. The gaps become three and 17, so waiting falls from 164 to 149 minutes. You save 15 at the stop and spend 14 on board. I’d be wary of acting on such a small difference when even the passenger count is an estimate.
+
+## 4. How would you spot this across a route in SQL?
+
+I’d start with the times buses actually left the stop. A GPS device may send 15 updates while a bus is standing still. Collapse those into one departure per trip and stop visit first. Check the trip log too. A missing GPS record can make two perfectly good ten-minute gaps look like one twenty-minute gap.
+
+Here’s a runnable PostgreSQL example for a single stop, route and direction. Each row is one departure, in minutes since 8 am. The first departure starts the clock. `LAG` brings the previous departure onto the same row, so subtracting the two times gives us the gap.
+
+```sql
+WITH departures(service, minute_left) AS (
+  VALUES ('A',0), ('A',10), ('A',20),
+         ('B',0), ('B',2),  ('B',20)
+), gaps AS (
+  SELECT service,
+         minute_left - lag(minute_left) OVER (
+           PARTITION BY service ORDER BY minute_left
+         ) AS gap
+  FROM departures
+)
+SELECT service, round(avg(gap), 1) AS avg_gap,
+       round(sum(gap::numeric * gap) / nullif(2.0 * sum(gap), 0), 1)
+         AS passenger_wait
+FROM gaps
+WHERE gap IS NOT NULL
+GROUP BY service
+ORDER BY service;
+```
+
+Why square the gap? One copy counts how many people arrive. The other, divided by two, gives their average wait. The query returns **10 and 5** for A, **10 and 8.2** for B.
+
+On a full day, calculate gaps separately by route pattern, direction, stop and service day. Pull departures on both sides of the reporting window so you can include people who arrive at 8:59 and board at 9:06. Only count arrivals inside your window.
+
+One more catch. If a metro train empties onto the pavement every few minutes, arrivals come in waves. Use observed arrival times and match each person to the first bus they can board. A ticket record alone won’t tell you how many people couldn’t get on a full bus.
+
+## 5. What should a controller see on Monday morning?
+
+I’d show the time since the last bus left, the predicted arrival of the next one, the number on board and how many people are likely to join at the next few stops.
+
+The number I’d be most nervous about is that **8:20**. Suppose the third bus is actually coming at 8:06. A two-minute hold just swaps the gaps from 2 and 4 to 4 and 2. Total waiting at the stop stays the same. The ten people inside lose 20 minutes between them.
+
+This is where I’d use a prediction model. Start with typical travel times for each stretch at this hour. See whether recent GPS speeds and time spent boarding improve predictions on later days. For each possible hold, replay several plausible arrival times for the following bus. If the recommendation flips with a small forecast error, let the bus go.
+
+For a pilot, use stops where a bus can safely wait without blocking another. Randomly assign comparable route-days to normal operations or the holding policy, balancing weekdays. Holding one bus changes how many people board the next. You can see the same issue in [this ride-hailing experiment](/posts/ride-hailing-ab-test-switchback-experiments/).
+
+Across both groups, measure waiting plus time on board per passenger over the whole route. Also check the longest waits, people unable to board, missed connections and delays at the terminus. Compare uncertainty across route-days. A thousand tickets on one disrupted morning still give us just one morning.
+
+## How I’d answer in an interview
+
+> I’d first check whether we ran fewer buses or ran the same buses unevenly. If it’s spacing, I’d estimate how many people experience each gap. In our example the dashboard says ten minutes either way, but the average passenger waits 8.2 minutes instead of five. Holding the second bus for two minutes saves 28 minutes at the next stop. With ten people on board and the next bus due at 8:20, I’d hold for two minutes. If it’s due at 8:06, I’d let this one go.
+
+And if those ten people are about to miss the last train home, I’d let the bus go. The cost of missing a connection can be much bigger than the two minutes we put in our table.
+
+[Try a different set of bus timings in Practice](/practice/#headway).
