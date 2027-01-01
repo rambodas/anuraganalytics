@@ -213,6 +213,17 @@ const exercises = [
     answer:
       "75 people tried to order and didn’t buy. Some might have left at checkout anyway. Others may have wanted several meals. I’d report the 75 customers and check what they actually buy when more lunches are available.",
   },
+  {
+    id: "retries",
+    post: "practical-data-engineering-interview-questions",
+    skill: "Data engineering",
+    question: "Would you retry all 100 refunds?",
+    prompt:
+      "A refund job sends 100 requests. You get 98 success responses and two timeouts. The provider’s ledger shows 99 successful refunds for this batch. What do you do next?",
+    hint: "Which request succeeded without an acknowledgement? Could the other one still be processing?",
+    answer:
+      "Match the original request IDs to the ledger. One timeout hid a successful refund. Check the remaining request with the provider. If it’s still pending, wait. If it failed, follow the provider’s retry rules using the same refund ID. Verify that each intended refund appears exactly once for the right amount.",
+  },
 ];
 
 export async function getExercises(locale: string) {
