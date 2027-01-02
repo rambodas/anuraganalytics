@@ -14,140 +14,219 @@ tags:
   - experimentation
   - mobility
   - case-study
-description: "Try a Bengaluru bus bunching problem inspired by IISc and BMTC research. Use SQL and a simulator to decide when a bus should wait."
+description: "Two buses pass two minutes apart. Would you hold the second one? Try the Bengaluru bus puzzle, see who gains time and check your answer in SQL."
 ---
 
+import BusStory from "@/components/BusStory.astro";
 import BusHolding from "@/components/BusHolding.astro";
 
-It’s 8:03 in the morning. You’ve just reached your bus stop in Bengaluru. You can still see the bus you missed.
+You reach your bus stop in Bengaluru at **8:03**. You’ve missed a bus by a minute.
 
-“When’s the next one?” you ask.
+“When’s the next one?”
 
-“Usually there’s one every ten minutes.”
+“8:20.”
 
-It’s 8:15 now. You’re still waiting. And the person who told you ten minutes could be absolutely right.
+Seventeen minutes? You thought there was a bus every ten minutes.
 
-Now rewind a few minutes. Suppose the bus you missed had waited two minutes at the *previous* stop. You’d have caught it at 8:04. The ten people already on board would each have lost two minutes.
+There is, on average. Look at these two mornings at the same stop. Only the middle bus changes.
 
-**Could making those ten people wait actually save time for passengers overall?**
+<BusStory view="clock" />
 
-This case is inspired by a collaboration between the Bengaluru Metropolitan Transport Corporation (BMTC) and the Indian Institute of Science (IISc). I’ve made up the timetable and passenger counts so you can work through the decision yourself. The figures don’t describe BMTC’s service.
+At 8:03, you wait **seven minutes** in the first case and **17 minutes** in the second. Move the slider to 8:01. Suddenly the second timetable looks pretty good.
+
+Now imagine you’re the analyst helping plan this route. You have the same buses, the same crew and one decision to make.
+
+> Should we ask the second bus to wait two minutes at the previous stop so it reaches you at 8:04 instead of 8:02?
+
+You’d save 16 minutes. But ten people are already sitting inside that bus. Would you still ask it to wait?
+
+*This is a practice case inspired by research from the Bengaluru Metropolitan Transport Corporation (BMTC) and the Indian Institute of Science (IISc). I’ve made up the times and passenger counts.*
 
 ## 1. Why do buses sometimes arrive together?
 
-Imagine three buses leaving ten minutes apart. The middle bus spends an extra three minutes at a signal. Assuming nothing else changes, it now reaches the next stop 13 minutes after the first bus. The third bus is just seven minutes behind it.
+Say the first bus gets delayed at a signal. By the time it reaches the next stop, a larger crowd has gathered. It takes longer to get everyone on board.
 
-Which of the last two buses is likely to spend longer picking up passengers?
+The second bus now has fewer people to pick up. It leaves a little sooner, catches up a little more and finds an even smaller crowd at the next stop.
 
-If people arrive steadily, the middle bus has nearly twice as many people to pick up as the one behind it. While the middle bus waits for everyone to board, more people gather at the stop ahead. The third bus has fewer people to pick up and gets a little closer again.
+That’s one way [bus bunching](https://www2.isye.gatech.edu/~jjb/buses/buses.html) happens. You can see it in the second timetable. Two buses pass within two minutes of each other. Then there’s an 18-minute gap.
 
-Keep that going for a few stops and two buses that left ten minutes apart can pull in together. This happens in [bus networks around the world](https://www2.isye.gatech.edu/~jjb/buses/buses.html). It’s called **bus bunching**. The gap between consecutive buses at a stop is called the **headway**.
-
-One detail I loved in [Article 10 of the IISc and BMTC research booklet](https://cistup.iisc.ac.in/CiSTUP_Website/files/CiSTUP_BMTC%20Research%20Booklet_10Oct2023.pdf) is how the researchers tested an idea on route 276. They used scooters as stand-ins for buses. Riders followed buses along the route and an app told them when to pause and for how long. That let the team try out different waiting times without delaying the passengers on board.
+If I had the trip logs, I’d check that all three buses ran. Then I’d follow the same buses from stop to stop. Did they leave the depot close together? Or did a ten-minute gap gradually shrink to two? That tells me whether to start with dispatch or look for a delay along the route.
 
 ## 2. What does “every ten minutes” mean to a passenger?
 
-Take one stop, one direction and buses that go to the same destination. A bus has just left at 8 am. Here are two ways the next 20 minutes could go.
+Here’s the interview question I like. **If the average gap is ten minutes, can I tell passengers they’ll wait five minutes on average?**
 
-| Service | Next bus | Bus after that | Average gap |
-| --- | --- | --- | --- |
-| A | 8:10 | 8:20 | 10 min |
-| B | 8:02 | 8:20 | 10 min |
+Let’s send 20 people to the stop, one halfway through each minute, from 8:00:30 to 8:19:30. Everybody fits. We’ll assume they can board right up to the moment the bus leaves.
 
-If you walked in at 8:03, you’d wait seven minutes for A and 17 for B. Walk in at 8:01 and you’d prefer B.
+Start with the first person. If the bus comes at 8:10, they wait 9½ minutes. The next person waits 8½. The last person before that bus waits just half a minute.
 
-Before you scroll, have a guess. If you arrive at random, how long will you wait on average for service B?
+Now look at all 20 people. The taller the bar, the longer that person waits.
 
-Suppose people arrive at a steady average rate of one per minute, without timing their walk to the buses. Everyone fits on the next bus. For simplicity, treat boarding as instant.
+<BusStory view="waits" />
 
-During an 18-minute gap, the first person might wait nearly 18 minutes and the last almost zero. On average they wait nine.
+See the tall bar just after the 8:02 bus? That passenger arrives at 8:02:30 and waits **17½ minutes**. The person who turned up a minute earlier waited just 30 seconds.
 
-| Gap | People | Mean wait | Total wait |
+Let’s split the second chart at 8:02 and add up the bars on either side.
+
+| Time between buses | People | Average wait | Total wait |
 | --- | ---: | ---: | ---: |
-| 2 min | 2 | 1 min | 2 min |
-| 18 min | 18 | 9 min | 162 min |
+| 8:00 to 8:02 | 2 | 1 min | 2 min |
+| 8:02 to 8:20 | 18 | 9 min | 162 min |
 
-Add up all that waiting and divide by the 20 people. **164 ÷ 20 = 8.2 minutes per passenger.** Service A gives you five. Same number of buses, same average gap, 64% more waiting with B.
+The tempting answer is to average 1 and 9. That gives five minutes. But only two people experienced the short gap. **Eighteen people experienced the long one.**
 
-The trick is deciding who gets a vote in your average. The dashboard gives each gap one vote. Eighteen of our twenty passengers experience the long one.
+So I’d add up everyone’s wait and divide by the number of people. That’s **164 ÷ 20 = 8.2 minutes**. With even spacing it’s 100 ÷ 20 = 5 minutes.
+
+I’d put two numbers on the morning dashboard. **Average wait** rose by 64%, from 5 to 8.2 minutes. **The share waiting over ten minutes** went from zero to 40%. That’s eight people who waited longer than the average gap between buses.
 
 ## 3. Is it worth holding the 8:02?
 
-Let’s go back one stop. You can hold the bus that’s due at 8:02 so it reaches our stop at 8:04. The third bus still comes at 8:20. For now, count only the people on board and the ones arriving at our stop.
+Let’s move just the middle bus. The first still comes at 8:00 and the third at 8:20.
 
-The new gaps are four and 16 minutes. Total waiting falls to **4 × 2 + 16 × 8 = 136 passenger-minutes**. We’ve saved 28 minutes across the people at this one stop.
+| Plan | Bus 1 | Bus 2 | Bus 3 |
+| --- | --- | --- | --- |
+| Leave now | 8:00 | **8:02** | 8:20 |
+| Wait two minutes | 8:00 | **8:04** | 8:20 |
 
-Now look inside the bus.
+Before you look at the answer, take a guess. **Of the 30 people in this case, how many actually benefit?** Remember to include the ten already on the bus.
 
-| On board | Minutes lost | Net saving (min) |
-| ---: | ---: | ---: |
-| 5 | 10 | +18 |
-| 10 | 20 | +8 |
-| 14 | 28 | 0 |
-| 30 | 60 | −32 |
+<BusStory view="people" />
 
-With ten people aboard, I’d try the hold. With 30, I’d let it go. **Fourteen passengers is the break-even point for a two-minute hold.** That assumes a minute standing outside costs the same as a minute sitting inside. Ask someone waiting in the rain whether those minutes feel the same.
+Just **two people** benefit. Each saves 16 minutes. Twelve people lose two minutes each. The other 16 see no change.
 
-Still wondering where 28 minutes came from? Go back to **you at 8:03**.
+So what’s our goal? If we want to help more people than we delay, we’d let the bus go. If we want to save the most time overall, we’d hold it.
 
-You now wait one minute instead of 17. You save 16 minutes. Suppose one other person walks up in the same two-minute window. Between you, that’s 32 minutes saved. The two people who were already at the stop by 8:02 wait two extra minutes each. Everybody arriving after 8:04 catches the same bus either way.
+I’d count one minute for one person as one **passenger-minute**. For now, a minute on the bus counts the same as a minute at the stop. The two people who catch the bus save 32 passenger-minutes between them. The other twelve lose 24.
 
-That leaves **32 − 4 = 28 minutes saved at the stop**. The ten passengers on board give up 20 minutes between them. Across everyone, we’re eight minutes ahead.
+### How full is too full?
 
-Try this with 14 people on board. A two-minute hold breaks even. Would you still ask the driver to wait for *one* minute?
+At the stop alone, we save 32 minutes and give back four. That leaves **28 minutes**. Divide by the two minutes each person on board loses. At **14 people on board**, the two-minute hold breaks even.
+
+Set the passenger count to 14 and watch what happens to the **one-minute hold**.
 
 <BusHolding />
 
-At 14 passengers, a one-minute hold wins by a single minute. The gaps become three and 17, so waiting falls from 164 to 149 minutes. You save 15 at the stop and spend 14 on board. I’d be wary of acting on such a small difference when even the passenger count is an estimate.
+A one-minute hold lets one extra person board at 8:03 instead of 8:20. They save 17 minutes. The two people already waiting lose a minute each, leaving 15. With 14 people on board, we’re one minute ahead.
+
+I wouldn’t ask a driver to act on a one-minute advantage if my passenger count might be off by two.
 
 ## 4. How would you spot this across a route in SQL?
 
-I’d start with the times buses actually left the stop. A GPS device may send 15 updates while a bus is standing still. Collapse those into one departure per trip and stop visit first. Check the trip log too. A missing GPS record can make two perfectly good ten-minute gaps look like one twenty-minute gap.
+I’d start with one stop, one direction and one destination. For every person who arrives, find the first bus they can catch. Then subtract the time they arrived.
 
-Here’s a runnable PostgreSQL example for a single stop, route and direction. Each row is one departure, in minutes since 8 am. The first departure starts the clock. `LAG` brings the previous departure onto the same row, so subtracting the two times gives us the gap.
+For example, the passenger who arrives at 8:02:30 boards at 8:20 today. Hold the second bus and they board at 8:04. If you join them to every later departure, you’ll count them twice. Keep only the **first** bus they can board.
+
+### Try all four timetables
+
+This PostgreSQL example runs as is. Each row in `plans` is one timetable. We keep the first and last buses fixed and vary the middle one. Times are minutes after 8:00, so 2.5 means 8:02:30.
+
+<details class="bus-sql">
+<summary>Show the PostgreSQL for all four timetables</summary>
 
 ```sql
-WITH departures(service, minute_left) AS (
-  VALUES ('A',0), ('A',10), ('A',20),
-         ('B',0), ('B',2),  ('B',20)
-), gaps AS (
-  SELECT service,
-         minute_left - lag(minute_left) OVER (
-           PARTITION BY service ORDER BY minute_left
-         ) AS gap
-  FROM departures
+WITH plans(plan, middle_bus) AS (
+  VALUES ('Even', 10), ('Now', 2),
+         ('Hold 1', 3), ('Hold 2', 4)
+), arrivals AS (
+  SELECT n + 0.5 AS arrived
+  FROM generate_series(0, 19) AS g(n)
+), waits AS (
+  SELECT plan, arrived,
+         CASE WHEN arrived <= middle_bus
+              THEN middle_bus ELSE 20
+         END - arrived AS minutes
+  FROM plans CROSS JOIN arrivals
 )
-SELECT service, round(avg(gap), 1) AS avg_gap,
-       round(sum(gap::numeric * gap) / nullif(2.0 * sum(gap), 0), 1)
-         AS passenger_wait
-FROM gaps
-WHERE gap IS NOT NULL
-GROUP BY service
-ORDER BY service;
+SELECT plan, sum(minutes) AS total_wait,
+       round(avg(minutes), 2) AS avg_wait,
+       count(*) FILTER (WHERE minutes > 10) AS long_waits
+FROM waits
+GROUP BY plan
+ORDER BY total_wait;
 ```
 
-Why square the gap? One copy counts how many people arrive. The other, divided by two, gives their average wait. The query returns **10 and 5** for A, **10 and 8.2** for B.
+</details>
 
-On a full day, calculate gaps separately by route pattern, direction, stop and service day. Pull departures on both sides of the reporting window so you can include people who arrive at 8:59 and board at 9:06. Only count arrivals inside your window.
+The `CROSS JOIN` gives each of our 20 passengers a turn on all four timetables. For each of those 80 rows, `CASE` checks whether they made the middle bus. Anyone who missed it waits until 8:20.
 
-One more catch. If a metro train empties onto the pavement every few minutes, arrivals come in waves. Use observed arrival times and match each person to the first bus they can board. A ticket record alone won’t tell you how many people couldn’t get on a full bus.
+| Plan | Total minutes | Mean wait | Over 10 min |
+| --- | ---: | ---: | ---: |
+| Even | 100 | 5.00 | 0 |
+| Hold 2 | 136 | 6.80 | 6 |
+| Hold 1 | 149 | 7.45 | 7 |
+| Now | 164 | 8.20 | 8 |
+
+Notice that **164 − 136 = 28**. That matches the 32 minutes saved by the two extra passengers, less the four lost by the two already waiting. To include the ten people on board, subtract 20. We’re back to eight minutes saved.
+
+### What if we only have bus GPS data?
+
+You can still estimate waiting time if people arrive steadily. First turn repeated GPS updates into one departure per bus trip and stop visit. Then calculate the gap between each departure and the one before it.
+
+Here are three buses travelling from stop A to stop B. Which stop would you investigate first?
+
+| Stop | Three departures | Gaps |
+| --- | --- | --- |
+| A | 8:00, 8:10, 8:20 | 10, 10 |
+| B | 8:12, 8:14, 8:32 | 2, 18 |
+
+Read across row B. The gap before the 8:14 bus is 14 − 12 = 2 minutes. That’s what `LAG` helps us do. It looks up the previous departure at the same stop. Each row in the query is one bus departure, in minutes after 8:00.
+
+<details class="bus-sql">
+<summary>Show the PostgreSQL using LAG</summary>
+
+```sql
+WITH departures(stop, minute_left) AS (
+  VALUES ('A', 0), ('A', 10), ('A', 20),
+         ('B', 12), ('B', 14), ('B', 32)
+), gaps AS (
+  SELECT stop, minute_left - lag(minute_left) OVER (
+    PARTITION BY stop ORDER BY minute_left
+  ) AS gap
+  FROM departures
+)
+SELECT stop, avg(gap) AS avg_gap,
+       round(sum(gap * gap / 2.0)
+             / nullif(sum(gap), 0), 2) AS est_wait
+FROM gaps
+WHERE gap IS NOT NULL
+GROUP BY stop
+ORDER BY stop;
+```
+
+</details>
+
+Both stops average ten minutes between buses. Stop A has an estimated **five-minute** wait. At B it’s **8.2 minutes**. Look at the trip times from A to B. The first and third buses took 12 minutes each. The middle one took **four**. I’d verify that timestamp and check whether all three served the same stops before drawing conclusions.
+
+Why multiply the gap by itself? For the 18-minute gap we had 18 people waiting nine minutes each. That’s just **18 × 18 ÷ 2**. The query repeats that calculation for each gap.
+
+On a real route, separate trips by service day, route, direction and stop before using `LAG`. Verify missing trips against dispatch records. A gap in the GPS feed can look just like a gap in service.
+
+And if a Metro train drops 40 people at the stop together, I’d get actual arrival and boarding counts. The steady trickle we assumed just turned into a queue.
 
 ## 5. What should a controller see on Monday morning?
 
-I’d show the time since the last bus left, the predicted arrival of the next one, the number on board and how many people are likely to join at the next few stops.
+One piece of information could reverse our decision. **Where’s the third bus?**
 
-The number I’d be most nervous about is that **8:20**. Suppose the third bus is actually coming at 8:06. A two-minute hold just swaps the gaps from 2 and 4 to 4 and 2. Total waiting at the stop stays the same. The ten people inside lose 20 minutes between them.
+Go back to the simulator. Set ten people on board and move the third bus from 8:20 to **8:06**. Now the two-minute hold simply swaps the gaps from 2 and 4 minutes to 4 and 2. The total wait at the stop stays the same. The ten people on board still lose 20 minutes between them.
 
-This is where I’d use a prediction model. Start with typical travel times for each stretch at this hour. See whether recent GPS speeds and time spent boarding improve predictions on later days. For each possible hold, replay several plausible arrival times for the following bus. If the recommendation flips with a small forecast error, let the bus go.
+### What if the forecast is sometimes wrong?
 
-For a pilot, use stops where a bus can safely wait without blocking another. Randomly assign comparable route-days to normal operations or the holding policy, balancing weekdays. Holding one bus changes how many people board the next. You can see the same issue in [this ride-hailing experiment](/posts/ride-hailing-ab-test-switchback-experiments/).
+Suppose we find four comparable mornings in our example. On three mornings the third bus came at 8:20. On one it came at 8:06. We have to choose before we know which morning we’re getting.
 
-Across both groups, measure waiting plus time on board per passenger over the whole route. Also check the longest waits, people unable to board, missed connections and delays at the terminus. Compare uncertainty across route-days. A thousand tickets on one disrupted morning still give us just one morning.
+<BusStory view="forecast" />
+
+With a one-minute hold we save 5 + 5 + 5 − 9 = **6 minutes**. With two minutes we save 8 + 8 + 8 − 20 = **4 minutes**.
+
+**The two-minute hold wins on three mornings out of four. The one-minute hold saves more time across all four.** I’d want to know how costly a wrong call is before I ask how often we get it right.
+
+Would I change a route based on four mornings? No. I’d replay many more days using only information available at departure. If the shorter hold still looks promising, I’d test it at a stop with space to wait safely.
+
+I’d randomly assign comparable days on the whole route to usual service or the new rule. One bus affects the next, just as [one rider’s booking affects another rider](/posts/ride-hailing-ab-test-switchback-experiments/). I’d compare total waiting and travel time per passenger, the share waiting over ten minutes and how often people couldn’t board. I’d check that the gains held up across days and that we hadn’t moved the queue to the next stop.
+
+There’s a lovely local example of testing an idea before asking passengers to try it. In [Article 10 of the IISc and BMTC research booklet](https://cistup.iisc.ac.in/CiSTUP_Website/files/CiSTUP_BMTC%20Research%20Booklet_10Oct2023.pdf), the team describes using scooters to follow buses on route 276. An app told the scooter riders when to pause and for how long.
 
 ## How I’d answer in an interview
 
-> I’d first check whether we ran fewer buses or ran the same buses unevenly. If it’s spacing, I’d estimate how many people experience each gap. In our example the dashboard says ten minutes either way, but the average passenger waits 8.2 minutes instead of five. Holding the second bus for two minutes saves 28 minutes at the next stop. With ten people on board and the next bus due at 8:20, I’d hold for two minutes. If it’s due at 8:06, I’d let this one go.
+> I’d check whether we lost a trip or the buses got closer together. In this example, the average gap stayed at ten minutes, but eight of 20 passengers waited longer than that. If the next bus is 18 minutes behind and ten people are on board, holding for two minutes saves eight minutes overall. If the next bus is close, I’d let this one go. I’d test the rule across the route before extending it.
 
-And if those ten people are about to miss the last train home, I’d let the bus go. The cost of missing a connection can be much bigger than the two minutes we put in our table.
-
-[Try a different set of bus timings in Practice](/practice/#headway).
+[Try the same decision with a different timetable in Practice](/practice/#headway).

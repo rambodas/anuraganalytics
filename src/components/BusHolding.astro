@@ -45,7 +45,7 @@
     </label>
   </div>
   <div class="mb-3 text-xs font-bold tracking-widest uppercase">
-    Gaps between buses
+    Compare the gaps and the time saved
   </div>
   {
     [0, 1, 2].map(hold => (
@@ -54,7 +54,7 @@
           <span class="font-bold">
             {hold === 0 ? "Leave now" : "Hold " + hold + " min"}
           </span>
-          <span data-net />
+          <span class="font-semibold" data-net />
         </div>
         <div
           class="mt-1 flex h-3 gap-0.5 overflow-hidden rounded-full"
@@ -69,6 +69,7 @@
             <span data-gap />
           </>
         </div>
+        <div class="mt-1 text-xs leading-relaxed" data-cost />
       </div>
     ))
   }
@@ -110,6 +111,14 @@
         second.style.flex = String(end - gap);
         row.querySelector("[data-gap]")!.textContent = end - gap + " min";
         const saved = wait(2) - wait(gap) - people * hold;
+        row.querySelector("[data-cost]")!.textContent =
+          hold === 0
+            ? "Waiting at the stop totals " + wait(2) + " min"
+            : wait(2) -
+              wait(gap) +
+              " saved at the stop − " +
+              people * hold +
+              " lost on board";
         row.querySelector("[data-net]")!.textContent =
           hold === 0
             ? "Baseline"

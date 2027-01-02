@@ -1,0 +1,527 @@
+---
+interface Props {
+  view: "clock" | "waits" | "people" | "forecast";
+}
+const { view } = Astro.props;
+const schedules = [
+  { name: "Even spacing", middle: 10 },
+  { name: "Bunched buses", middle: 2 },
+];
+const groups = [
+  {
+    n: 2,
+    label: "Arrive between 8:02 and 8:04",
+    detail: "Catch the 8:04 instead of the 8:20",
+    effect: "2 × 16 min saved",
+    net: "+32",
+    kind: "gain",
+  },
+  {
+    n: 2,
+    label: "Already waiting by 8:02",
+    detail: "Board at 8:04 instead of 8:02",
+    effect: "2 × 2 min lost",
+    net: "−4",
+    kind: "loss",
+  },
+  {
+    n: 10,
+    label: "Already on bus 2",
+    detail: "Sit through the hold at the previous stop",
+    effect: "10 × 2 min lost",
+    net: "−20",
+    kind: "loss",
+  },
+  {
+    n: 16,
+    label: "Arrive after 8:04",
+    detail: "Catch the 8:20 either way",
+    effect: "16 × 0 min",
+    net: "0",
+    kind: "same",
+  },
+];
+---
+
+<section
+  class="bus-story not-prose"
+  aria-label={{
+    clock: "Compare two bus timetables",
+    waits: "Individual passenger waits",
+    people: "Time gained and lost across 30 passengers",
+    forecast:
+      "Minutes saved on each of four mornings compared with leaving now",
+  }[view]}
+>
+  {
+    view === "clock" && (
+      <div data-bus-clock>
+        <div class="eyebrow">Your stop · 8:00 to 8:20</div>
+        <label class="pair">
+          You arrive at <span data-arrival>8:03</span>
+          <input
+            hidden
+            type="range"
+            aria-label="Your arrival time"
+            value="3"
+            min="1"
+            max="19"
+          />
+        </label>
+        {schedules.map(({ name, middle }) => (
+          <div class="line" data-middle={middle}>
+            <div class="pair">
+              {name}
+              <span class="pill" data-delay>
+                {middle === 10 ? 7 : 17} min wait
+              </span>
+            </div>
+            <div class="ticks" aria-hidden="true">
+              <div class="rail" />
+              <div
+                data-distance
+                style={`left:15%;width:${middle === 10 ? 35 : 85}%`}
+              />
+              {[0, middle, 20].map(t => (
+                <svg
+                  class="vehicle"
+                  style={`left:${t * 5}%`}
+                  viewBox="0 0 24 29"
+                  fill="currentColor"
+                >
+                  <rect x="4" y="20" width="4.2" height="8" rx="1.4" />
+                  <rect x="16" y="20" width="4.2" height="8" rx="1.4" />
+                  <rect x="1" y="1" width="22" height="24" rx="5" />
+                  <path d="M4 7h16v9H4zM8 3h8v2H8z" fill="var(--paper)" />
+                  <circle cx="6" cy="20.5" r="1.7" fill="#ffd57b" />
+                  <circle cx="18" cy="20.5" r="1.7" fill="#ffd57b" />
+                </svg>
+              ))}
+              <span data-pin />
+            </div>
+            <div class="fine">
+              Buses at 8:00, 8:{middle === 10 ? "10" : "02"} and 8:20
+            </div>
+          </div>
+        ))}
+        <div class="key">
+          <i /> Your wait from arrival to boarding
+        </div>
+        <span class="sr-only" aria-live="polite" data-readout />
+      </div>
+    )
+  }
+  {
+    view === "waits" && (
+      <div>
+        <div class="eyebrow">Each bar is one passenger</div>
+        <div class="key">
+          <i class="normal" /> Up to 10 min <i /> Over 10 min
+        </div>
+        {schedules.map(({ name, middle }) => {
+          const waits = Array.from(
+            { length: 20 },
+            (_, i) => (middle > i ? middle : 20) - i - 0.5
+          );
+          const total = waits.reduce((a, b) => a + b, 0);
+          return (
+            <div class="line">
+              <div class="pair">
+                {name}
+                <span>{total / 20} min avg</span>
+              </div>
+              <div class="plot" aria-hidden="true">
+                <div class="rule">
+                  <span>10 min</span>
+                </div>
+                {waits.map(v => (
+                  <span
+                    class:list={{ long: v > 10 }}
+                    style={`height:${v * 5}%`}
+                  />
+                ))}
+              </div>
+              <div class="axis">
+                <span>8:00</span>
+                <span>Arrival time</span>
+                <span>8:20</span>
+              </div>
+              <div class="fine">
+                {total} min in total · {waits.filter(v => v > 10).length} of 20
+                wait over 10 min
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    )
+  }
+  {
+    view === "people" && (
+      <div>
+        <div class="eyebrow">What changes if bus 2 waits?</div>
+        {groups.map(({ n, label, detail, effect, net, kind }) => (
+          <div class:list={["line", kind]}>
+            <div class="pair">{label}</div>
+            <div class="fine">{detail}</div>
+            <div class="faces" aria-hidden="true">
+              {Array.from({ length: n }, () => (
+                <svg viewBox="0 0 14 24" fill="currentColor">
+                  <circle cx="7" cy="4" r="3.5" />
+                  <path d="M5 9h4q4 0 4 4v4h-2v-4h-1v10H7.7v-6H6.3v6H4V13H3v4H1v-4q0-4 4-4" />
+                </svg>
+              ))}
+            </div>
+            <div class="pair amount">
+              {effect} <span>{net} min</span>
+            </div>
+          </div>
+        ))}
+        <div class="total">
+          <div class="pair">
+            Total time saved <span>8 min</span>
+          </div>
+          32 − 4 − 20 = 8 minutes across 30 people
+        </div>
+      </div>
+    )
+  }
+  {
+    view === "forecast" && (
+      <div>
+        <div class="eyebrow">Four mornings · 10 people on board</div>
+        <div class="fine mt-2">
+          Each column is one morning. The time is when bus 3 arrives. Compare
+          both holds with leaving now.
+        </div>
+        {[1, 2].map(hold => {
+          const changes = [20, 20, 20, 6].map(
+            time => hold * (time - 4 - hold - 10)
+          );
+          return (
+            <div class="line">
+              <div class="pair">
+                Hold {hold} min{" "}
+                <span class="result">
+                  {changes.reduce((a, b) => a + b)} min saved
+                </span>
+              </div>
+              <div class="days">
+                {changes.map((change, i) => (
+                  <div>
+                    <span class="fine">{i === 3 ? "8:06" : "8:20"}</span>
+                    <div class="bars" aria-hidden="true">
+                      <span
+                        style={
+                          change > 0
+                            ? "bottom:65%;height:" + change * 3 + "%"
+                            : "top:35%;height:" + -change * 3 + "%"
+                        }
+                      />
+                    </div>
+                    <span class="amount">
+                      {change > 0 ? "+" : ""}
+                      {change}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        <div class="key">
+          <i class="normal" /> Min saved <i /> Min lost
+        </div>
+      </div>
+    )
+  }
+</section>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-bus-clock]").forEach(root => {
+      if (root.dataset.ready) return;
+      const slider = root.querySelector("input")!;
+      function draw() {
+        const t = slider.valueAsNumber;
+        const time = "8:" + String(t).padStart(2, "0");
+        root.querySelector("[data-arrival]")!.textContent = time;
+        slider.setAttribute("aria-valuetext", time);
+        const summary = [time];
+        root.querySelectorAll<HTMLElement>("[data-middle]").forEach(row => {
+          const mid = Number(row.dataset.middle);
+          const wait = (t <= mid ? mid : 20) - t;
+          const label = wait === 0 ? "Board now" : wait + " min wait";
+          row.querySelector("[data-delay]")!.textContent = label;
+          row.querySelector<HTMLElement>("[data-pin]")!.style.left =
+            t * 5 + "%";
+          const line = row.querySelector<HTMLElement>("[data-distance]")!;
+          line.style.left = t * 5 + "%";
+          line.style.width = wait * 5 + "%";
+          summary.push(
+            (mid === 10 ? "Even spacing, " : "Bunched buses, ") + label
+          );
+        });
+        root.querySelector("[data-readout]")!.textContent = summary.join(". ");
+      }
+      slider.hidden = false;
+      slider.addEventListener("input", draw);
+      draw();
+      root.dataset.ready = "true";
+    });
+  });
+</script>
+<style>
+  .bus-story {
+    --teal: #087669;
+    --orange: #b84915;
+    --paper: #fff9ef;
+    --ink: #112e43;
+    background: var(--paper);
+    color: var(--ink);
+    padding: clamp(14px, 3vw, 26px);
+    margin: 1.6rem 0;
+    border-radius: 18px;
+    border: 1px solid #ddcbaa;
+    font-size: 1rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  :global([data-theme="dark"]) .bus-story {
+    --paper: #0d171d;
+    --ink: #f1f3f5;
+    --teal: #56d7c4;
+    --orange: #ffa46d;
+    border-color: #334550;
+  }
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--teal);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .pair,
+  .axis {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25em;
+    font-weight: 750;
+  }
+  label {
+    margin-top: 0.8em;
+  }
+  input {
+    width: 100%;
+    height: 36px;
+    cursor: pointer;
+    accent-color: var(--orange);
+  }
+  [data-arrival] {
+    color: var(--orange);
+    font-size: 1.25rem;
+  }
+  .line {
+    border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent);
+    padding-top: 1em;
+    margin-top: 0.85em;
+  }
+  .pill {
+    font-size: 0.87rem;
+    color: var(--orange);
+  }
+  .ticks {
+    position: relative;
+    height: 60px;
+    margin: 0.6rem 12px 0;
+  }
+  .rail,
+  [data-distance] {
+    position: absolute;
+    top: 34px;
+    height: 4px;
+    background: var(--ink);
+    opacity: 0.23;
+    width: 100%;
+  }
+  [data-distance] {
+    height: 6px;
+    top: 33px;
+    opacity: 1;
+    background: var(--orange);
+    border-radius: 4px;
+  }
+  .vehicle,
+  [data-pin] {
+    position: absolute;
+    transform: translateX(-50%);
+    width: 22px;
+    top: 3px;
+    color: var(--teal);
+  }
+  [data-pin] {
+    left: 15%;
+    background: var(--orange);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    top: 30px;
+    outline: 2px solid var(--paper);
+  }
+  .key,
+  .fine,
+  .axis {
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+  .key {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    margin-top: 1em;
+    flex-wrap: wrap;
+  }
+  .key i {
+    width: 15px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--orange);
+  }
+  .key i.normal {
+    background: var(--teal);
+  }
+  .key i + i {
+    margin-left: 0.45rem;
+  }
+  .plot {
+    height: 126px;
+    margin: 0.7rem 0 0.3rem 3.1rem;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    position: relative;
+    border-bottom: 1px solid var(--ink);
+  }
+  .plot > span {
+    flex: 1;
+    background: var(--teal);
+    border-radius: 3px 3px 0 0;
+  }
+  .plot > span.long {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--orange) 0 4px,
+      color-mix(in srgb, var(--orange) 65%, var(--paper)) 4px 7px
+    );
+  }
+  .rule {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    border-top: 1px dashed var(--ink);
+  }
+  .rule span {
+    position: absolute;
+    right: calc(100% + 6px);
+    transform: translateY(-55%);
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+  .axis {
+    margin: 0 0 0.9rem 3.1rem;
+    font-size: 0.75rem;
+  }
+  .faces {
+    display: flex;
+    gap: 2px;
+    margin: 0.65rem 0 0.2rem;
+  }
+  .faces svg {
+    height: 25px;
+    width: 15px;
+    min-width: 0;
+  }
+  .amount {
+    font-size: 0.9rem;
+  }
+  .gain .faces,
+  .gain .amount {
+    color: var(--teal);
+  }
+  .loss .faces,
+  .loss .amount {
+    color: var(--orange);
+  }
+  .total {
+    background: #10283f;
+    color: #fff;
+    border-radius: 12px;
+    padding: 0.95rem;
+    margin-top: 1.1em;
+    font-size: 0.85rem;
+  }
+  .total .pair {
+    color: #ffd28c;
+    font-size: 1.08rem;
+    margin-bottom: 0.2em;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
+    margin-top: 0.6rem;
+  }
+  .days .amount,
+  .result {
+    color: var(--teal);
+  }
+  .days > div:last-child .amount {
+    color: var(--orange);
+  }
+  .bars {
+    height: 95px;
+    position: relative;
+  }
+  .bars:before {
+    content: "";
+    position: absolute;
+    top: 35%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--ink);
+  }
+  .bars span {
+    width: 44%;
+    position: absolute;
+    left: 28%;
+    background: var(--teal);
+    border-radius: 3px 3px 0 0;
+  }
+  .days > div:last-child .bars span {
+    background: var(--orange);
+    border-radius: 0 0 3px 3px;
+  }
+  :global(#article details.bus-sql) {
+    display: block;
+    max-width: 100%;
+    user-select: text;
+    margin: 1rem 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  :global(#article details.bus-sql summary) {
+    font-weight: 700;
+    padding: 1rem;
+    font-size: 1rem;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  :global(#article details.bus-sql pre) {
+    margin: 0;
+    cursor: text;
+    overflow-x: auto;
+  }
+</style>
