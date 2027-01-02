@@ -224,6 +224,17 @@ const exercises = [
     answer:
       "None yet. Match your list to the payment company’s records by refund ID. One of the two went through. Ask about the last one. If it’s still processing, wait. If it failed, follow the company’s instructions to retry just that refund. Check that each customer gets the right amount once.",
   },
+  {
+    id: "headway",
+    post: "bmtc-bus-bunching-passenger-wait",
+    skill: "Passenger waiting time",
+    question: "Should the 9:04 bus wait a minute?",
+    prompt:
+      "Buses leave a stop at 9:00, 9:04 and 9:16. People arrive evenly, one per minute on average. You can hold the middle bus upstream so it leaves this stop at 9:05. Eight people are on board. Everyone fits. Would the hold save time overall?",
+    hint: "Who would catch the 9:05 but miss the 9:04? Who else has to wait an extra minute?",
+    answer:
+      "Let it go. One person arriving between 9:04 and 9:05 saves 11 minutes. The four already waiting each lose a minute, so the stop gains seven minutes. The eight on board lose eight. The hold costs one minute overall.",
+  },
 ];
 
 export async function getExercises(locale: string) {

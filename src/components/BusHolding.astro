@@ -1,0 +1,158 @@
+<section
+  aria-label="Bus holding experiment"
+  hidden
+  class="not-prose text-foreground border-foreground/20 bg-muted/20 my-8 rounded-2xl border p-4 sm:p-6"
+  data-holding
+  data-pagefind-ignore
+>
+  <div class="flex items-center justify-between gap-3">
+    <strong class="text-lg">You’re the controller</strong>
+    <button
+      type="button"
+      class="text-accent p-2 text-sm underline underline-offset-4">Reset</button
+    >
+  </div>
+  <div class="mt-1 text-sm leading-relaxed">
+    At the next stop, the first bus leaves at 8:00. The second is due at 8:02.
+    One person arrives per minute on average.
+  </div>
+  <div class="my-4 grid gap-3 sm:grid-cols-2 sm:gap-7">
+    <label class="text-sm font-semibold">
+      <span class="flex justify-between"
+        >People on bus 2 <span data-count></span></span
+      >
+      <input
+        aria-label="People on bus 2"
+        class="accent-accent h-9 w-full cursor-pointer"
+        type="range"
+        min="0"
+        max="40"
+        value="10"
+      />
+    </label>
+    <label class="text-sm font-semibold">
+      <span class="flex justify-between"
+        >Bus 3 due at <span data-clock></span></span
+      >
+      <input
+        aria-label="Bus 3 due at"
+        class="accent-accent h-9 w-full cursor-pointer"
+        type="range"
+        min="6"
+        max="24"
+        value="20"
+      />
+    </label>
+  </div>
+  <div class="mb-3 text-xs font-bold tracking-widest uppercase">
+    Compare the gaps and the time saved
+  </div>
+  {
+    [0, 1, 2].map(hold => (
+      <div class="mb-3 text-sm" data-option>
+        <div class="flex flex-wrap justify-between gap-1">
+          <span class="font-bold">
+            {hold === 0 ? "Leave now" : "Hold " + hold + " min"}
+          </span>
+          <span class="font-semibold" data-net />
+        </div>
+        <div
+          class="mt-1 flex h-3 gap-0.5 overflow-hidden rounded-full"
+          aria-hidden="true"
+        >
+          <div class="bg-[#0e807c] dark:bg-[#51cbc3]" />
+          <div class="bg-[#e2762e] dark:bg-[#ff9b5c]" />
+        </div>
+        <div class="mt-1 flex justify-between text-xs">
+          <>
+            <span>{2 + hold} min</span>
+            <span data-gap />
+          </>
+        </div>
+        <div class="mt-1 text-xs leading-relaxed" data-cost />
+      </div>
+    ))
+  }
+  <div
+    class="rounded-xl bg-[#10283f] p-4 text-sm leading-relaxed text-white"
+    role="status"
+  >
+    <strong data-choice class="block text-base text-[#ffd18a]"></strong>
+    <span data-reason></span>
+  </div>
+  <div class="mt-3 text-xs leading-relaxed">
+    Minutes saved or lost across all passengers compared with leaving now. If
+    two options tie, take the shorter hold.
+  </div>
+</section>
+
+<script>
+  function setup(root: HTMLElement) {
+    if (root.dataset.ready) return;
+    const [load, third] = Array.from(root.querySelectorAll("input"));
+    const options = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-option]")
+    );
+    function update() {
+      const people = load.valueAsNumber;
+      const end = third.valueAsNumber;
+      const time = "8:" + String(end).padStart(2, "0");
+      third.setAttribute("aria-valuetext", time);
+      root.querySelector("[data-count]")!.textContent = String(people);
+      root.querySelector("[data-clock]")!.textContent = time;
+      // Uniform arrivals at one per minute. Each gap contributes half its square.
+      const wait = (gap: number) => (gap ** 2 + (end - gap) ** 2) / 2;
+      const savings = options.map((row, hold) => {
+        const gap = 2 + hold;
+        const [first, second] = Array.from(
+          row.querySelectorAll<HTMLElement>("[aria-hidden] > div")
+        );
+        first.style.flex = String(gap);
+        second.style.flex = String(end - gap);
+        row.querySelector("[data-gap]")!.textContent = end - gap + " min";
+        const saved = wait(2) - wait(gap) - people * hold;
+        row.querySelector("[data-cost]")!.textContent =
+          hold === 0
+            ? "Waiting at the stop totals " + wait(2) + " min"
+            : wait(2) -
+              wait(gap) +
+              " saved at the stop − " +
+              people * hold +
+              " lost on board";
+        row.querySelector("[data-net]")!.textContent =
+          hold === 0
+            ? "Baseline"
+            : saved === 0
+              ? "Break even"
+              : Math.abs(saved) + " min " + (saved > 0 ? "saved" : "lost");
+        return saved;
+      });
+      const best = savings.indexOf(Math.max(...savings));
+      root.querySelector("[data-choice]")!.textContent =
+        best === 0
+          ? "Leave now."
+          : "Hold for " + best + (best === 1 ? " minute." : " minutes.");
+      const example = best || 1;
+      root.querySelector("[data-reason]")!.textContent =
+        "With a " +
+        example +
+        "-minute hold, people at the stop save " +
+        (wait(2) - wait(2 + example)) +
+        " min in total. People on board lose " +
+        people * example +
+        " min.";
+    }
+    root.addEventListener("input", update);
+    root.querySelector("button")!.addEventListener("click", () => {
+      load.value = load.defaultValue;
+      third.value = third.defaultValue;
+      update();
+    });
+    update();
+    root.dataset.ready = "true";
+    root.hidden = false;
+  }
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-holding]").forEach(setup);
+  });
+</script>

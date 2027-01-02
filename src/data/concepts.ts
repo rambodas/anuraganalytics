@@ -100,6 +100,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "Run the same file twice and you should still have one copy of each order. The same idea applies when you retry a refund. The customer should get the money once.",
   },
+  headway: {
+    title: "Passenger-weighted averages",
+    definition:
+      "More people turn up during a long gap between buses. When estimating the average wait, give each gap a weight proportional to how many people experienced it.",
+  },
 };
 
 // Anchor every rotation to Monday at midnight in India, regardless of the reader's time zone.
