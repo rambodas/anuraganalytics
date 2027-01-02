@@ -1,70 +1,31 @@
 ---
-import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import Level from "@/components/Level.astro";
-import { getExercises } from "@/data/practice";
-import { getSortedPosts } from "@/utils/getSortedPosts";
+import StudyQuestion from "@/components/StudyQuestion.astro";
+import { getExercises, type ExerciseId } from "@/data/practice";
+import { paths, interviews } from "@/data/interviews";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const practice = getRelativeLocaleUrl(locale, "practice");
 const exercises = await getExercises(locale);
-const posts = getSortedPosts(await getCollection("posts"));
-const tracks = [
-  {
-    id: "metrics",
-    name: "Metrics & SQL",
-    goal: "Start with a drop in sales. Then check whether you can trust the numbers in front of you.",
-    steps: ["sales", "gmv", "joins", "eta", "milk"],
-    followUp:
-      "What would you check before telling a team its performance had improved?",
-  },
-  {
-    id: "growth",
-    name: "Product growth",
-    goal: "Identify what might be holding customers back. Decide when you have enough evidence to invest.",
-    steps: [
-      "smartwatch",
-      "retention",
-      "flywheel",
-      "search",
-      "sponsored",
-      "feed",
-    ],
-    followUp:
-      "If you had one week and no engineering support, what would you try first?",
-  },
-  {
-    id: "experiments",
-    name: "Experiments & risk",
-    goal: "Decide who to compare, how to count the cost of a change and when to question a promising result.",
-    steps: [
-      "reorder",
-      "cashback",
-      "checkout",
-      "pass",
-      "dispatch",
-      "pizza",
-      "fraud",
-    ],
-    followUp:
-      "What could go wrong if you rolled this change out to everyone tomorrow?",
-  },
-].flatMap(track => {
-  const steps = track.steps.flatMap(id => {
-    const exercise = exercises.find(item => item.id === id);
-    const post = posts.find(item => item.id === exercise?.post);
-    return exercise && post ? [{ exercise, post }] : [];
-  });
-  return steps.length ? [{ ...track, steps }] : [];
+const cases = (Object.keys(interviews) as ExerciseId[]).flatMap(id => {
+  const exercise = exercises.find(item => item.id === id);
+  return exercise ? [{ ...exercise, ...interviews[id] }] : [];
 });
-
+const tracks = Object.entries(paths)
+  .map(([id, path]) => ({
+    ...path,
+    id,
+    items: cases.filter(item => item.path === id),
+  }))
+  .filter(track => track.items.length);
 const description =
-  "Practise analytics interview questions across SQL, metrics, growth and experiments. Try each problem, check the worked answer and read the full case.";
+  "Try analytics interviews out loud. Tackle a business question, respond to new evidence, then compare your answer with a worked example.";
 ---
 
 <Layout
@@ -75,79 +36,89 @@ const description =
   <Main
     class="pt-9"
     pageTitle="Analytics interview prep"
-    pageDesc="Choose a path. Try each question out loud before opening the worked answer."
+    pageDesc={`${cases.length} mock interviews with fictional data. Pick a question and give yourself two minutes.`}
   >
     <nav class="flex flex-wrap gap-2" aria-label="Interview paths">
       {
         tracks.map(track => (
           <a
-            class="border-accent/40 text-accent rounded-full border px-4 py-2 text-sm font-semibold hover:underline"
+            class="border-accent/40 text-accent rounded-full border px-3 py-2 text-sm font-semibold hover:underline"
             href={`#${track.id}`}
           >
-            {track.name}
+            {track.name} · {track.items.length}
           </a>
         ))
       }
     </nav>
-    <div class="bg-muted/25 mt-6 rounded-xl border p-5">
+    <aside
+      class="dark:bg-background my-6 rounded-xl border border-[#f0d6a8] bg-[#fff6e6] p-4 text-[#142c42] dark:border-[#694b32] dark:text-[#fff3dd]"
+    >
       <h2 class="font-bold">Your two-minute answer</h2>
-      <p class="mt-2 leading-relaxed">
-        Spend 30 seconds clarifying the decision, a minute walking through your
-        comparison and 30 seconds explaining what you’d recommend. Ask a friend
-        to challenge you with the follow-up at the end of each path.
+      <p class="mt-1 text-sm leading-6">
+        Take 30 seconds to clarify the decision. Spend a minute explaining what
+        you’d compare. Open the follow-up and use the last 30 seconds to tell
+        the interviewer what you’d do next.
       </p>
-    </div>
+    </aside>
     {
       tracks.map((track, i) => (
         <section
           id={track.id}
           aria-labelledby={`title-${track.id}`}
-          class="my-10"
+          class="mb-10 scroll-mt-4"
         >
-          <p class="text-accent mb-2 text-xs font-bold tracking-widest uppercase">
-            Path {i + 1} · {track.steps.length}{" "}
-            {track.steps.length === 1 ? "case" : "cases"}
-          </p>
           <h2
-            id={`title-${track.id}`}
             class="text-2xl font-bold tracking-tight"
+            id={`title-${track.id}`}
           >
             {track.name}
           </h2>
-          <p class="mt-2 mb-5 leading-relaxed">{track.goal}</p>
-          <ol class="divide-y border-y">
-            {track.steps.map(({ exercise, post }, j) => (
-              <li class="py-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
-                  <span class="opacity-80">
-                    {j + 1}. {exercise.skill}
-                  </span>
-                  <Level difficulty={post.data.difficulty} />
-                </div>
-                <h3 class="my-2 text-lg font-bold">{exercise.question}</h3>
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
-                  <a
-                    class="text-accent underline-offset-4 hover:underline"
-                    href={`${practice}#${exercise.id}`}
-                  >
-                    Try the problem{" "}
-                    <span class="sr-only">on {exercise.skill}</span>→
-                  </a>
-                  <a
-                    class="hover:text-accent underline underline-offset-4"
-                    href={exercise.href}
-                  >
-                    Read the case{" "}
-                    <span class="sr-only">on {exercise.skill}</span>
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p class="border-accent/60 mt-5 border-s-4 ps-4 leading-relaxed">
-            <strong>Follow-up </strong>
-            {track.followUp}
+          <p class="border-foreground/15 mt-1 border-b pb-4 leading-6">
+            {track.goal}
           </p>
+          {track.items.map((item, j) => (
+            <StudyQuestion
+              id={`case-${item.id}`}
+              title={item.title}
+              label={item.skill}
+              difficulty={item.caseDifficulty}
+              path={track.id}
+              prompt={item.brief}
+              article={item.href}
+              first={i === 0 && j === 0}
+            >
+              {item.thumbnail && typeof item.thumbnail !== "string" && (
+                <Image
+                  slot="cover"
+                  src={item.thumbnail}
+                  alt=""
+                  width={196}
+                  height={120}
+                  loading="lazy"
+                  class="h-12 w-16 shrink-0 rounded-lg object-cover sm:h-16 sm:w-24"
+                />
+              )}
+              <details class="bg-muted/40 mb-2 rounded-lg">
+                <summary class="cursor-pointer px-4 py-3 font-semibold focus-visible:outline-2">
+                  Interviewer follow-up
+                </summary>
+                <p class="px-4 pb-4">{item.followUp}</p>
+              </details>
+              <details class="bg-accent/10 rounded-lg">
+                <summary class="text-accent cursor-pointer px-4 py-3 font-semibold focus-visible:outline-2">
+                  How I’d answer
+                </summary>
+                <p class="px-4 pb-4">{item.response}</p>
+                <p class="border-accent/25 mx-4 border-t py-3 font-semibold">
+                  {item.check}
+                </p>
+              </details>
+              <Fragment slot="links">
+                <a href={`${practice}#${item.id}`}>Practice 1</a>
+                <a href={`${practice}#${item.id}-2`}>Practice 2</a>
+              </Fragment>
+            </StudyQuestion>
+          ))}
         </section>
       ))
     }
