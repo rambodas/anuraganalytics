@@ -1,0 +1,491 @@
+---
+interface Props {
+  view: "route" | "departures" | "overlap";
+}
+const { view } = Astro.props;
+const stops = ["Bengaluru", "Hyderabad", "Nagpur", "Delhi"];
+const fares = [900, 800, 1200];
+const money = (n: number) => "₹" + n.toLocaleString("en-IN");
+const changes = [400, 400, 400, 400, 400, 400, 400, 400, -1600, -2500];
+---
+
+<section
+  class="berth-lab not-prose"
+  data-berth={view}
+  aria-label={{
+    route: "One berth, two booking plans",
+    departures: "Compare fare revenue on ten departures",
+    overlap: "Two ways to sell the last part of the route",
+  }[view]}
+>
+  {
+    view === "route" && (
+      <>
+        <div class="kicker">One berth · Three stretches</div>
+        <div class="track">
+          {stops.map(city => (
+            <span>{city}</span>
+          ))}
+        </div>
+        <div class="caption">Sell now</div>
+        <div class="ticket full">One passenger · ₹2,500</div>
+        <div class="caption">Wait for shorter journeys</div>
+        <div class="tickets">
+          {fares.map((fare, i) => (
+            <button
+              class="ticket"
+              data-fare={fare}
+              type="button"
+              aria-pressed="true"
+              disabled
+              aria-label={
+                stops[i] + " to " + stops[i + 1] + ", " + fare + " rupees"
+              }
+            >
+              <span>{money(fare)}</span>
+            </button>
+          ))}
+        </div>
+        <div class="footnote" data-tip hidden>
+          Tap a fare to remove or restore that booking.
+        </div>
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <div class="pair">
+            <>
+              <strong data-count>3 passengers</strong>
+              <strong data-total>₹2,900</strong>
+            </>
+          </div>
+          <div data-difference>₹400 more than selling now</div>
+        </div>
+      </>
+    )
+  }
+  {
+    view === "departures" && (
+      <>
+        <div class="kicker">What did waiting earn us?</div>
+        <div class="pair legend">
+          <>
+            <span>Loss</span>
+            <span>Gain</span>
+          </>
+        </div>
+        <div class="chart">
+          {changes.map((n, i) => (
+            <div class="day" data-day={i + 1}>
+              <span>{i + 1}</span>
+              <span class="strip" aria-hidden="true">
+                <span
+                  class:list={["gainbar", { loss: n < 0 }]}
+                  style={{ width: Math.abs(n) / 50 + "%" }}
+                />
+              </span>
+              <strong>{(n < 0 ? "−" : "+") + money(Math.abs(n))}</strong>
+            </div>
+          ))}
+        </div>
+        <div class="footnote">
+          Each row is one departure. The centre line is the ₹2,500 we could have
+          taken.
+        </div>
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <div class="pair">
+            <>
+              <span>Sell now · 10 trips</span>
+              <strong>₹25,000</strong>
+            </>
+          </div>
+          <div class="pair">
+            <>
+              <span>Wait · 10 trips</span>
+              <strong data-total>₹24,100</strong>
+            </>
+          </div>
+          <strong data-difference>Selling now earns ₹90 more per trip</strong>
+        </div>
+        <div data-tip hidden>
+          <div class="caption">Change the last departure</div>
+          <div class="options">
+            {[0, ...fares].map(fare => (
+              <button
+                data-extra={fare}
+                type="button"
+                aria-pressed={fare === 0 ? "true" : "false"}
+              >
+                {fare ? money(fare) : "None"}
+              </button>
+            ))}
+          </div>
+          <div class="footnote" data-journey>
+            No short booking on departure 10.
+          </div>
+        </div>
+      </>
+    )
+  }
+  {
+    view === "overlap" && (
+      <>
+        <div class="kicker">From Hyderabad onwards</div>
+        <div class="track short">
+          {stops.slice(1).map(city => (
+            <span>{city}</span>
+          ))}
+        </div>
+        <div class="caption">One ticket now</div>
+        <div class="ticket full">Hyderabad to Delhi · ₹1,750</div>
+        <div class="caption">Or two separate tickets</div>
+        <div class="tickets two">
+          <div class="ticket">₹800 now</div>
+          <div class="ticket maybe">₹1,200 later?</div>
+        </div>
+        <label class="pair caption">
+          Chance of selling the last stretch
+          <span data-chance>70%</span>
+          <input
+            hidden
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="70"
+            aria-label="Probability of a Nagpur to Delhi sale in percent"
+          />
+        </label>
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <div class="pair">
+            <>
+              <span>Two tickets, on average</span>
+              <strong data-total>₹1,640</strong>
+            </>
+          </div>
+          <strong data-difference>Take ₹1,750 now · ₹110 ahead</strong>
+        </div>
+      </>
+    )
+  }
+</section>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const money = (n: number) => "₹" + n.toLocaleString("en-IN");
+    for (const box of document.querySelectorAll<HTMLElement>("[data-berth]")) {
+      if (box.dataset.ready) continue;
+      const total = box.querySelector<HTMLElement>("[data-total]")!;
+      const delta = box.querySelector<HTMLElement>("[data-difference]")!;
+      const tip = box.querySelector<HTMLElement>("[data-tip]");
+      if (tip) tip.hidden = false;
+      const fares = box.querySelectorAll<HTMLButtonElement>("[data-fare]");
+      for (const button of fares) {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          button.setAttribute(
+            "aria-pressed",
+            String(button.getAttribute("aria-pressed") !== "true")
+          );
+          const active = Array.from(fares).filter(
+            el => el.getAttribute("aria-pressed") === "true"
+          );
+          const revenue = active.reduce(
+            (sum, b) => sum + Number(b.dataset.fare),
+            0
+          );
+          box.querySelector("[data-count]")!.textContent =
+            active.length +
+            (active.length === 1 ? " passenger" : " passengers");
+          total.textContent = money(revenue);
+          delta.textContent =
+            money(Math.abs(revenue - 2500)) +
+            (revenue > 2500 ? " more" : " less") +
+            " than selling now";
+        });
+      }
+      const options = box.querySelectorAll<HTMLButtonElement>("[data-extra]");
+      const journeys = [
+        "No short booking",
+        "Bengaluru to Hyderabad",
+        "Hyderabad to Nagpur",
+        "Nagpur to Delhi",
+      ];
+      options.forEach((button, i) =>
+        button.addEventListener("click", () => {
+          const extra = Number(button.dataset.extra);
+          options.forEach(b =>
+            b.setAttribute("aria-pressed", String(b === button))
+          );
+          box.querySelector("[data-journey]")!.textContent =
+            journeys[i] + " on departure 10.";
+          box.querySelector<HTMLElement>(
+            '[data-day="10"] .gainbar'
+          )!.style.width = (2500 - extra) / 50 + "%";
+          box.querySelector('[data-day="10"] strong')!.textContent =
+            "−" + money(2500 - extra);
+          total.textContent = money(24100 + extra);
+          const diff = (extra - 900) / 10;
+          delta.textContent =
+            diff === 0
+              ? "Both plans earn ₹2,500 per trip"
+              : (diff > 0 ? "Waiting" : "Selling now") +
+                " earns " +
+                money(Math.abs(diff)) +
+                " more per trip";
+        })
+      );
+      const slider = box.querySelector<HTMLInputElement>('input[type="range"]');
+      if (slider) {
+        slider.hidden = false;
+        const draw = () => {
+          const chance = Number(slider.value);
+          const estimate = 800 + 12 * chance;
+          box.querySelector("[data-chance]")!.textContent = chance + "%";
+          total.textContent = money(estimate);
+          delta.textContent =
+            (estimate > 1750 ? "Split the trip" : "Take ₹1,750 now") +
+            " · " +
+            money(Math.abs(estimate - 1750)) +
+            " ahead";
+        };
+        slider.addEventListener("input", draw);
+        draw();
+      }
+      box.dataset.ready = "true";
+    }
+  });
+</script>
+<style>
+  .berth-lab {
+    --paper: #fff9ee;
+    --ink: #132d45;
+    --teal: #006e65;
+    --rust: #b4450d;
+    --wash: #e7f4ef;
+    --rule: #ccccc1;
+    padding: clamp(14px, 3vw, 27px);
+    margin: 1.6rem auto;
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: clamp(14px, 2vw, 16px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+  }
+  :global([data-theme="dark"]) .berth-lab {
+    --paper: #0c161f;
+    --ink: #ebeff4;
+    --teal: #63e0c5;
+    --rust: #ffad70;
+    --wash: #143432;
+    --rule: #384954;
+  }
+  .kicker {
+    font-size: 0.8em;
+    letter-spacing: 0.09em;
+    color: var(--teal);
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .track {
+    position: relative;
+    margin: 1.3em 0 2.2em;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: 1.6em;
+    font-size: clamp(11px, 3.4vw, 15px);
+    font-weight: 700;
+  }
+  .track.short {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .track::before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    height: 6px;
+    border-block: 2px solid var(--ink);
+  }
+  .track span {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+  .track span:first-child,
+  .track span:last-child {
+    transform: none;
+    text-align: left;
+  }
+  .track span:last-child {
+    position: absolute;
+    text-align: right;
+  }
+  .track span::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 3px);
+    left: calc(50% - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 3px solid var(--rust);
+  }
+  .track span:first-child::after {
+    left: 0;
+  }
+  .track span:last-child::after {
+    left: auto;
+    right: 0;
+  }
+  .caption {
+    font-weight: 700;
+    margin: 1.15em 0 0.5em;
+  }
+  .tickets,
+  .options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .tickets.two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ticket,
+  .options button {
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    padding: 4px 0;
+    border: 1px solid var(--teal);
+    background: var(--wash);
+    color: var(--teal);
+    border-radius: 8px;
+    font-weight: 800;
+  }
+  .ticket.full,
+  .options button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid var(--rust);
+    outline-offset: 2px;
+  }
+  button.ticket[aria-pressed="false"],
+  .ticket.maybe {
+    border: 2px dashed var(--rust);
+    background: transparent;
+    color: var(--rust);
+  }
+  button.ticket[aria-pressed="false"] span {
+    text-decoration: line-through;
+  }
+  .footnote {
+    margin-top: 0.6rem;
+    font-size: 0.9em;
+  }
+  .pair {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .result {
+    margin-top: 1em;
+    padding: 1em;
+    border-radius: 10px;
+    background: var(--wash);
+    line-height: 1.65;
+  }
+  .result > [data-difference] {
+    color: var(--teal);
+    display: block;
+    margin-top: 5px;
+  }
+  .legend {
+    margin: 1rem 5.5em 0.5em 1.4em;
+    font-weight: 700;
+    color: var(--teal);
+  }
+  .legend span:first-child {
+    color: var(--rust);
+  }
+  .day {
+    display: grid;
+    grid-template-columns: 1.4em 1fr 5.5em;
+    align-items: center;
+  }
+  .day strong {
+    text-align: right;
+  }
+  .strip {
+    position: relative;
+    height: 1.75em;
+    background: linear-gradient(
+      to right,
+      transparent calc(50% - 1px),
+      var(--rule) calc(50% - 1px),
+      var(--rule) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+  }
+  .gainbar {
+    position: absolute;
+    top: 20%;
+    height: 60%;
+    background: var(--teal);
+    left: 50%;
+    border-radius: 0 4px 4px 0;
+  }
+  .gainbar.loss {
+    left: auto;
+    right: 50%;
+    background: var(--rust);
+    border-radius: 4px 0 0 4px;
+  }
+  .options {
+    grid-template-columns: repeat(4, 1fr);
+    font-size: 0.94em;
+  }
+  input {
+    width: 100%;
+    accent-color: var(--teal);
+    height: 36px;
+    cursor: pointer;
+  }
+  [data-chance] {
+    color: var(--teal);
+    font-size: 1.15em;
+  }
+  @media (max-width: 450px) {
+    .track:not(.short) span:nth-child(2) {
+      text-indent: 1.25em;
+    }
+  }
+  :global(#article details.rail-sql) {
+    display: block;
+    max-width: 100%;
+    user-select: text;
+    margin: 1rem 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  :global(#article details.rail-sql summary) {
+    font-weight: 700;
+    padding: 1rem;
+    font-size: 1rem;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  :global(#article details.rail-sql pre) {
+    margin: 0;
+    cursor: text;
+    overflow-x: auto;
+  }
+</style>

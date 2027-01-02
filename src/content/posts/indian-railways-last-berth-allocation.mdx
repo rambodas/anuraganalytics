@@ -1,0 +1,217 @@
+---
+author: Anurag Das
+pubDatetime: 2027-01-02T10:48:00+05:30
+title: "Indian Railways Has One Berth Left. Who Should Get It?"
+thumbnail: ../../assets/images/indian-railways-last-berth-cover.jpg
+ogImage: ../../assets/images/indian-railways-last-berth-cover.jpg
+slug: indian-railways-last-berth-allocation
+difficulty: Pro
+featured: true
+draft: false
+tags:
+  - product-analytics
+  - mobility
+  - sql
+  - case-study
+description: "Would you take ₹2,500 now or wait for three shorter bookings worth ₹2,900? Try selling the last berth, then check the decision in SQL."
+---
+
+import BerthLab from "@/components/BerthLab.astro";
+
+You’re booking a train from Bengaluru to Delhi. There’s one berth left. You’re ready to pay ₹2,500.
+
+Now imagine you’re on the other side of that screen. A colleague asks you to keep the berth aside.
+
+“Why? We have a customer ready to pay.”
+
+“Because I think we can sell that same berth three times.”
+
+**Would you give up ₹2,500 to find out?**
+
+Before you answer, let’s look at who else might want to travel.
+
+*This is a fictional interview case. I’ve simplified the route and made up the fares and bookings. Indian Railways [shows how a berth can be occupied for part of a journey](https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1566500&lang=2&reg=48). The choices below are ours to explore. They don’t describe its booking rules.*
+
+## 1. How do you sell one berth three times?
+
+The first passenger gets off at Hyderabad. Someone else boards there and travels to Nagpur. A third person takes the berth from Nagpur to Delhi.
+
+All three could buy their tickets before the train even leaves Bengaluru. What matters is **where they get on and off**.
+
+<BerthLab view="route" />
+
+In both plans the berth is occupied all the way to Delhi. If your dashboard only showed occupancy, you’d see **100%** in both cases.
+
+But one plan earns ₹2,500 and gets one person to their destination. The other earns ₹2,900 and gets three people to theirs.
+
+I’d be tempted to take the extra ₹400 too. Try tapping the ₹800 ticket above.
+
+Nobody books Hyderabad to Nagpur. We still carry two passengers, but now we collect only ₹2,100. We’ve gone from making ₹400 more to making ₹400 less.
+
+That’s the question I’d put to the interviewer. **How often do people actually book each stretch after we have to make this decision?**
+
+## 2. Would you take a bet you win eight times out of ten?
+
+Suppose it’s seven days before departure. Our aim for this round is to earn the most **average fare revenue per departure** from this berth.
+
+If we accept the ₹2,500 request, the berth is taken. If we turn it down, that customer goes elsewhere. For now, assume no cancellations and only the three short journeys we’ve seen so far.
+
+Imagine we had the same ₹2,500 offer on ten comparable departures. Each time we turned it down and kept the berth available for shorter journeys. Here’s what sold in the final week.
+
+| Departure | Tickets sold | Collected |
+| --- | --- | ---: |
+| 1 to 8 | All three on each trip | ₹2,900 each |
+| 9 | Bengaluru to Hyderabad only | ₹900 |
+| 10 | None | ₹0 |
+
+On **eight out of ten** trips your colleague was right. Would you follow their advice on the next one?
+
+Look at how much we won each time and how much we lost on the other two.
+
+<BerthLab view="departures" />
+
+Eight good trips earned an extra **8 × ₹400 = ₹3,200**. The ninth cost us ₹1,600. The empty berth on the tenth cost us another ₹2,500.
+
+That one empty trip wiped out the gains from more than six good ones.
+
+Across the ten departures, we’d collect ₹25,000 by selling immediately and ₹24,100 by waiting. **I’d take the ₹2,500**, given this evidence. Waiting earned ₹2,410 per departure on average.
+
+### How easily could the answer change?
+
+Try adding a single ticket to departure 10 in the chart above.
+
+- **₹800** leaves us ₹100 short across all ten trips.
+- **₹900** brings us level.
+- **₹1,200** puts us ₹300 ahead. Now I’d wait.
+
+One extra booking in ten departures can reverse the recommendation. I’d want a lot more history before making this a rule.
+
+## 3. What would you pull from the database?
+
+I’d ask for a list of departures first. Starting with the tickets table would be an expensive mistake here.
+
+Try dividing ₹24,100 by the number of departures you can find in that table. You’ll find **nine**. The tenth train ran, but nobody bought a ticket for this berth.
+
+**₹24,100 ÷ 9 = ₹2,678**, rounded. Suddenly waiting looks like a great idea.
+
+That’s how a perfectly valid SQL query can get you to recommend the wrong thing.
+
+### Keep the empty trip
+
+Here’s the PostgreSQL version. The first table has one row per departure. The second has one row per ticket sold for this berth in the final seven days. I’d check for duplicate ticket IDs before using a real booking log. The query creates the whole example, so you can run it as is.
+
+<details class="rail-sql">
+<summary>Show the SQL for all ten departures</summary>
+
+```sql
+WITH departures AS (
+  SELECT generate_series(1, 10) AS trip
+), tickets AS (
+  -- Trips 1 to 8 each sold all three stretches.
+  SELECT trip, leg, fare
+  FROM generate_series(1, 8) AS d(trip)
+  CROSS JOIN (VALUES
+    ('Bengaluru to Hyderabad', 900),
+    ('Hyderabad to Nagpur', 800),
+    ('Nagpur to Delhi', 1200)
+  ) AS f(leg, fare)
+  UNION ALL
+  SELECT 9, 'Bengaluru to Hyderabad', 900
+), per_trip AS (
+  SELECT d.trip,
+         count(t.leg) AS passengers,
+         coalesce(sum(t.fare), 0) AS revenue
+  FROM departures d
+  LEFT JOIN tickets t ON t.trip = d.trip
+  GROUP BY d.trip
+)
+SELECT count(*) AS departures,
+       sum(revenue) AS total_rupees,
+       round(avg(revenue), 2) AS avg_rupees,
+       round(avg(passengers), 2) AS avg_passengers,
+       count(*) FILTER (WHERE revenue > 2500) AS wins
+FROM per_trip;
+```
+
+</details>
+
+The `LEFT JOIN` keeps departure 10. `COALESCE` gives it ₹0. We add up tickets within each trip **before** taking the average so that a trip with three tickets gets the same weight as an empty one.
+
+| Across ten departures | Sell now | Wait |
+| --- | ---: | ---: |
+| Total fares | ₹25,000 | ₹24,100 |
+| Average fare revenue per trip | ₹2,500 | ₹2,410 |
+| Passengers carried | 10 | 25 |
+| Trips earning more than ₹2,500 | 0 | 8 |
+
+### What’s the empty berth worth a week in advance?
+
+I’d start with a pencil and three lines. How often did each stretch sell in those ten departures?
+
+| Journey | Sold | Average earned per departure |
+| --- | ---: | ---: |
+| Bengaluru to Hyderabad | 9 of 10 | 0.9 × ₹900 = ₹810 |
+| Hyderabad to Nagpur | 8 of 10 | 0.8 × ₹800 = ₹640 |
+| Nagpur to Delhi | 8 of 10 | 0.8 × ₹1,200 = ₹960 |
+
+Add the last column. **₹810 + ₹640 + ₹960 = ₹2,410.** That’s our first estimate of what we give up by accepting a through ticket. An analyst would call it the *opportunity cost*.
+
+Notice that we can add those three amounts because the journeys fit together. What happens when they overlap? We’ll try that in a minute.
+
+### Was the berth empty or unavailable?
+
+Here’s where I’d slow down in a real interview. Suppose we sold the Bengaluru to Delhi ticket a week ago. How many short tickets would show up against that berth after the sale?
+
+Zero. Exactly the same number as departure 10.
+
+Counting both zeros as weak demand would teach us to keep selling early. Only one of those departures gave people a chance to book.
+
+I’d match each request to the availability the customer saw at that moment. I’d check the boarding station, destination, class and days to departure. I’d also look at waitlist requests and whether cancellations freed up space in time to sell it again. A search alone tells me very little about who would have paid.
+
+For a first estimate, I’d compare similar weekdays and holiday periods when those journeys were actually on offer. I’d flag any differences in why the berth was available. Perhaps we only kept it open on days we already expected to be busy.
+
+## 4. Now two people want the same stretch
+
+Let’s make one change. We’ve already sold Bengaluru to Hyderabad for ₹900.
+
+Someone wants Hyderabad to Delhi for **₹1,750**. Another passenger is ready to pay **₹800** to Nagpur. If we take the ₹800, we might still sell Nagpur to Delhi for ₹1,200.
+
+What do you do?
+
+First, put the ₹900 aside. We keep it either way. Then draw the two choices.
+
+<BerthLab view="overlap" />
+
+At a 70% chance of selling the last stretch, imagine ten trips again. We collect ₹800 on all ten and another ₹1,200 on seven.
+
+That works out to **₹800 + 0.70 × ₹1,200 = ₹1,640** per trip. I’d take the ₹1,750.
+
+Now move the slider to 80%. The two shorter tickets are worth ₹1,760 on average. The decision flips again, this time by just ₹10.
+
+### Can you find the cutoff without trying every number?
+
+The ₹800 passenger leaves us **₹950 short** of the ₹1,750 offer. How often must we collect ₹1,200 to cover that gap?
+
+**₹950 ÷ ₹1,200 ≈ 79.17%.**
+
+That’s the number I’d ask the forecasting team about. Among similar departures where Nagpur to Delhi was still available at this point, how often did it sell before booking closed? If their best estimate is 80% but it could easily be 75%, I wouldn’t put much faith in that ₹10 advantage.
+
+This is the idea behind working backwards in **dynamic programming**. First work out what the remaining stretch is worth. Then use that value to decide which request to accept now. On a longer route, every booking changes which combinations are still possible.
+
+## 5. What if the goal is to get more people home?
+
+Go back to the SQL results. On our original ten trips, waiting meant **15 more people travelled on this berth**. It cost ₹900 in fare revenue. That works out to **₹60 per extra passenger carried**.
+
+Would you give up ₹60 to accommodate one more traveller?
+
+I’d want to know who loses out. We turned away ten people who wanted to travel all the way to Delhi. Did they get another train? Did the passengers making shorter journeys have other options? Someone moving from the next coach adds a passenger to our calculation without getting an extra person home.
+
+I’d track the share of requests we could confirm separately for each station pair, alongside fare revenue and distance travelled by passengers. I’d check what happened to people we couldn’t accommodate, especially on stretches with fewer alternatives.
+
+Before recommending a change, I’d replay the choices on later departures, showing the analyst only what was known seven days out. I’d compare both plans where we can observe the requests and show a range where demand was hidden. Any trial would have to respect reservation priorities and existing commitments.
+
+## How I’d answer in an interview
+
+> I’d take the ₹2,500 if we’re trying to maximise fare revenue. The three shorter bookings earned ₹2,410 on average, even though they won eight times out of ten. I’d check that we included trips with no sales and that customers actually had a chance to book. If the aim is to carry more people, I’d bring a second number to the discussion. In this example, each extra passenger cost us ₹60 in fares. Is that a trade we’re willing to make?
+
+[Try a different fare and find your own break-even point in Practice](/practice/#berth).

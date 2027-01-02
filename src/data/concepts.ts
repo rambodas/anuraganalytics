@@ -35,6 +35,11 @@ export const concepts: Record<string, { title: string; definition: string }> = {
     definition:
       "People who choose to try a feature may already behave differently from people who skip it.",
   },
+  berth: {
+    title: "Expected revenue",
+    definition:
+      "A ₹1,200 ticket that sells seven times in ten earns an average of ₹840 per opportunity. Count the three times it earns nothing, too.",
+  },
   dispatch: {
     title: "Interference",
     definition:

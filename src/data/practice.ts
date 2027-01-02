@@ -82,6 +82,17 @@ const exercises = [
       "Frequent buyers already have more reasons to reorder. Randomly offer the button to half of eligible customers and compare 30-day repeat purchases by assignment, including people who never tap it.",
   },
   {
+    id: "berth",
+    post: "indian-railways-last-berth-allocation",
+    skill: "Revenue management",
+    question: "Would you take ₹1,600 for the last berth?",
+    prompt:
+      "One passenger offers ₹1,600 for the rest of the route. Another will pay ₹700 to the next station. If you take ₹700, you have a 75% chance of selling the final stretch for ₹1,100. Which option earns more on average?",
+    hint: "How much of the ₹1,600 do you still need after taking ₹700?",
+    answer:
+      "Take ₹1,600. The two tickets earn ₹700 + 0.75 × ₹1,100 = ₹1,525 on average. To break even, the final stretch has to sell about 81.8% of the time (₹900 ÷ ₹1,100).",
+  },
+  {
     id: "dispatch",
     post: "ride-hailing-ab-test-switchback-experiments",
     skill: "A/B testing",
