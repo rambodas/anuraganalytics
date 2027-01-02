@@ -9,7 +9,6 @@ import Level from "@/components/Level.astro";
 import SaveCase from "@/components/SaveCase.astro";
 import ReadingRail from "@/components/ReadingRail.astro";
 import Tag from "@/components/Tag.astro";
-import Comments from "@/components/Comments.astro";
 import { getPostSlug, getPostUrl } from "@/utils/getPostPaths";
 import { getReadingTime } from "@/utils/getReadingTime";
 import { getSortedPosts } from "@/utils/getSortedPosts";
@@ -220,8 +219,6 @@ const ogImage = ogImageUrl
     <hr class="my-8 border-dashed" />
 
     <AdjacentPostNav {prevPost} {nextPost} />
-
-    <Comments />
   </main>
   <Footer />
 </PostLayout>

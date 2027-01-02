@@ -29,7 +29,6 @@ export default defineAstroPaperConfig({
   },
   socials: [
     { name: "linkedin", url: "https://www.linkedin.com/in/anurag-das-893175b6/" },
-    { name: "github", url: "https://github.com/rambodas" },
   ],
   shareLinks: [
     { name: "linkedin", url: "https://www.linkedin.com/sharing/share-offsite/?url=" },

@@ -19,4 +19,4 @@ In real analytics roles, the hardest part is rarely writing a `GROUP BY`—it is
 
 I’m **Anurag Das**, a Business Intelligence & Data Analytics leader with experience spanning Amazon, PhonePe, eBay, and Ola. Over the past 8+ years, I’ve built experimentation frameworks, risk and payments analytics, and self-serve decision systems at scale.
 
-Connect with me on [LinkedIn](https://www.linkedin.com/in/anurag-das-893175b6/) or explore the code behind this site on [GitHub](https://github.com/rambodas).
+Connect with me on [LinkedIn](https://www.linkedin.com/in/anurag-das-893175b6/).
