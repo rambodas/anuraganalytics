@@ -1,0 +1,92 @@
+---
+import Level from "./Level.astro";
+import type { Difficulty } from "@/data/levels";
+
+type Props = {
+  id: string;
+  title: string;
+  label: string;
+  path: string;
+  difficulty?: Difficulty;
+  prompt: string;
+  article: string;
+  first?: boolean;
+};
+
+const { id, title, label, path, difficulty, prompt, article, first } =
+  Astro.props;
+---
+
+<details
+  data-question
+  data-path={path}
+  data-level={difficulty}
+  id={id}
+  open={first}
+  class="group/question border-foreground/15 scroll-mt-4 border-b"
+>
+  <summary
+    class="flex cursor-pointer list-none items-center gap-3 py-5 focus-visible:outline-2 sm:gap-5"
+  >
+    <slot name="cover" />
+    <span class="grow">
+      <span
+        class="mb-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold"
+      >
+        <span class="text-accent">{label}</span>
+        <Level difficulty={difficulty} />
+      </span>
+      <span
+        id={`question-${id}`}
+        class="text-lg leading-snug font-bold tracking-tight sm:text-xl"
+        >{title}</span
+      >
+    </span>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      class="text-accent shrink-0 group-open/question:rotate-180"
+    >
+      <path d="m6 9 6 6 6-6"></path>
+    </svg>
+  </summary>
+  <div class="pb-6 leading-7">
+    <p class="mb-4" data-prompt>{prompt}</p>
+    <slot />
+    <div
+      class="text-accent mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold underline underline-offset-4"
+    >
+      <slot name="links" />
+      <a href={article}>Read the case →</a>
+      <a href="#main-content" class="text-foreground">Back to top ↑</a>
+    </div>
+  </div>
+</details>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
+
+<script>
+  // Resolve both the original practice bookmarks and the paired case links.
+  function revealQuestion() {
+    const target = document.getElementById(location.hash.slice(1));
+    const question = target?.closest<HTMLDetailsElement>(
+      "details[data-question]"
+    );
+    if (!question) return;
+    if (question.hidden)
+      document.querySelector<HTMLFormElement>("[data-filters]")?.reset();
+    question.open = true;
+    question.scrollIntoView({ block: "start" });
+  }
+  document.addEventListener("astro:page-load", revealQuestion);
+  window.addEventListener("hashchange", revealQuestion);
+</script>
